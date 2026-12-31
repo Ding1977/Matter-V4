@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "private": true,
-  "description": "Remote contract adapter for the Item kernel: wire DTOs, error mapping, and caller derivation.",
+  "description": "Remote contract adapter for the Item kernel: wire DTOs, error mapping, caller derivation, and the matterItems Remote service.",
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -13,10 +13,28 @@
     "./types": {
       "types": "./src/dto.ts",
       "default": "./src/dto.ts"
+    },
+    "./host": {
+      "types": "./lib/host.d.ts",
+      "default": "./lib/host.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
     }
   },
+  "scripts": {
+    "build": "node scripts/generate-typert.mjs && tsc -b",
+    "generate:typert": "node scripts/generate-typert.mjs",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit"
+  },
   "dependencies": {
-    "@matter/item": "workspace:*"
+    "@matter/item": "workspace:*",
+    "zod": "4.6.6"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.3.0",
@@ -30,5 +48,16 @@
     "@deepseek-ai/dsh-typert-generator": "0.3.0-rc.2",
     "@deepseek-ai/dsh-typert-protocol": "0.4.0-rc.1",
     "@types/node": "^24.0.0"
-  }
+  },
+  "files": [
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "lib/**/*.js",
+    "lib/**/*.d.ts",
+    "lib/**/*.d.ts.map",
+    "src"
+  ]
 }
