@@ -7,8 +7,12 @@ function schemaFor(def: FieldDef): ZodType | undefined {
   switch (def.type) {
     case 'string':
       return z.string()
-    case 'number':
-      return z.number()
+    case 'number': {
+      let schema = z.number()
+      if (def.min !== undefined) schema = schema.min(def.min)
+      if (def.max !== undefined) schema = schema.max(def.max)
+      return schema
+    }
     case 'boolean':
       return z.boolean()
     case 'date':

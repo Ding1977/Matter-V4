@@ -59,6 +59,10 @@ export interface FieldDef {
   readonly enum?: readonly string[]
   /** Target entity for `ref` fields. */
   readonly ref?: 'item' | 'member'
+  /** Inclusive lower bound for `number` fields. */
+  readonly min?: number
+  /** Inclusive upper bound for `number` fields. */
+  readonly max?: number
   /** Default value applied when the field is omitted. */
   readonly default?: unknown
 }

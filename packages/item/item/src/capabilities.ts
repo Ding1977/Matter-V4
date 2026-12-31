@@ -105,6 +105,42 @@ export const documentCapability: Capability = {
   version: 1,
 }
 
+/** Item ids that block this Item; single direction. */
+export const dependencyCapability: Capability = {
+  id: 'dependency',
+  label: '依赖关系',
+  description: '该 Item 被哪些 Item 阻塞；元素为 Item id，单方向',
+  fields: {
+    blockedBy: { type: 'string[]' },
+  },
+  version: 1,
+}
+
+/** Geographic coordinates and optional display label. */
+export const geoCapability: Capability = {
+  id: 'geo',
+  label: '位置',
+  description: '经纬度坐标与可选展示名',
+  fields: {
+    lat: { type: 'number', min: -90, max: 90 },
+    lng: { type: 'number', min: -180, max: 180 },
+    label: { type: 'string' },
+  },
+  version: 1,
+}
+
+/** Planned start and end dates for an Item. */
+export const scheduleCapability: Capability = {
+  id: 'schedule',
+  label: '排期',
+  description: 'Item 自身的计划起止',
+  fields: {
+    start: { type: 'date' },
+    end: { type: 'date' },
+  },
+  version: 1,
+}
+
 /** All built-in capabilities in registration order. */
 export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   childrenCapability,
@@ -115,6 +151,9 @@ export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   progressCapability,
   decisionCapability,
   documentCapability,
+  dependencyCapability,
+  geoCapability,
+  scheduleCapability,
 ]
 
 /** Register every built-in capability into the given registry. */

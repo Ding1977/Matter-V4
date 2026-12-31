@@ -296,6 +296,8 @@ function fieldOf(field: KernelFieldDef): FieldDef {
     ...(field.required === undefined ? {} : { required: field.required }),
     ...(field.enum === undefined ? {} : { enum: field.enum }),
     ...(field.ref === undefined ? {} : { ref: field.ref }),
+    ...(field.min === undefined ? {} : { min: field.min }),
+    ...(field.max === undefined ? {} : { max: field.max }),
     ...(field.default === undefined ? {} : { default: field.default as JsonValue }),
   }
 }

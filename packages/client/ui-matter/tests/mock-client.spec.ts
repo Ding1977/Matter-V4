@@ -15,7 +15,7 @@ describe('createMockItemClient', () => {
     expect(children.some(child => child.status === 'done')).toBe(true)
   })
 
-  it('exposes all eight built-in capability descriptors', async () => {
+  it('exposes all eleven built-in capability descriptors', async () => {
     const client = createMockItemClient()
     const descriptors = await client.capabilities()
     expect(descriptors.map(descriptor => descriptor.id)).toEqual([
@@ -27,6 +27,9 @@ describe('createMockItemClient', () => {
       'progress',
       'decision',
       'document',
+      'dependency',
+      'geo',
+      'schedule',
     ])
     const progress = descriptors.find(descriptor => descriptor.id === 'progress')
     expect(progress?.dependsOn).toEqual(['children'])
