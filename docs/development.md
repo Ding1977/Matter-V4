@@ -20,13 +20,13 @@ LLM 域：`pnpm run typecheck:llm`、`pnpm run test:llm`；`demo:llm` 串联目�
 
 ## Git 与工作树
 
-主干 `main`。每个任务用 `scripts/wt.sh create <slug>` 建独立 worktree，分支 `wt/<slug>`，默认路径 `~/wt/<仓库名>/<slug>`；步骤与回收见[工作树操作指南](cookbook/worktree-workflow.md)。
+主干 `main`。每个任务用 `scripts/wt.sh create <slug>` 建独立 worktree，分支 `wt/<slug>`，默认路径 `~/wt/<仓库名>/<slug>`；步骤与回收见工作树操作指南（V4 待建）。
 
-hook 按 worktree 隔离：pre-commit 查空白，pre-push 跑 `check:docs` 与 `typecheck`，CI 跳过安装。取舍见 [Git 与工作树 Agent Note](../.agents/notes/implemented/process/2026-12-10-git-worktree-engineering.md)。
+hook 按 worktree 隔离：pre-commit 查空白，pre-push 跑 `check:docs` 与 `typecheck`，CI 跳过安装。取舍见 Agent Note（V4 待建）。
 
 ## CI 摘要
 
-`.github/workflows/ci.yml` 在 Ubuntu 与 macOS 上跑 `pnpm install --frozen-lockfile`，再执行 `check:docs`、`doc-sync`、`test:gates`、`hygiene`、`packages`、`catalogs`、`gate:tests`、`governance` 及 fixture 聚合；两条 lane 都是必需检查。Linux 补 macOS 大小写不敏感文件系统发现不了的回归；Windows 不在矩阵内，理由见 [CI 只跑 macOS 与 Linux](../.agents/notes/implemented/process/2026-12-12-ci-macos-linux-only.md)。
+`.github/workflows/ci.yml` 在 Ubuntu 与 macOS 上跑 `pnpm install --frozen-lockfile`，再执行 `check:docs`、`doc-sync`、`test:gates`、`hygiene`、`packages`、`catalogs`、`gate:tests`、`governance` 及 fixture 聚合；两条 lane 都是必需检查。Linux 补 macOS 大小写不敏感文件系统发现不了的回归；Windows 不在矩阵内，理由见 Agent Note（V4 待建）。
 
 ## 文档检查
 

@@ -184,8 +184,7 @@ Item（agent 可接手的最小工作单元）
 3. DSH 的 **UI 也是插件**（client ui-* 包 + extension/slot）——正好承接「列表/表格/看板/进度/日历/卡片/地图」这些视图插件。
 4. 同源代码在本机、MIT、有现成的 todo/timeline/context/skill 等。
 
-**Orca**：不当底座，**降级为「一个可以被派单的执行体」**（worker/worktree 那类），能帮上忙就用，不再是平台也不是必需。
-**OpenCode**：只是被支持的 agent 运行时之一，不当平台（没有平台+插件+UI 扩展那套底座）。
+**Orca**：不当底座，**降级为「一个可以被派单的执行体」**（worker/worktree 那类），能帮上忙就用，不再是平台也不是必需。 **OpenCode**：只是被支持的 agent 运行时之一，不当平台（没有平台+插件+UI 扩展那套底座）。
 
 ### 10.2 执行调度层：Matter 自己的 bots（参考 Orca bots）
 

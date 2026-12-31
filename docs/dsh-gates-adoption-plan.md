@@ -426,7 +426,7 @@ docs/
 | Markdown 解析 | **mdast / unified**，用于区分段落与结构节点 |
 | 门禁语言 | **全 TypeScript**，共用 `scripts/lib/` |
 | 覆盖率 | **per-file 100%**，未覆盖行按死代码处理 |
-| Windows | **不在 CI 矩阵**；原先设为 required lane，2026-12-12 改判，理由见 [CI 只跑 macOS 与 Linux](../.agents/notes/implemented/process/2026-12-12-ci-macos-linux-only.md) |
+| Windows | **不在 CI 矩阵**；原先设为 required lane，2026-12-12 改判，理由见 Agent Note（V4 待建） |
 | 门禁自测 | 每个门禁提供最小正/负例；负向对照必须能失败 |
 
 这七项不再作为开放问题；后续实现直接按本表执行。唯一保留的实施顺序是第 5 节的分波次，因为 `packages/`、tsconfig、Vitest 与 CI 尚未建立。
@@ -440,6 +440,6 @@ docs/
 | 门禁命令与运行方式 | `docs/development.md` |
 | 门禁强制执行的规则 | `docs/defensive-patterns/` |
 | 门禁编写规则（shell-free、空语料、自测） | `scripts/AGENTS.md` |
-| 门禁引入的决策与取舍 | `.agents/notes/proposed/process/2026-12-10-dsh-gates-adoption.md` |
+| 门禁引入的决策与取舍 | Agent Note（V4 待建） |
 | 门禁漏检导致的事故 | `docs/postmortem/` |
 | 门禁清单与新鲜度 | `scripts/run-gates.ts` 的门禁图，不手写第二份 |

@@ -7,8 +7,8 @@
 
 ## 0. 一句话
 
-**ISS 是「核心工作单元」；PRJ 是「一组 ISS 的集合，带一个明确的结果或计划完成日期」。**
-两者都能验收：ISS 验收它自己（做完没），PRJ 验收这组工作的 outcome（达成没）；PRJ 的进度由它名下的 ISS 聚合而来。
+**ISS 是「核心工作单元」；PRJ 是「一组 ISS 的集合，带一个明确的结果或计划完成日期」。** 两者都能验收：ISS 验收它自己（做完没），PRJ 验收这组工作的 outcome（达成没）；PRJ 的进度由它名下的 ISS 聚合而来。
+
 
 ## 0.1 完整层级图
 
@@ -80,9 +80,7 @@ Team        ⊃  Cycle（时间盒，横切 Project 里的 Issue；不归 Projec
 ### 1.0 PMBOK 第 7 版（中文版，第 1 章 §1.2 关键术语和概念 / 附录术语表）
 
 **项目**：
-> 为创造独特的产品、服务或结果而进行的临时性工作。
-> 项目的临时性表明项目工作或项目工作的某一阶段会有开始也会有结束。
-> 项目可以独立运作，也可以是项目集或项目组合的一部分。
+> 为创造独特的产品、服务或结果而进行的临时性工作。 项目的临时性表明项目工作或项目工作的某一阶段会有开始也会有结束。 项目可以独立运作，也可以是项目集或项目组合的一部分。
 
 同节的其他定义（用于区分「项目」和周边概念）：
 
@@ -110,9 +108,7 @@ PMBOK 第 3 章（项目管理原则）补充：**「项目通常是独特的，
 
 Linear 里项目之上还有一层 **Initiative**（linear.app/docs/initiatives）：
 
-> "Use initiatives to group projects around company objectives, then organize them with status, priority, and labels so it's easier to track what matters and review progress across your roadmap."
-> "Their purpose is to express the goals and objectives an organization aims to achieve and to monitor progress towards those aims. This enables high-level planning across multiple projects and long timelines."
-> "Use initiatives when you want an intentional set of projects tied to a shared objective."
+> "Use initiatives to group projects around company objectives, then organize them with status, priority, and labels so it's easier to track what matters and review progress across your roadmap." "Their purpose is to express the goals and objectives an organization aims to achieve and to monitor progress towards those aims. This enables high-level planning across multiple projects and long timelines." "Use initiatives when you want an intentional set of projects tied to a shared objective."
 
 - **定位**：围绕公司目标/战略的一组项目（"a set of projects tied to a shared objective"），做跨项目、长周期的高层规划与进度汇总。
 - **属性**：status（Proposed / Planned / Active / Completed / Canceled）、priority、labels、health（取自最新 initiative update）、lead team、description、resources、latest update。
@@ -210,8 +206,7 @@ Orca:      bot → Item（deliverable/decision，Needs you / waiting / …）—
 > "Issues are the core unit of work and can represent anything a team needs to track, like bugs, feature work, follow-up tasks, or internal requests. Issues must belong to a single team and are given a unique issue ID…"
 
 **Project** — linear.app/docs/projects：
-> "A project is a grouping of issues that have a clear outcome or planned completion date, such as a new feature launch. They can be shared across multiple teams and come with their own unique features, progress graph, and notification options."
-> "Create Projects for features or large units of work."
+> "A project is a grouping of issues that have a clear outcome or planned completion date, such as a new feature launch. They can be shared across multiple teams and come with their own unique features, progress graph, and notification options." "Create Projects for features or large units of work."
 
 **Sub-issue** — linear.app/docs/parent-and-sub-issues：
 > "Consider creating sub-issues when a set of work is too large to be a single issue but too small to be a project."

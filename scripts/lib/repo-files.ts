@@ -10,7 +10,7 @@ const ALWAYS_EXCLUDED = new Set(['.git', 'node_modules', 'coverage', '.playwrigh
 
 /**
  * Repository-relative directories holding local scratch copies, not the source
- * tree. `.agents/worktrees` is git-ignored (see docs/cookbook/worktree-workflow.md)
+ * tree. `.agents/worktrees` is git-ignored (see docs/development.md)
  * and each linked worktree carries its own stale copy of docs and package
  * sources, so scanning it reports defects that do not exist in this checkout.
  */
