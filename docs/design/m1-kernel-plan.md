@@ -59,7 +59,7 @@ M1 交付一个纯内存的 Item 内核：capability registry、attach/detach、
 | `src/service.ts` | `ItemService` |
 | `src/store.ts` | 存储端口接口 + 内存 provider |
 | `src/query.ts` | `ItemQuery` / `FieldPredicate` / `OrderKey` / `ItemView` 类型 |
-| `src/validate.ts` | 字段校验（手写，不引入 schema 库） |
+| `src/validate.ts` | 字段校验（zod schema） |
 | `src/events.ts` | 事件总线与订阅 |
 | `src/capabilities.ts` | 6 个内置 capability：`CapabilityDescriptor` + 服务端 `derive` |
 | `tests/*.spec.ts` | 规格 §10 的测试计划 |
@@ -81,8 +81,8 @@ M1 交付一个纯内存的 Item 内核：capability registry、attach/detach、
 
 | 项 | 选择 |
 |---|---|
-| 运行时依赖 | 无（node 标准库），客户端可安全 import |
-| 字段校验 | 手写 `src/validate.ts`，不引入 zod |
+| 运行时依赖 | zod 4.6.6（与 DSH 一致）与 node 标准库，客户端可安全 import |
+| 字段校验 | zod schema（`src/validate.ts`） |
 | 事件总线 | 手写 `src/events.ts`，同步投递、订阅者异常隔离 |
 | id | `ITM-<n>`，内核单调计数器；端口不分配 id |
 | 测试 | vitest（仓库既有） |

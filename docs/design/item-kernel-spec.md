@@ -75,10 +75,10 @@ Matter V4 只有一个核心实体 **Item**。Item 的能力（children / cycle 
 
 ### 2.3 依赖方向
 
-- `@matter/item` 只依赖 node 标准库；**不依赖 DSH、不依赖 Cordis、不依赖 SQLite**（与 v3 `@matter/vocab` 同一立场：浏览器/客户端可安全 import）。
+- `@matter/item` 只依赖 zod 与 node 标准库；**不依赖 DSH、不依赖 Cordis、不依赖 SQLite**（与 v3 `@matter/vocab` 同一立场：浏览器/客户端可安全 import）。
 - 上层（controller / client / bots）依赖 `@matter/item`；内核不反向依赖。
 - capability 定义由插件通过公开 API 注入，内核不 import 具体 capability。
-- **字段校验手写**（`src/validate.ts`）：不引入 zod 或其他 schema 库；FieldDef 只有 8 种类型，零运行时依赖保证客户端可 import。
+- **字段校验用 zod**（`src/validate.ts`）：版本与 DSH 一致（4.6.6）；`@matter/item` 的运行时依赖只有 zod。
 - **id 由内核分配**：端口不生成 id，避免多个 provider 之间冲突。
 - **事件总线手写**（`src/events.ts`）：同步投递，不引入事件库。
 - 测试与构建用仓库既有的 vitest 与 tsc，见 [M1 实施计划](m1-kernel-plan.md)。
