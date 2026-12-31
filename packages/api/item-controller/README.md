@@ -20,5 +20,5 @@ None.
 
 ## Known Limitations and Deferred Work
 
-- host 插件只组装本地内存内核（`MemoryItemStore`）；SSE 事件流路由在后续工作包补齐。
+- 可见性钩子默认放行（单用户 owner）；行级权限过滤在 M6 接入。
 - `lib/` 契约产物（`typert.host.*`、`typert.remote-client.*`、`host.*`）由 `build` 生成，不提交进 git。
