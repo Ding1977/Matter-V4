@@ -11,7 +11,7 @@
 | DSH 门禁 ID | 101 |
 | 已有本地对应 | 101 |
 | 仍缺（无本地对应） | 0 |
-| 本地门禁总数 | 121 |
+| 本地门禁总数 | 113 |
 | 本地额外门禁（DSH 无同名） | 20 |
 
 ## 对照表
@@ -139,6 +139,7 @@
 - `doc-site-fragments`
 - `gate-selfcheck`
 - `npm-install-layout`
+- `package-coverage`
 - `package-engines`
 - `package-exports`
 - `package-files`
@@ -148,7 +149,6 @@
 - `package-scripts`
 - `release`
 - `session-format-status`
-- `v3-event-vocabulary`
 - `version-sync`
 - `workspace-config`
 

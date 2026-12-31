@@ -1,0 +1,93 @@
+/** Built-in capabilities for the Item kernel. */
+import type { CapabilityRegistry } from './registry.ts'
+import type { Capability } from './types.ts'
+
+/** Declares that an Item may have child Items. */
+export const childrenCapability: Capability = {
+  id: 'children',
+  label: 'Children',
+  description: 'Marks this Item as a container for child Items.',
+  fields: {},
+  version: 1,
+  derive: (item, ctx) => ctx.list({ parentId: item.id }).items,
+}
+
+/** Time-boxed cycle with start and end dates. */
+export const cycleCapability: Capability = {
+  id: 'cycle',
+  label: 'Cycle',
+  description: 'A time-boxed cycle with start and end dates.',
+  fields: {
+    start: { type: 'date' },
+    end: { type: 'date' },
+  },
+  version: 1,
+}
+
+/** A named phase within a time range. */
+export const phaseCapability: Capability = {
+  id: 'phase',
+  label: 'Phase',
+  description: 'A named phase with start and end dates.',
+  fields: {
+    name: { type: 'string' },
+    start: { type: 'date' },
+    end: { type: 'date' },
+  },
+  version: 1,
+}
+
+/** A milestone with a title and target date. */
+export const milestoneCapability: Capability = {
+  id: 'milestone',
+  label: 'Milestone',
+  description: 'A milestone with a title and target date.',
+  fields: {
+    title: { type: 'string' },
+    targetDate: { type: 'date' },
+  },
+  version: 1,
+}
+
+/** Acceptance criteria for an Item. */
+export const acceptanceCapability: Capability = {
+  id: 'acceptance',
+  label: 'Acceptance',
+  description: 'A list of acceptance criteria for this Item.',
+  fields: {
+    criteria: { type: 'string[]' },
+  },
+  version: 1,
+}
+
+/** Derived completion ratio computed from child Item statuses. */
+export const progressCapability: Capability = {
+  id: 'progress',
+  label: 'Progress',
+  description: 'Derived progress computed from child Item statuses.',
+  fields: {},
+  dependsOn: ['children'],
+  version: 1,
+  derive: (item, ctx) => {
+    const children = ctx.list({ parentId: item.id }).items
+    const total = children.length
+    const done = children.filter(child => child.status === 'done').length
+    const ratio = total === 0 ? 0 : done / total
+    return { done, total, ratio }
+  },
+}
+
+/** All built-in capabilities in registration order. */
+export const BUILTIN_CAPABILITIES: readonly Capability[] = [
+  childrenCapability,
+  cycleCapability,
+  phaseCapability,
+  milestoneCapability,
+  acceptanceCapability,
+  progressCapability,
+]
+
+/** Register every built-in capability into the given registry. */
+export function registerBuiltinCapabilities(registry: CapabilityRegistry): void {
+  for (const capability of BUILTIN_CAPABILITIES) registry.register(capability)
+}

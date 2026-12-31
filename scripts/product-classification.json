@@ -1,0 +1,6 @@
+{
+  "products": {
+    "@matter/item": "internal",
+    "@matter/ui-matter": "internal"
+  }
+}

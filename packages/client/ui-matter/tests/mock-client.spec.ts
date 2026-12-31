@@ -1,0 +1,308 @@
+import { describe, expect, it } from 'vitest'
+import type { CapabilityDescriptor, Item, ItemView } from '../src/client/contract/index.ts'
+import { createMockItemClient } from '../src/client/domain/index.ts'
+
+describe('createMockItemClient', () => {
+  it('seeds three sample Items with a parent and two children', async () => {
+    const client = createMockItemClient()
+    const result = await client.list()
+    expect(result.items).toHaveLength(3)
+    const parent = result.items.find(item => item.id === 'ITM-1')
+    expect(parent?.capabilities).toContain('children')
+    expect(parent?.capabilities).toContain('milestone')
+    const children = result.items.filter(item => item.parentId === 'ITM-1')
+    expect(children).toHaveLength(2)
+    expect(children.some(child => child.status === 'done')).toBe(true)
+  })
+
+  it('exposes six built-in capability descriptors', async () => {
+    const client = createMockItemClient()
+    const descriptors = await client.capabilities()
+    expect(descriptors.map(descriptor => descriptor.id)).toEqual([
+      'children',
+      'cycle',
+      'phase',
+      'milestone',
+      'acceptance',
+      'progress',
+    ])
+    const progress = descriptors.find(descriptor => descriptor.id === 'progress')
+    expect(progress?.dependsOn).toEqual(['children'])
+    expect(progress?.version).toBe(1)
+  })
+
+  it('attaches derived progress when include requests it', async () => {
+    const client = createMockItemClient()
+    const result = await client.list({ include: ['progress'] })
+    const parent = result.items.find(item => item.id === 'ITM-1') as ItemView
+    expect(parent.derived?.progress).toEqual({ done: 1, total: 2, ratio: 0.5 })
+    const single = await client.get('ITM-1', { include: ['progress'] })
+    expect(single?.derived?.progress).toEqual({ done: 1, total: 2, ratio: 0.5 })
+  })
+
+  it('filters list by parentId, status, and capability', async () => {
+    const client = createMockItemClient()
+    expect((await client.list({ parentId: null })).items.map(item => item.id)).toEqual(['ITM-1'])
+    expect((await client.list({ parentId: 'ITM-1' })).items).toHaveLength(2)
+    expect((await client.list({ status: 'done' })).items.map(item => item.id)).toEqual(['ITM-2'])
+    expect((await client.list({ capability: ['children', 'milestone'] })).items.map(item => item.id))
+      .toEqual(['ITM-1'])
+  })
+
+  it('supports create, update, attach, setFields, and detach', async () => {
+    const client = createMockItemClient()
+    const created = await client.create({
+      title: 'New item',
+      capabilities: ['milestone'],
+      fields: { milestone: { title: 'Launch' } },
+      actor: 'system',
+    })
+    expect(created.id).toBe('ITM-4')
+    expect(created.status).toBe('open')
+    expect(created.rev).toBe(1)
+
+    const updated = await client.update(created.id, { title: 'Renamed', status: 'in_progress', actor: 'system' })
+    expect(updated.title).toBe('Renamed')
+    expect(updated.status).toBe('in_progress')
+    expect(updated.rev).toBe(2)
+    await expect(client.update(created.id, {
+      title: 'Stale',
+      expectedRev: 1,
+      actor: 'system',
+    })).rejects.toThrow()
+
+    const withCycle = await client.attach(created.id, 'cycle', {
+      values: { start: '2026-01-01' },
+      actor: 'system',
+    })
+    expect(withCycle.capabilities).toContain('cycle')
+
+    const withFields = await client.setFields(created.id, 'milestone', {
+      values: { targetDate: '2026-02-01' },
+      actor: 'system',
+    })
+    expect(withFields.fields.milestone).toEqual({ title: 'Launch', targetDate: '2026-02-01' })
+
+    const detached = await client.detach(created.id, 'cycle', { actor: 'system' })
+    expect(detached.capabilities).not.toContain('cycle')
+    expect(detached.fields.cycle).toBeUndefined()
+  })
+
+  it('enforces capability dependencies and derives progress', async () => {
+    const client = createMockItemClient({ items: [], capabilities: undefined })
+    const parent = await client.create({ title: 'Parent', capabilities: ['children'], actor: 'system' })
+    await expect(client.attach(parent.id, 'progress', { actor: 'system' })).resolves.toMatchObject({
+      capabilities: ['children', 'progress'],
+    })
+    const child = await client.create({
+      title: 'Child',
+      parentId: parent.id,
+      status: 'done',
+      actor: 'system',
+    })
+    expect(await client.derive(parent.id, 'progress')).toEqual({ done: 1, total: 1, ratio: 1 })
+    await expect(client.detach(parent.id, 'children', { actor: 'system' })).rejects.toThrow()
+    expect(await client.get('missing')).toBeUndefined()
+  })
+})
+
+describe('createMockItemClient construction and views', () => {
+  it('breaks createdAt ties by id when listing', async () => {
+    const items: Item[] = [
+      { id: 'ITM-B', title: 'B', status: 'open', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
+      { id: 'ITM-A', title: 'A', status: 'open', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
+    ]
+    const client = createMockItemClient({ items })
+    expect((await client.list()).items.map(item => item.id)).toEqual(['ITM-A', 'ITM-B'])
+  })
+
+  it('applies descriptor defaults and enforces required fields', async () => {
+    const capabilities: CapabilityDescriptor[] = [
+      {
+        id: 'task',
+        label: 'Task',
+        fields: {
+          note: { type: 'string', default: 'none' },
+          tags: { type: 'string[]', default: ['a'] },
+          owner: { type: 'string', required: true },
+        },
+        version: 1,
+      },
+    ]
+    const client = createMockItemClient({ items: [], capabilities })
+    await expect(client.create({ title: 'Missing', capabilities: ['task'], actor: 'system' }))
+      .rejects.toThrow('field task.owner is required')
+    const created = await client.create({
+      title: 'Task',
+      capabilities: ['task'],
+      fields: { task: { owner: 'me' } },
+      actor: 'system',
+    })
+    expect(created.fields.task).toEqual({ owner: 'me', note: 'none', tags: ['a'] })
+  })
+
+  it('returns the item without derived values when get has no options', async () => {
+    const client = createMockItemClient()
+    const view = await client.get('ITM-1')
+    expect(view?.id).toBe('ITM-1')
+    expect(view?.derived).toBeUndefined()
+  })
+
+  it('ignores non-derivable capabilities in include and derives children', async () => {
+    const client = createMockItemClient()
+    const view = await client.get('ITM-1', { include: ['milestone', 'children'] })
+    expect(view?.derived?.milestone).toBeUndefined()
+    expect(view?.derived?.children).toHaveLength(2)
+  })
+
+  it('derives zero progress when an Item has no children', async () => {
+    const client = createMockItemClient({ items: [] })
+    const leaf = await client.create({
+      title: 'Leaf',
+      capabilities: ['children', 'progress'],
+      actor: 'system',
+    })
+    expect(await client.derive(leaf.id, 'progress')).toEqual({ done: 0, total: 0, ratio: 0 })
+  })
+})
+
+describe('createMockItemClient list filters and limits', () => {
+  it('filters by status array and single capability', async () => {
+    const client = createMockItemClient()
+    expect((await client.list({ status: ['open', 'done'] })).items.map(item => item.id))
+      .toEqual(['ITM-2', 'ITM-3'])
+    expect((await client.list({ capability: 'children' })).items.map(item => item.id))
+      .toEqual(['ITM-1'])
+  })
+
+  it('limits list results and validates limit', async () => {
+    const client = createMockItemClient()
+    expect((await client.list({ limit: 2 })).items.map(item => item.id)).toEqual(['ITM-1', 'ITM-2'])
+    for (const limit of [0, 501, 1.5]) {
+      await expect(client.list({ limit })).rejects.toThrow('limit must be an integer between 1 and 500')
+    }
+  })
+})
+
+describe('createMockItemClient validation errors', () => {
+  it('validates titles on create and update', async () => {
+    const client = createMockItemClient()
+    await expect(client.create({ title: '   ', actor: 'system' }))
+      .rejects.toThrow('title must be a non-empty string')
+    await expect(client.create({ title: 123 as never, actor: 'system' }))
+      .rejects.toThrow('title must be a non-empty string')
+    await expect(client.create({ title: 'x'.repeat(501), actor: 'system' }))
+      .rejects.toThrow('title must be at most 500 characters')
+    await expect(client.update('ITM-1', { title: '', actor: 'system' }))
+      .rejects.toThrow('title must be a non-empty string')
+    await expect(client.update('ITM-1', { title: 'x'.repeat(501), actor: 'system' }))
+      .rejects.toThrow('title must be at most 500 characters')
+  })
+
+  it('rejects invalid create requests', async () => {
+    const client = createMockItemClient()
+    const created = await client.create({ title: 'Explicit', status: 'in_progress', actor: 'system' })
+    expect(created.status).toBe('in_progress')
+    await expect(client.create({ title: 'Bad', status: 'nope' as never, actor: 'system' }))
+      .rejects.toThrow('unknown status nope')
+    await expect(client.create({ title: 'Orphan', parentId: 'ITM-9', actor: 'system' }))
+      .rejects.toThrow('parent Item ITM-9 does not exist')
+    await expect(client.create({ title: 'Unknown', capabilities: ['missing'], actor: 'system' }))
+      .rejects.toThrow('unknown capability missing')
+    await expect(client.create({ title: 'Dep', capabilities: ['progress'], actor: 'system' }))
+      .rejects.toThrow('capability progress requires children')
+    await expect(client.create({ title: 'Unbound', fields: { cycle: { start: '2026-01-01' } }, actor: 'system' }))
+      .rejects.toThrow('capability cycle is not attached')
+  })
+
+  it('rejects undeclared fields and copies array values', async () => {
+    const client = createMockItemClient()
+    await expect(client.create({
+      title: 'Bad field',
+      capabilities: ['milestone'],
+      fields: { milestone: { nope: 1 } },
+      actor: 'system',
+    })).rejects.toThrow('field milestone.nope is not declared')
+    const accepted = await client.create({
+      title: 'Acceptance',
+      capabilities: ['acceptance'],
+      fields: { acceptance: { criteria: ['a', 'b'] } },
+      actor: 'system',
+    })
+    expect(accepted.fields.acceptance).toEqual({ criteria: ['a', 'b'] })
+  })
+})
+
+describe('createMockItemClient update, attach, detach, setFields, derive errors', () => {
+  it('rejects updates on missing items, bad status, and invalid transitions', async () => {
+    const client = createMockItemClient()
+    await expect(client.update('missing', { title: 'x', actor: 'system' })).rejects.toThrow('Item missing not found')
+    await expect(client.update('ITM-1', { status: 'nope' as never, actor: 'system' }))
+      .rejects.toThrow('unknown status nope')
+    await expect(client.update('ITM-3', { status: 'done', actor: 'system' }))
+      .rejects.toThrow('invalid status transition open -> done')
+  })
+
+  it('updates parentId and rejects missing parents and cycles', async () => {
+    const client = createMockItemClient()
+    const moved = await client.update('ITM-3', { parentId: null, actor: 'system' })
+    expect(moved.parentId).toBeNull()
+    const adopted = await client.update('ITM-3', { parentId: 'ITM-2', actor: 'system' })
+    expect(adopted.parentId).toBe('ITM-2')
+    await expect(client.update('ITM-3', { parentId: 'ITM-9', actor: 'system' }))
+      .rejects.toThrow('parent Item ITM-9 does not exist')
+    await expect(client.update('ITM-1', { parentId: 'ITM-2', actor: 'system' }))
+      .rejects.toThrow('parent ITM-2 would create a cycle')
+  })
+
+  it('stops walking parent chains when an existing cycle is detected', async () => {
+    const items: Item[] = [
+      { id: 'ITM-1', title: 'A', status: 'open', rev: 1, createdAt: 1, updatedAt: 1, parentId: 'ITM-2', capabilities: [], fields: {} },
+      { id: 'ITM-2', title: 'B', status: 'open', rev: 1, createdAt: 2, updatedAt: 2, parentId: 'ITM-1', capabilities: [], fields: {} },
+      { id: 'ITM-3', title: 'C', status: 'open', rev: 1, createdAt: 3, updatedAt: 3, parentId: null, capabilities: [], fields: {} },
+    ]
+    const client = createMockItemClient({ items })
+    const adopted = await client.update('ITM-3', { parentId: 'ITM-1', actor: 'system' })
+    expect(adopted.parentId).toBe('ITM-1')
+  })
+
+  it('rejects invalid attach requests', async () => {
+    const client = createMockItemClient()
+    await expect(client.attach('missing', 'cycle', { actor: 'system' }))
+      .rejects.toThrow('Item missing not found')
+    await expect(client.attach('ITM-3', 'missing', { actor: 'system' }))
+      .rejects.toThrow('unknown capability missing')
+    await expect(client.attach('ITM-1', 'children', { actor: 'system' }))
+      .rejects.toThrow('capability children already attached')
+    await expect(client.attach('ITM-3', 'progress', { actor: 'system' }))
+      .rejects.toThrow('capability progress requires children')
+  })
+
+  it('rejects invalid detach and setFields requests', async () => {
+    const client = createMockItemClient()
+    await expect(client.detach('missing', 'cycle', { actor: 'system' }))
+      .rejects.toThrow('Item missing not found')
+    await expect(client.detach('ITM-3', 'cycle', { actor: 'system' }))
+      .rejects.toThrow('capability cycle not attached')
+    await expect(client.setFields('missing', 'cycle', { values: {}, actor: 'system' }))
+      .rejects.toThrow('Item missing not found')
+    await expect(client.setFields('ITM-3', 'cycle', { values: {}, actor: 'system' }))
+      .rejects.toThrow('capability cycle not attached')
+  })
+
+  it('rejects setFields when an attached capability has no descriptor', async () => {
+    const items: Item[] = [
+      { id: 'ITM-1', title: 'Ghost', status: 'open', rev: 1, createdAt: 1, updatedAt: 1, parentId: null, capabilities: ['ghost'], fields: { ghost: {} } },
+    ]
+    const client = createMockItemClient({ items })
+    await expect(client.setFields('ITM-1', 'ghost', { values: {}, actor: 'system' }))
+      .rejects.toThrow('unknown capability ghost')
+  })
+
+  it('rejects derive on missing items, unattached capabilities, and non-derivable capabilities', async () => {
+    const client = createMockItemClient()
+    await expect(client.derive('missing', 'progress')).rejects.toThrow('Item missing not found')
+    await expect(client.derive('ITM-3', 'progress')).rejects.toThrow('capability progress not attached')
+    await expect(client.derive('ITM-1', 'milestone')).rejects.toThrow('capability milestone has no derive')
+  })
+})

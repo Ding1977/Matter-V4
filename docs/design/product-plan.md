@@ -2,7 +2,7 @@
 
 ## Summary
 
-Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法，bots 用项目管理的方法把想法拆解、管理、协调、监督，需要判断的地方升级给人，人只做决策。本规划定义 V4 做什么、不做什么、按什么顺序交付。主要代价：与 v3 的 PRJ/ISS 数据模型不兼容，旧测试数据不迁移。
+Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法，bots 用项目管理的方法把想法拆解、管理、协调、监督，需要判断的地方升级给人，人只做决策。本规划定义 V4 做什么、不做什么、按什么顺序交付。V4 的代码全部新写，v3 只作参考；v3 的 PRJ/ISS 数据模型与测试数据都不迁移。
 
 ## 1. 定位
 
@@ -36,9 +36,11 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 
 **PRJ / ISS 不是两种实体**：同一个 Item 挂不同 capability 后的两种形状——挂 children / cycle / milestone / progress 就是项目形状；什么都不挂就是普通任务。互转 = 加/摘能力，id 不变、链接不断。
 
+**状态分层**：Item 的 `status` 只表达生命周期（open / in_progress / done / canceled）；业务状态（等谁拍板、卡在哪、评审中）由 capability 字段承载，内核不预留。
+
 ## 4. 内核与插件
 
-**内核（不可摘）**：Item；呈现层（7 种视图 + 文档）；Decision 队列；Bot（实体 + 调度）。
+**内核（不可摘）**：Item；呈现层（7 种视图 + 文档）；Decision 队列；Timeline / Evidence；Bot（实体 + 调度）。
 
 **插件（可插拔）**：capability（children / cycle / phase / milestone / acceptance / progress / health / geo…）、团队、权限、评论、通知、外部执行体接入、集成（GitHub / Linear / 日历 / 邮件）、视图（按需增加）。
 
@@ -46,20 +48,25 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 
 ## 5. 范围
 
-**做**：Item 内核与 capability 机制；7 种视图 + 文档详情；Decision 队列；Matter-Bots（bot 实体 + dispatch/assign + 回写 Timeline）；外部执行体接口（派单 → 状态 → 证据）；团队/权限等插件。
+**做**：Item 内核与 capability 机制；事件流与 Timeline / Evidence 最小模型；Decision 队列（decision / question / approval）；7 种视图 + 文档详情（分两批交付）；Matter-Bots（bot 实体 + dispatch/assign + 回写 Timeline）；外部执行体接口（派单 → 状态 → 证据）；团队/权限等插件。
 
-**不做**：v3 的 PRJ/ISS/文档三实体旧模型；自建平台；fork DSH；迁移 v3 测试数据。
+**不做**：v3 的 PRJ/ISS/文档三实体旧模型；移植 v3 的界面与 bots 代码；自建平台；fork DSH；迁移 v3 测试数据。
 
 ## 6. 分期与验收
 
-| 期 | 交付 | 可验收的 Done |
-|---|---|---|
-| M1 · 地基 | Item 内核 + capability 机制 + 一个视图 + 文档详情 | 能创建一个 Item、挂/摘 capability、观察到形状变化；测试与门禁绿 |
-| M2 · 呈现 | 7 种视图（列表、表格、看板、进度、日历、卡片、地图）+ 文档嵌套数据表 | 同一批 Item 可切换 7 种视图；文档里嵌视图 |
-| M3 · 决策 | Decision 队列（decision/question/approval） | 人只看决策队列就能处理需要判断的事 |
-| M4 · bots | Bot 实体 + dispatch/assign + 回写 Timeline | 一个 bot 能接活、推进、写回证据 |
-| M5 · 外部 | 外部执行体接口（worker/人/机器人/系统） | 一个 Item 能派给外部执行体并收回证据 |
-| M6 · 插件化 | 团队、权限、评论、通知、集成成为插件 | 可挂可摘而不影响内核 |
+| 期 | 交付 | 可验收的 Done | 真机验证 |
+|---|---|---|---|
+| M0 · 清基线 | 删除 v3 专属门禁与 v3 路径接线；修 CI；依赖包语料的聚合暂不进 CI | `typecheck`、`check:docs`、`doc-sync`、`hygiene`、`gate:tests`、三个 fixture 聚合与 CI 全绿 | 干净 clone 跑通九个聚合 |
+| M1 · 内核 | Item 内核 + capability 机制 + 事件流 + 6 个内置 capability + 终端脚本入口 + 子系统页；并行交付客户端外壳骨架与三视图 mock 原型 | 脚本能创建 Item、挂/摘 capability、打印形状与派生进度；前后端门禁与类型检查绿 | `demo:item` 输出 + 契约序列化测试；前端仅门禁与单测 |
+| M2a · 远程契约层 | 最小 DSH Web 宿主；`@matter/item-controller`：DTO、Typert 契约、SSE 事件流、错误映射、`actor` 推导 | 客户端经远程契约读写 Item；SSE 断线重放不重不漏；错误 `code` 与 `details` 可见；`actor` 不可伪造 | 两端日志 + 重放记录 + 前端真机验证 |
+| M2b · 决策与时间线 | Decision 队列（decision / question / approval）+ Timeline / Evidence 最小模型 | 人只看决策队列就能拍板；每个决策与状态变更可回溯到 actor 与证据 | 截图或录屏 + Timeline 记录 |
+| M3a · 呈现 | 列表 / 表格 / 看板 + 文档详情（文档嵌视图） | 同一批 Item 可切换三种视图；文档里嵌视图 | 录屏 GIF |
+| M3b · 呈现 | 进度 / 日历 / 卡片 / 地图 | 依赖关系与 geo 能力就位后，同一批 Item 可切换全部七种视图 | 录屏 GIF |
+| M4 · bots | Bot 实体 + dispatch/assign + 回写 Timeline | 一个 bot 能接活、推进、写回证据 | 会话记录 + Timeline |
+| M5 · 外部 | 外部执行体接口 + 一次真实场景验证 | 一个 Item 能派给外部执行体并收回证据 | 派单与证据记录 |
+| M6 · 插件化 | 团队、权限、评论、通知、集成成为插件 | 可挂可摘而不影响内核 | 挂摘前后对比 |
+
+M1 的实施拆解见 [M1 实施计划](m1-kernel-plan.md)；每期的验证步骤与证据要求见[阶段真机验证](../cookbook/stage-verification.md)；客户端架构见[前端规划](frontend-plan.md)。
 
 ## 7. 不做什么
 
@@ -67,13 +74,27 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 - 不把「阶段/里程碑/周期」写死为内核字段——它们是 capability 插件。
 - 不让「人」维护状态、预先分粒度、跑流程；流程是能挂能摘的插件。
 - 不做第二套 agent runtime：bot 借 DSH 的 agents / sessions / subagents 干活。
+- 不移植 v3 的界面与 bots 代码：v3 的三实体假设会随代码一起带进 v4。
 
-## 8. 待拍板
+## 8. 风险与对策
 
-1. **M1 的「一个视图」先做哪个**：列表 vs 看板。
-2. **文档编辑器**：自研 vs 复用 DSH 现成的块编辑器。
-3. **外部执行体的第一条通路**：worker（DSH subagent）先行，还是人工/第三方系统先行。
+| 风险 | 对策 |
+|---|---|
+| DSH 版本漂移：本机底座是 0.4.0-alpha.1，门禁调研基线是 0.2.3-alpha.4 | 钉住 0.4.x；升级前先跑一次挂载面验证 |
+| DSH 单占位槽位冲突：v3 曾为此 fork 侧栏 | 先给 DSH 提 PR 加槽；等待期间改设计绕开，不 fork |
+| 视图先于能力：进度与地图依赖尚不存在的能力 | 进度 / 日历 / 地图排在依赖关系与 geo 能力之后（M3b） |
+| 包门禁在无包时全红 | M0 让无包状态显式跳过 |
+| 业务包没有覆盖率门禁 | M1 起为业务包接上 per-file 100% 覆盖 |
+| 核心假设未验证：人只拍板 | M2 用端到端切片验证，不等 bots |
+| 权限与审计空白 | M6 之前不做多用户；写入与决策都记 actor |
+
+## 9. 待拍板
+
+1. **文档编辑器**：自研 vs 复用 DSH 现成的块编辑器。
+2. **外部执行体的第一条通路**：worker（DSH subagent）先行，还是人工/第三方系统先行。
+3. **Timeline / Evidence 的最小边界**：M2 只做活动流与证据引用，还是同时做不可变审计。
+4. **权限何时引入**：M6 之前是否需要单用户之外的写权限区分。
 
 ## Dev Note
 
-本节非权威。M1–M6 的阶段划分来自 2026-12-31 的设计讨论，粒度可再切；分期只是排序，不是承诺日期。
+本节非权威。M0–M6 的阶段划分来自 2026-12-31 的规划评审；分期只是排序，不是承诺日期。

@@ -95,14 +95,6 @@ describe('run-gates graphs', () => {
       'css-selectors',
       'locale-metadata',
       'client-ui-i18n',
-      'matter-sql-boundary',
-      'matter-single-write',
-      'matter-content-contract',
-      'matter-authorization-branch',
-      'matter-credential-storage',
-      'matter-revocation',
-      'matter-presence-memory',
-      'matter-standalone-isolation',
     ])
   })
 
@@ -116,7 +108,6 @@ describe('run-gates graphs', () => {
       'persistence-catalog',
       'cordis-catalog',
       'cli-help',
-      'v3-event-vocabulary',
       'workflow-guest',
       'cordis-api',
       'cordis-inspect-catalog',
@@ -133,6 +124,7 @@ describe('run-gates graphs', () => {
   it('defines the tests aggregate', () => {
     expect(gatesForMode('tests').map(gate => gate.id)).toEqual([
       'coverage',
+      'package-coverage',
       'coverage-exempt-heavy',
       'expected-output',
       'snapshot',

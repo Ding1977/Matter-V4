@@ -1,0 +1,14 @@
+{
+  "name": "@matter/item",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "description": "Item kernel: the single entity, capability registry, event stream, and storage port.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  }
+}

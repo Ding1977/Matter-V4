@@ -1,0 +1,23 @@
+npm warn Unknown user config "store-dir". This will stop working in the next major version of npm.
+npm warn Unknown user config "package-import-method". This will stop working in the next major version of npm.
+
+ RUN  v3.2.7 /Users/dylan/projects/matter-v4
+
+ ✓ packages/client/ui-matter/tests/mock-client.spec.ts (6 tests) 4ms
+ ✓ packages/client/ui-matter/tests/views.spec.ts (4 tests) 4ms
+ ✓ packages/item/item/tests/validate.spec.ts (12 tests) 3ms
+ ✓ packages/item/item/tests/store.spec.ts (17 tests) 5ms
+ ✓ packages/item/item/tests/events.spec.ts (8 tests) 4ms
+ ✓ packages/item/item/tests/capabilities.spec.ts (6 tests) 3ms
+ ✓ packages/item/item/tests/service.spec.ts (36 tests) 11ms
+ ✓ packages/item/item/tests/serialization.spec.ts (11 tests) 9ms
+ ✓ scripts/typecheck-packages.spec.ts (3 tests) 8ms
+ ✓ packages/item/item/tests/errors.spec.ts (5 tests) 2ms
+ ✓ packages/item/item/tests/registry.spec.ts (30 tests) 3ms
+ ✓ scripts/verify-client-packages.spec.ts (5 tests) 1ms
+ ✓ scripts/verify-plugin-packages.spec.ts (5 tests) 2ms
+
+ Test Files  13 passed (13)
+      Tests  148 passed (148)
+   Start at  12:42:19
+   Duration  749ms (transform 342ms, setup 0ms, collect 1.17s, tests 61ms, environment 1ms, prepare 748ms)
