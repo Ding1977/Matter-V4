@@ -238,7 +238,7 @@ DocumentDetailPage                     ← 路由 `/items/:id` 或 `/docs/:id`�
 DecisionCard                           ← 警示条 StateDot(warning/ongoing) + 标题 + 选项 Pill/Button + Checkbox + 回答 Input + 操作 Button
 ```
 
-- `ui-primitives` 映射：`Button`（primary / ghost / outline / toolbar；md 36 / sm 28）、`Input`、`SearchField`、`Switch`、`Checkbox`、`SegmentedControl`、`SegmentedTabs`、`Pill`、`Tag`、`StateDot`、`Tooltip`、`Menu`、`MenuSurface`、`Modal`、`Toast`、`FailureNotice`、`TextShimmer`（仅加载文案）、`ShortcutKeys`、`CodeBlock` / `MarkdownText`（证据中的 Markdown 片段）；自写组件只有 `SelectMenu`（v3 已用 `Button + Menu` 组合的等价物）、`Popover`（portal 定位，内部必须用 `MenuSurface` 材质）、`ListView` / `TableView` / `BoardView`、`DetailAside` 与 `DecisionCard` 容器。
+- `ui-primitives` 映射：`Button`（primary / ghost / outline / toolbar；md 36 / sm 28）、`Input`、`SearchField`、`Switch`、`Checkbox`、`SegmentedControl`、`SegmentedTabs`、`Pill`、`Tag`、`StateDot`、`Tooltip`、`Menu`、`MenuSurface`、`Modal`、`Toast`、`FailureNotice`、`TextShimmer`（仅加载文案）、`ShortcutKeys`、`CodeBlock` / `MarkdownText`（证据中的 Markdown 片段）；自写组件只有 `SelectMenu`（v3 已用 `Button + Menu` 组合的等价物）、`Popover`（portal 定位，内部必须用 `MenuSurface` 材质）、`ListView` / `TableView` / `BoardView`、`DetailAside` 与 `DecisionCard` 容器。`ui-primitives` 0.4.0-rc.1 未导出 `SearchField`；`SearchField` 由 apply 层自写。
 - 组件约束：不把 `ctx` 或 React Context 传进视图组件；数据通过 props 与 `inject` 面传入；组件使用派生 props 类型（`PropsRuntime` / `InjectFace` / `PropsStore`）或本地纯函数签名；所有可见文案、`title`、`placeholder`、`aria-label`、`alt` 经 `t()`；样式只用 CSS Modules + `clsx`。
 
 ## 7. 客户端结构

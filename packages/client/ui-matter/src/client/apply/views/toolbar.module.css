@@ -1,0 +1,152 @@
+/* List toolbar: count on the left; search, filter, display, density, and
+   create actions on the right. Controls use 28px geometry (36px coarse). */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: calc(var(--page-max, 960px) + 2 * var(--page-inset, 16px));
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: 10px var(--page-inset, 16px) 6px;
+}
+
+.leading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.count {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--dsw-font-markdown-small-font-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  flex-wrap: nowrap;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.action.action {
+  height: 28px;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.action:focus-visible,
+.iconBtn:focus-visible,
+.searchToggle:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+
+.action[aria-expanded='true'],
+.iconBtn[aria-expanded='true'],
+.iconBtn[aria-pressed='true'],
+.toggle[aria-expanded='true'] {
+  background: var(--dsw-alias-interactive-bg-active);
+  color: var(--dsw-alias-label-primary);
+}
+
+.iconBtn.iconBtn,
+.searchToggle.searchToggle {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.badge {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--dsw-font-markdown-small-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.indicator {
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-state-business-primary);
+}
+
+.searchToggle {
+  display: none;
+}
+
+.searchWrap {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.search.search {
+  width: 168px;
+  max-width: 100%;
+}
+
+@media (hover: hover) {
+  .action:hover:not(:disabled),
+  .iconBtn:hover:not(:disabled),
+  .searchToggle:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+@media (pointer: coarse) {
+  .action.action {
+    height: 36px;
+  }
+
+  .iconBtn.iconBtn,
+  .searchToggle.searchToggle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@container matter-main (max-width: 480px) {
+  .toolbar {
+    padding-top: 8px;
+    padding-bottom: 4px;
+  }
+
+  .searchWrap[data-open='false'] {
+    display: none;
+  }
+
+  .searchToggle[data-open='false'] {
+    display: inline-flex;
+  }
+
+  .searchWrap[data-open='true'] {
+    flex: 1 1 100%;
+    order: 5;
+  }
+
+  .search.search {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .iconBtn,
+  .searchToggle {
+    transition: none;
+  }
+}

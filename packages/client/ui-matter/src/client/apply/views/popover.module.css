@@ -1,0 +1,24 @@
+/* Anchored toolbar popover rendered through MenuSurface in a body portal. */
+
+.anchor {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.surface.surface {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  box-shadow: var(--dsw-elevation-panel);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-family);
+  font-size: var(--dsw-font-markdown-small-font-size);
+  outline: none;
+}

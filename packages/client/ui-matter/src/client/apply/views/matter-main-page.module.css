@@ -1,0 +1,137 @@
+/* Main Matter panel frame: 960px centered page, container-query inset,
+   page header with title 20/28/500, view tabs, toolbar, and scrollable body. */
+
+.root {
+  --page-max: 960px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-family);
+  font-size: var(--dsh-content-font-size);
+  container: matter-main / inline-size;
+}
+
+.frame {
+  --page-inset: clamp(24px, 4cqw, 48px);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.header {
+  flex: none;
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--page-inset));
+  margin-inline: auto;
+  padding: 0 var(--page-inset) 12px;
+  box-sizing: border-box;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+}
+
+.headerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-top: 28px;
+}
+
+html[data-platform='darwin'] .headerBar {
+  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
+}
+
+.heading {
+  min-width: 0;
+  max-width: 100%;
+  order: 1;
+}
+
+.title {
+  margin: 0;
+  font: var(--dsw-font-l-20);
+  color: var(--dsw-alias-label-primary);
+}
+
+.intro {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.headerActions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  min-width: 0;
+  order: 2;
+}
+
+.createBtn {
+  flex: none;
+}
+
+.tabsWrap {
+  display: flex;
+  order: 3;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.tabs {
+  width: fit-content;
+  min-width: 240px;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.createBtn:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+@container matter-main (max-width: 480px) {
+  .frame {
+    --page-inset: 20px;
+  }
+
+  .headerBar {
+    padding-top: 20px;
+  }
+
+  .tabs {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .createBtn {
+    min-height: 36px;
+  }
+}

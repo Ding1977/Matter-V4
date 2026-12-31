@@ -1,0 +1,169 @@
+/* Table view: 32px header, 36px rows (32px compact), 0.5px cell bottom
+   hairline, sortable headers, and horizontal scrolling inside the page inset. */
+
+.root {
+  padding: 0 var(--page-inset, 16px) 16px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--dsh-content-font-size-secondary);
+}
+
+.headCell {
+  height: 32px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sortButton:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: 1px;
+}
+
+.sortIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.row {
+  transition: background-color 120ms ease;
+}
+
+.rowCell {
+  height: 36px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.tableCompact .rowCell {
+  height: 32px;
+  padding: 4px 10px;
+}
+
+.colTitle {
+  min-width: 220px;
+  width: 34%;
+}
+
+.colStatus {
+  width: 96px;
+  min-width: 96px;
+}
+
+.colId {
+  width: 96px;
+  min-width: 96px;
+  white-space: nowrap;
+}
+
+.colField {
+  min-width: 120px;
+  white-space: nowrap;
+}
+
+.titleButton {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-xs);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.titleButton:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: 2px;
+}
+
+.statusCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+}
+
+.cellText {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.placeholder {
+  color: var(--dsw-alias-label-caption);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+
+  .sortButton:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+@container matter-main (max-width: 480px) {
+  .colSecondary {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}
