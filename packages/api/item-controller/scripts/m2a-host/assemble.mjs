@@ -1,0 +1,114 @@
+/**
+ * Assemble an isolated DSH home and profile for M2a host verification.
+ *
+ * The profile lives under an isolated `$DSH_HOME/profiles/m2a` tree with its
+ * own `$HOME`: it never reads or writes the real `~/.dsh`. The profile links
+ * `@matter/item-controller` to this repository package and mounts the host
+ * plugin through the profile patch layer while registering the package with
+ * `typert-loader`.
+ *
+ * Re-running the assembler rebuilds the profile directory from scratch, so the
+ * verification always starts from a clean host state.
+ *
+ * Usage: node assemble.mjs [--root <dir>] [--repo <dir>]
+ */
+import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+/** Profile name used by the M2a host. */
+export const PROFILE_NAME = 'm2a'
+
+/** Package name linked into the profile and registered with `typert-loader`. */
+export const CONTROLLER_PACKAGE = '@matter/item-controller'
+
+/** Patch layer that mounts the controller and registers its Typert contract. */
+export function hostPatchYaml() {
+  return [
+    '# M2a isolated host overlay: mount the Item controller host plugin and',
+    '# register its generated Typert contract with the loader.',
+    '- id: typert-loader',
+    '  config:',
+    '    packages:',
+    "      - '@deepseek-ai/dsh-file-reference'",
+    "      - '@matter/item-controller'",
+    '- insert:',
+    '    - id: matter-item-controller',
+    "      name: '@matter/item-controller/host'",
+    '      config: {}',
+    '',
+  ].join('\n')
+}
+
+/** Paths of one assembled isolated host. */
+export function hostPaths(root, profileName = PROFILE_NAME) {
+  const home = join(root, 'home')
+  const dshHome = join(root, 'dsh-home')
+  const profile = join(dshHome, 'profiles', profileName)
+  const workspace = join(root, 'workspace')
+  return { root, home, dshHome, profile, profileName, workspace }
+}
+
+/**
+ * Create (or rebuild) the isolated host profile.
+ * @param options - repository root, isolation root, and profile name.
+ * @returns absolute paths of the assembled profile.
+ */
+export function assembleHost({ root, repo, profileName = PROFILE_NAME }) {
+  const controllerDir = join(repo, 'packages', 'api', 'item-controller')
+  if (!existsSync(join(controllerDir, 'lib', 'host.js'))) {
+    throw new Error(
+      `missing ${join(controllerDir, 'lib', 'host.js')}; build the controller first: pnpm --filter @matter/item-controller build`,
+    )
+  }
+  const paths = hostPaths(root, profileName)
+  for (const dir of [paths.profile, paths.workspace, paths.home]) rmSync(dir, { recursive: true, force: true })
+  mkdirSync(join(paths.profile, 'node_modules', '@matter'), { recursive: true })
+  mkdirSync(paths.home, { recursive: true })
+  mkdirSync(paths.workspace, { recursive: true })
+
+  writeFileSync(
+    join(paths.profile, 'package.json'),
+    `${JSON.stringify({
+      name: `dsh-profile-${profileName}`,
+      private: true,
+      dependencies: {},
+      dsh: {
+        profile: {
+          bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
+        },
+      },
+    }, null, 2)}\n`,
+  )
+  writeFileSync(join(paths.profile, 'cordis.yml'), '[]\n')
+  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml())
+  symlinkSync(controllerDir, join(paths.profile, 'node_modules', '@matter', 'item-controller'), 'dir')
+
+  return { ...paths, controllerDir }
+}
+
+/** Minimal environment that keeps the host isolated from the real user home. */
+export function isolatedEnv(paths, baseEnv = process.env) {
+  const env = { PATH: baseEnv.PATH ?? '', HOME: paths.home, DSH_HOME: paths.dshHome }
+  for (const key of ['LANG', 'LC_ALL', 'TMPDIR']) {
+    if (baseEnv[key] !== undefined) env[key] = baseEnv[key]
+  }
+  return env
+}
+
+/** CLI entry: assemble the profile and print its paths as JSON. */
+function main(argv) {
+  const scriptsDir = dirname(fileURLToPath(import.meta.url))
+  let repo = resolve(scriptsDir, '..', '..', '..', '..', '..')
+  let root = join(process.env.TMPDIR ?? '/tmp', 'm2a-host')
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--root' && argv[i + 1] !== undefined) root = resolve(argv[++i])
+    else if (argv[i] === '--repo' && argv[i + 1] !== undefined) repo = resolve(argv[++i])
+  }
+  const assembled = assembleHost({ root, repo })
+  console.log(JSON.stringify(assembled, null, 2))
+}
+
+if (process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  main(process.argv.slice(2))
+}
