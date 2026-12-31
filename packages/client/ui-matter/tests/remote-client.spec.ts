@@ -206,6 +206,47 @@ describe('createRemoteItemClient RPC requests', () => {
     })
   })
 
+  it('calls answer and events with the M2b envelope and strips forged actor', async () => {
+    const event = {
+      seq: 1,
+      kind: 'item/created',
+      itemId: 'ITM-1',
+      payload: { item: ITEM, actor: 'user:owner', at: 1 },
+    }
+    const { requests, fetchImpl } = recordingFetch((request) => {
+      const body = rpcBody(request)
+      if (body.method === 'matterItems/events') {
+        return serverResponse(body.rpcId, { ok: true, value: { events: [event], next: 1 } })
+      }
+      return serverResponse(body.rpcId, { ok: true, value: ITEM })
+    })
+    const client = createRemoteItemClient({
+      baseUrl: 'http://127.0.0.1:4321',
+      cookie: 'sid=abc',
+      fetch: fetchImpl,
+    })
+    const forged = { answer: 'A', actor: 'user:fake' }
+
+    expect(await client.answer('ITM-1', forged)).toEqual(ITEM)
+    expect(await client.events()).toEqual({ events: [event], next: 1 })
+    expect(await client.events({ itemId: 'ITM-1', since: 3, limit: 10 }))
+      .toEqual({ events: [event], next: 1 })
+
+    expect(requests.map(request => rpcBody(request).method)).toEqual([
+      'matterItems/answer',
+      'matterItems/events',
+      'matterItems/events',
+    ])
+    expect(rpcBody(requests[0] as RecordedRequest).payload.args).toEqual({
+      itemId: 'ITM-1',
+      request: { answer: 'A' },
+    })
+    expect(rpcBody(requests[1] as RecordedRequest).payload.args).toEqual({ request: {} })
+    expect(rpcBody(requests[2] as RecordedRequest).payload.args).toEqual({
+      request: { itemId: 'ITM-1', since: 3, limit: 10 },
+    })
+  })
+
   it('uses a custom rpcId prefix and omits the cookie header when none is configured', async () => {
     const { requests, fetchImpl } = recordingFetch((request) => {
       const body = rpcBody(request)

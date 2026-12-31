@@ -9,10 +9,13 @@
  * `code` and `details` so callers route by code and never parse messages.
  */
 import type {
+  AnswerRequest,
   AttachInput,
   CapabilityDescriptor,
   CreateInput,
   DetachInput,
+  EventPage,
+  EventQuery,
   GetOptions,
   Item,
   ItemClient,
@@ -86,8 +89,21 @@ export interface SubscribeEventsOptions {
   readonly onEvent: (frame: RemoteEventFrame) => void | Promise<void>
 }
 
-/** `ItemClient` backed by the remote host, plus SSE subscription. */
+/** `ItemClient` backed by the remote host, plus SSE subscription and M2b methods. */
 export interface RemoteItemClient extends ItemClient {
+  /**
+   * Answer an open decision Item via `matterItems/answer`.
+   * @param itemId - Item id carrying the `decision` capability.
+   * @param request - answer text validated against the decision kind and options.
+   * @returns the updated Item with `state = 'answered'` and `rev + 1`.
+   */
+  answer(itemId: string, request: AnswerRequest): Promise<Item>
+  /**
+   * Read stored Item events via `matterItems/events`.
+   * @param request - optional Item filter, `since`, and `limit` selection.
+   * @returns one page of events in ascending `seq` order.
+   */
+  events(request?: EventQuery): Promise<EventPage>
   /**
    * Read the SSE event stream until the stream ends or `signal` aborts.
    * @param options - replay position, abort signal, and frame callback.
@@ -316,6 +332,12 @@ export function createRemoteItemClient(options: RemoteItemClientOptions): Remote
     },
     capabilities(): Promise<readonly CapabilityDescriptor[]> {
       return call<readonly CapabilityDescriptor[]>('capabilities', {})
+    },
+    answer(itemId: string, request: AnswerRequest): Promise<Item> {
+      return call<Item>('answer', { itemId, request: withoutActor(request) })
+    },
+    events(request: EventQuery = {}): Promise<EventPage> {
+      return call<EventPage>('events', { request })
     },
     subscribeEvents,
   }

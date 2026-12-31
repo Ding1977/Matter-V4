@@ -9,3 +9,17 @@ export {
   type SubscribeEventsOptions,
 } from './remote-client.ts'
 export { toListViewModel, toTableViewModel, toBoardViewModel } from './views.ts'
+export {
+  toDecisionQueueViewModel,
+  toEvidenceViewModel,
+  toTimelineViewModel,
+  type DecisionCard,
+  type DecisionKind,
+  type DecisionState,
+  type DshSessionEventLike,
+  type EvidenceViewModel,
+  type PresentedFile,
+  type TimelineEntry,
+  type TimelineSource,
+  type WorkspaceChangedFile,
+} from './decision-views.ts'

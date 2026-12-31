@@ -1,0 +1,353 @@
+{
+  "phase": "M2b",
+  "startedAt": "2026-12-31T08:57:16.410Z",
+  "ok": true,
+  "environment": {
+    "node": "v24.13.1",
+    "repo": "/Users/dylan/projects/matter-v4",
+    "root": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m2b-host",
+    "dshBin": "/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh",
+    "dshVersion": "0.4.0-rc.1",
+    "port": 65256,
+    "startupMs": 1427,
+    "connectStatus": 302,
+    "setCookieCount": 1,
+    "hostAliveAtEnd": true,
+    "hostExitedEarly": false,
+    "hostStopped": true,
+    "hostLog": "dsh web: http://127.0.0.1:65256/?token=<redacted>"
+  },
+  "capabilities": [
+    "children",
+    "cycle",
+    "phase",
+    "milestone",
+    "acceptance",
+    "progress",
+    "decision"
+  ],
+  "items": {
+    "decision": {
+      "id": "ITM-1",
+      "rev": 1,
+      "createdAt": 1798707437998,
+      "fields": {
+        "kind": "decision",
+        "state": "open",
+        "prompt": "Which migration path should we take?",
+        "options": [
+          "A",
+          "B"
+        ],
+        "recommended": "A",
+        "sessionId": "ses-m2b-decision"
+      }
+    },
+    "question": {
+      "id": "ITM-2",
+      "rev": 1,
+      "createdAt": 1798707438001,
+      "fields": {
+        "kind": "question",
+        "state": "open",
+        "prompt": "Describe the next exploration topic."
+      }
+    },
+    "approval": {
+      "id": "ITM-3",
+      "rev": 1,
+      "createdAt": 1798707438003,
+      "fields": {
+        "kind": "approval",
+        "state": "open",
+        "prompt": "Approve the release candidate?",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "recommended": "approve",
+        "sessionId": "ses-m2b-approval"
+      }
+    }
+  },
+  "views": {
+    "openQueue": {
+      "count": 3,
+      "next": null,
+      "cards": [
+        {
+          "id": "ITM-1",
+          "title": "Pick a migration path",
+          "kind": "decision",
+          "state": "open",
+          "prompt": "Which migration path should we take?",
+          "options": [
+            "A",
+            "B"
+          ],
+          "recommended": "A",
+          "sessionId": "ses-m2b-decision",
+          "createdAt": 1798707437998,
+          "updatedAt": 1798707437998
+        },
+        {
+          "id": "ITM-2",
+          "title": "What should the bot explore next?",
+          "kind": "question",
+          "state": "open",
+          "prompt": "Describe the next exploration topic.",
+          "createdAt": 1798707438001,
+          "updatedAt": 1798707438001
+        },
+        {
+          "id": "ITM-3",
+          "title": "Approve the release",
+          "kind": "approval",
+          "state": "open",
+          "prompt": "Approve the release candidate?",
+          "options": [
+            "approve",
+            "reject"
+          ],
+          "recommended": "approve",
+          "sessionId": "ses-m2b-approval",
+          "createdAt": 1798707438003,
+          "updatedAt": 1798707438003
+        }
+      ]
+    },
+    "historyQueue": {
+      "count": 3,
+      "cards": [
+        {
+          "id": "ITM-1",
+          "title": "Pick a migration path",
+          "kind": "decision",
+          "state": "answered",
+          "prompt": "Which migration path should we take?",
+          "options": [
+            "A",
+            "B"
+          ],
+          "recommended": "A",
+          "sessionId": "ses-m2b-decision",
+          "createdAt": 1798707437998,
+          "updatedAt": 1798707438016
+        },
+        {
+          "id": "ITM-2",
+          "title": "What should the bot explore next?",
+          "kind": "question",
+          "state": "answered",
+          "prompt": "Describe the next exploration topic.",
+          "createdAt": 1798707438001,
+          "updatedAt": 1798707438018
+        },
+        {
+          "id": "ITM-3",
+          "title": "Approve the release",
+          "kind": "approval",
+          "state": "answered",
+          "prompt": "Approve the release candidate?",
+          "options": [
+            "approve",
+            "reject"
+          ],
+          "recommended": "approve",
+          "sessionId": "ses-m2b-approval",
+          "createdAt": 1798707438003,
+          "updatedAt": 1798707438022
+        }
+      ]
+    }
+  },
+  "answers": {
+    "decision": {
+      "id": "ITM-1",
+      "rev": 2,
+      "state": "answered",
+      "answer": "A"
+    },
+    "question": {
+      "id": "ITM-2",
+      "rev": 2,
+      "state": "answered",
+      "answer": "Explore the cache invalidation path"
+    },
+    "approval": {
+      "id": "ITM-3",
+      "rev": 2,
+      "state": "answered",
+      "answer": "approve"
+    }
+  },
+  "errors": {
+    "invalidOption": {
+      "code": "item/field-invalid",
+      "details": {
+        "capabilityId": "decision",
+        "field": "answer",
+        "reason": "answer must be one of the declared options for kind decision"
+      },
+      "httpStatus": 200
+    },
+    "alreadyAnswered": {
+      "code": "item/invalid",
+      "details": {
+        "field": "state"
+      },
+      "httpStatus": 200
+    },
+    "limitZero": {
+      "code": "item/invalid",
+      "details": {
+        "field": "limit",
+        "reason": "limit must be an integer between 1 and 500"
+      },
+      "httpStatus": 200
+    },
+    "limitOver": {
+      "code": "item/invalid",
+      "details": {
+        "field": "limit",
+        "reason": "limit must be an integer between 1 and 500"
+      },
+      "httpStatus": 200
+    }
+  },
+  "timeline": {
+    "decisionItem": {
+      "seqs": [
+        1,
+        4
+      ],
+      "kinds": [
+        "item/created",
+        "item/updated"
+      ],
+      "answerEvent": {
+        "seq": 4,
+        "kind": "item/updated",
+        "actor": "user:owner",
+        "at": 1798707438016,
+        "changed": [
+          "fields.decision"
+        ],
+        "answer": "A",
+        "state": "answered",
+        "rev": 2
+      }
+    },
+    "pagination": {
+      "fullSeqs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "pagedSeqs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "pages": 3,
+      "pageSize": 2,
+      "nextOnLastPage": null
+    },
+    "merged": [
+      {
+        "source": "dsh",
+        "kind": "deliverables/presented",
+        "seq": 1,
+        "time": 1
+      },
+      {
+        "source": "matter",
+        "kind": "item/created",
+        "seq": 1,
+        "time": 1798707437998,
+        "actor": "user:owner"
+      },
+      {
+        "source": "matter",
+        "kind": "item/updated",
+        "seq": 4,
+        "time": 1798707438016,
+        "actor": "user:owner"
+      },
+      {
+        "source": "dsh",
+        "kind": "deliverables/presented",
+        "seq": 3,
+        "time": 1798707438016
+      },
+      {
+        "source": "dsh",
+        "kind": "workspace/changes",
+        "seq": 2,
+        "time": 9999999999999
+      }
+    ]
+  },
+  "evidenceView": {
+    "presented": [
+      {
+        "path": "reports/m2b-summary.md",
+        "description": "M2b verification summary"
+      },
+      {
+        "path": "reports/m2b-chart.png"
+      },
+      {
+        "path": "reports/second.md"
+      }
+    ],
+    "changes": [
+      {
+        "path": "src/m2b.ts",
+        "display": "src/m2b.ts",
+        "added": 12,
+        "deleted": 2
+      },
+      {
+        "path": "assets/logo.png",
+        "display": "assets/logo.png",
+        "added": 0,
+        "deleted": 0,
+        "binary": true,
+        "oversized": true
+      }
+    ]
+  },
+  "checks": {
+    "hostStartup": true,
+    "connectExchangesCookie": true,
+    "decisionCapabilityListed": true,
+    "createThreeDecisionItems": true,
+    "needsYouQueueListsThreeOpen": true,
+    "decisionCardsProjected": true,
+    "invalidOptionRejected": true,
+    "answersAdvanceStateAndRev": true,
+    "openQueueEmptyAfterAnswer": true,
+    "historyQueueListsThreeAnswered": true,
+    "alreadyAnsweredRejected": true,
+    "itemEventsTraceAnswer": true,
+    "eventsPaginateWithoutGaps": true,
+    "eventsLimitOutOfRangeRejected": true,
+    "timelineProjectionMergesSources": true,
+    "evidenceProjectionSelectsPresentedAndChanges": true,
+    "failedAssertionExitsNonZero": true,
+    "hostAliveAtEnd": true
+  },
+  "fatal": null,
+  "selftest": {
+    "status": 1,
+    "stdout": "FAIL selftestSyntheticFailure"
+  },
+  "finishedAt": "2026-12-31T08:57:18.211Z"
+}
