@@ -34,6 +34,7 @@
 | `docs/design/m1-kernel-plan.md` | M1 实施计划（包骨架、接线、工作包、验收、开工前确认清单） |
 | `docs/design/remote-contract.md` | M2a 远程契约层技术规格（DTO、Typert RPC、错误映射、SSE 重放、host 挂载） |
 | [`docs/design/m2b-decision-spec.md`](design/m2b-decision-spec.md) | M2b 技术规格（`decision` capability、Needs-you 队列、Timeline/Evidence 复用） |
+| [`docs/design/m3a-presentation-spec.md`](design/m3a-presentation-spec.md) | M3a 技术规格（列表 / 表格 / 看板、文档详情、线框与 token 表、客户端结构） |
 | `docs/design/frontend-plan.md` | 前端规划（客户端三层、槽位、视图分批、数据同步、约束） |
 | `docs/cookbook/stage-verification.md` | 每期真机验证步骤与证据要求 |
 | `docs/design/item-kernel-spec.md` | Item 内核 + capability 机制的技术规格 |
