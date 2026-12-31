@@ -111,14 +111,6 @@ export function gatesForMode(mode: string): Gate[] {
         tsx('css-selectors', 'scoped CSS selectors', 'verify-css-selectors.ts'),
         tsx('locale-metadata', 'locale metadata', 'verify-locale-metadata.ts'),
         tsx('client-ui-i18n', 'client UI i18n', 'verify-client-ui-i18n.ts'),
-        tsx('matter-sql-boundary', 'Matter SQL boundary', 'verify-matter-sql-boundary.ts'),
-        tsx('matter-single-write', 'Matter single write path', 'verify-matter-single-write.ts'),
-        tsx('matter-content-contract', 'Matter content contract', 'verify-matter-content-contract.ts'),
-        tsx('matter-authorization-branch', 'Matter authorization branch', 'verify-matter-authorization-branch.ts'),
-        tsx('matter-credential-storage', 'Matter credential storage', 'verify-matter-credential-storage.ts'),
-        tsx('matter-revocation', 'Matter membership revocation', 'verify-matter-revocation.ts'),
-        tsx('matter-presence-memory', 'Matter presence stays in memory', 'verify-matter-presence-memory.ts'),
-        tsx('matter-standalone-isolation', 'Matter standalone service isolation', 'verify-matter-standalone-isolation.ts'),
       ]
     case 'catalogs':
       return [
@@ -130,7 +122,6 @@ export function gatesForMode(mode: string): Gate[] {
         tsx('persistence-catalog', 'persistence catalog', 'verify-persistence-catalog.ts'),
         tsx('cordis-catalog', 'Cordis catalog', 'verify-cordis-catalog.ts'),
         tsx('cli-help', 'CLI help', 'verify-cli-help.ts'),
-        tsx('v3-event-vocabulary', 'v3 event vocabulary', 'verify-v3-event-vocabulary.ts'),
         tsx('workflow-guest', 'workflow guest', 'verify-workflow-guest.ts'),
         tsx('cordis-api', 'Cordis API reference', 'verify-cordis-api.ts'),
         tsx('cordis-inspect-catalog', 'Cordis inspect catalog', 'verify-cordis-inspect-catalog.ts'),
@@ -145,6 +136,7 @@ export function gatesForMode(mode: string): Gate[] {
     case 'tests':
       return [
         tsx('coverage', 'fixture coverage', 'verify-coverage.ts'),
+        tsx('package-coverage', 'package coverage', 'verify-package-coverage.ts'),
         tsx('coverage-exempt-heavy', 'heavy coverage exemptions', 'verify-coverage-exempt-heavy.ts'),
         tsx('expected-output', 'expected output', 'verify-expected-output.ts'),
         tsx('snapshot', 'fixture snapshots', 'verify-snapshot.ts'),

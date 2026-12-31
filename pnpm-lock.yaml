@@ -78,6 +78,14 @@ importers:
         specifier: ^2.8.0
         version: 2.9.1
 
+  packages/client/ui-matter:
+    dependencies:
+      '@matter/item':
+        specifier: workspace:*
+        version: link:../../item/item
+
+  packages/item/item: {}
+
 packages:
 
   '@ampproject/remapping@2.3.0':

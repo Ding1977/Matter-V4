@@ -14,10 +14,6 @@ Node 24+、Corepack pnpm 10.34.9、Git 2.26+。Windows 用原生工具或 WSL 2�
 
 本地循环用 `pnpm run check:docs`；提交前 `pnpm run typecheck`。
 
-Orca 插件：本机运行 `pnpm run check:orca-plugin`（需 Orca CLI；CI 不运行）。
-
-LLM 域：`pnpm run typecheck:llm`、`pnpm run test:llm`；`demo:llm` 串联目录/峰谷/账目；`smoke:live-price`、`smoke:live-opencode`、`desktop:live` 验证真实端点与桌面设置页。
-
 ## Git 与工作树
 
 主干 `main`。每个任务用 `scripts/wt.sh create <slug>` 建独立 worktree，分支 `wt/<slug>`，默认路径 `~/wt/<仓库名>/<slug>`；步骤与回收见工作树操作指南（V4 待建）。
@@ -26,7 +22,7 @@ hook 按 worktree 隔离：pre-commit 查空白，pre-push 跑 `check:docs` 与 
 
 ## CI 摘要
 
-`.github/workflows/ci.yml` 在 Ubuntu 与 macOS 上跑 `pnpm install --frozen-lockfile`，再执行 `check:docs`、`doc-sync`、`test:gates`、`hygiene`、`packages`、`catalogs`、`gate:tests`、`governance` 及 fixture 聚合；两条 lane 都是必需检查。Linux 补 macOS 大小写不敏感文件系统发现不了的回归；Windows 不在矩阵内，理由见 Agent Note（V4 待建）。
+`.github/workflows/ci.yml` 在 Ubuntu 与 macOS 上跑 `pnpm install --frozen-lockfile`，再执行 `typecheck:packages`、`check:docs`、`doc-sync`、`test:gates`、`hygiene`、`packages`、`catalogs`、`gate:tests`、`governance`、fixture 聚合与 `check-all`；两条 lane 都是必需检查。Linux 补 macOS 大小写不敏感文件系统发现不了的回归；Windows 不在矩阵内，理由见 Agent Note（V4 待建）。
 
 ## 文档检查
 
@@ -34,7 +30,7 @@ hook 按 worktree 隔离：pre-commit 查空白，pre-push 跑 `check:docs` 与 
 pnpm run check:docs    # 11 个免构建文档门禁
 pnpm run doc-sync      # check:docs + mermaid / doc-typecheck / 配对 / 链接 / 引用 / type-equiv / 子系统页 / doc-standard 自测
 pnpm run hygiene       # 类型检查 + 9 个代码卫生门禁（含 duplication）
-pnpm run packages      # 41 个包/架构门禁；packages/ 不存在时显式跳过
+pnpm run packages      # 包/架构门禁；packages/ 下没有包时失败，不伪装通过
 pnpm run packages:fixtures  # 用 fixture 语料（含 vendor 树）运行同一组包门禁
 pnpm run catalogs      # 19 个生成目录门禁；与 --write 生成物比较
 pnpm run catalogs:fixtures

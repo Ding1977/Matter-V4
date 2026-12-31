@@ -1,0 +1,22 @@
+{
+  "name": "@matter/ui-matter",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "description": "Matter client shell: contract/domain/apply skeleton, routes, locale, and view prototypes.",
+  "dependencies": {
+    "@matter/item": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/client/apply/index.ts",
+      "default": "./src/client/apply/index.ts"
+    }
+  },
+  "dsh": {
+    "client": {
+      "entry": "./src/client/apply/index.ts"
+    }
+  }
+}

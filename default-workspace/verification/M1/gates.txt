@@ -1,0 +1,8 @@
+M1 门禁验证（2026-12-31）
+
+pnpm run typecheck → OK（tsc --noEmit，无报错）
+pnpm run typecheck:packages → OK（packages/client/ui-matter/tsconfig.test.json、packages/item/item/tsconfig.test.json 均通过）
+pnpm run packages → OK（29 个 lane ✓，12 个 lane skipped，0 失败）
+pnpm run check:docs → OK（10 个 gate ✓，1 个 lane skipped，0 失败）
+pnpm run doc-sync → OK（17 个 gate ✓，1 个 lane skipped，0 失败）
+pnpm run hygiene → OK（11 个 gate ✓，0 失败）

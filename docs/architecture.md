@@ -4,7 +4,7 @@
 
 ## 0. 现状
 
-**V4 初始化阶段**：仓库骨架（DSH 的 14 层文档架构、门禁脚本、22 个 DSH skill）已就位；**业务包尚未开始**。
+**当前阶段**：仓库骨架（DSH 的 14 层文档架构、门禁脚本、22 个 DSH skill）已就位；M1 已交付 `@matter/item`（内存内核）与 `@matter/ui-matter`（客户端外壳骨架）；M2a 起的包仍未开始。
 
 - 设计：`docs/design/agent-first.md`（agent 工作台 + 人的决策台）
 - 外部参照：`docs/design/prj-iss-boundary-external-reference.md`（Linear / PMBOK，不是目标模型）
@@ -14,9 +14,11 @@
 
 | 目录 | 作用（规划） |
 |---|---|
-| `packages/item/` | Item 内核（唯一实体）+ capability 插件机制 |
+| `packages/item/` | 已建：Item 内核（实体、capability、存储端口、事件、查询、派生；内存实现） |
+| `packages/item/store/` | 存储端口与 provider（后续） |
 | `packages/capability-*/` | capability 插件：children / cycle / phase / milestone / acceptance / progress / … |
 | `packages/view-*/` | 呈现层：7 种视图 + 文档详情（client 插件，走 DSH `ui-slots`） |
+| `packages/client/ui-matter/` | 客户端外壳（三层、路由、槽位、locale）与视图原型 |
 | `packages/bots/` | Matter-Bots：bot 实体 + dispatch/assign + 回写 Timeline + 决策队列 |
 | `plugins/` | DSH 宿主侧插件 row（`cordis.patch.yml` insert 一行挂上） |
 | `apps/` | 空（Web 用 DSH 的 Web；桌面用 DSH 桌面壳） |
@@ -28,8 +30,13 @@
 | 文档 | 内容 |
 |---|---|
 | `docs/design/agent-first.md` | Matter V4 目标形态 + 分层图 |
-| `docs/design/product-plan.md` | Matter V4 产品规划（定位、范围、分期） |
+| `docs/design/product-plan.md` | Matter V4 产品规划（定位、范围、分期 M0–M6、风险） |
+| `docs/design/m1-kernel-plan.md` | M1 实施计划（包骨架、接线、工作包、验收、开工前确认清单） |
+| `docs/design/remote-contract.md` | 远程契约层（DTO、Typert、错误映射、SSE 重放、端口远程 provider） |
+| `docs/design/frontend-plan.md` | 前端规划（客户端三层、槽位、视图分批、数据同步、约束） |
+| `docs/cookbook/stage-verification.md` | 每期真机验证步骤与证据要求 |
 | `docs/design/item-kernel-spec.md` | Item 内核 + capability 机制的技术规格 |
+| `docs/subsystems/item.md` | Item 内核子系统页（类型定义、语义、已知限制） |
 | `docs/design/prj-iss-boundary-external-reference.md` | Linear/PMBOK 的 PRJ/ISS 定义（外部参照） |
 | `docs/dsh-14-tier-doc-architecture.md` | DSH 的 14 层文档架构（来源） |
 | `docs/dsh-gate-parity.md` | 与 DSH 门禁的对齐表 |

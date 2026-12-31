@@ -1,0 +1,35 @@
+
+> deepseek-harness-workspace@ demo:item /Users/dylan/projects/matter-v4
+> tsx packages/item/item/scripts/demo.ts
+
+
+== 注册与订阅 ==
+已注册内置能力: children, cycle, phase, milestone, acceptance, progress
+
+== 创建后 ==
+[事件] item/created id=ITM-1 title=「开一家店」 status=open actor=system
+父 Item: ITM-1 「开一家店」 status=open
+已挂能力: (无)
+
+== 挂载能力 ==
+[事件] capability/attached item=ITM-1 capability=children actor=system
+[事件] capability/attached item=ITM-1 capability=progress actor=system
+[事件] capability/attached item=ITM-1 capability=milestone actor=system
+父 Item 已挂能力: children, progress, milestone
+父 Item 字段: {"children":{},"progress":{},"milestone":{"title":"开业","targetDate":"2027-01-01"}}
+
+== 创建子项 ==
+[事件] item/created id=ITM-2 title=「选址」 status=done actor=system
+[事件] item/created id=ITM-3 title=「装修」 status=open actor=system
+子项: ITM-2 「选址」 status=done
+子项: ITM-3 「装修」 status=open
+
+== 派生进度 ==
+derive('progress'): {"done":1,"total":2,"ratio":0.5}
+list include progress: ITM-1 「开一家店」 {"done":1,"total":2,"ratio":0.5}
+
+== 摘掉 milestone 后 ==
+[事件] capability/detached item=ITM-1 capability=milestone actor=system
+父 Item 已挂能力: children, progress
+父 Item 字段: {"children":{},"progress":{}}
+progress 派生值不变: {"done":1,"total":2,"ratio":0.5}

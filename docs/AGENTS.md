@@ -101,5 +101,5 @@
 | Agent Notes 生命周期 | 已建目录与说明 |
 | Skills | 22 个已引入，22 个已本地化 |
 | 字数预算 manifest | 已建（`scripts/doc-budgets.manifest.json`） |
-| 文档门禁 | 本地 121 个；101 个与 DSH 门禁 ID 对应（见[映射](dsh-gate-parity.md)），缺口见[DSH 门禁 ID 映射](dsh-gate-parity.md) |
+| 文档门禁 | 本地 113 个；101 个与 DSH 门禁 ID 对应（见[映射](dsh-gate-parity.md)），缺口见[DSH 门禁 ID 映射](dsh-gate-parity.md) |
 | 中英文配对流程 | 未建；[i18n 契约](i18n/README.md)先记录语言策略 |

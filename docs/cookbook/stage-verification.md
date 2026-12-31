@@ -1,0 +1,73 @@
+# 阶段真机验证
+
+> 定位：每个阶段结束时的真机验证步骤与证据要求。验收标准归属[产品规划](../design/product-plan.md) §6；本页只写怎么验、留什么证据。
+
+## 0. 通用要求
+
+1. 从干净状态开始：`corepack pnpm install` 后按各期步骤执行。
+2. 证据形式：终端输出、测试报告、截图或录屏 GIF（前端用 `record-browser-gif`）。
+3. 证据归档到 `default-workspace/verification/<期>/`；结论写回本页对应小节。
+4. 判定只认可观察的事实（输出、状态变化、截图）；「跑通了」不算通过。
+5. 未通过项登记为待办，不带着红项进入下一期。
+
+## M0 · 清基线
+
+1. 干净 clone 后 `corepack pnpm install`。
+2. 依次跑 `typecheck`、`check:docs`、`doc-sync`、`hygiene`、`test:gates`、`gate:tests`、`packages:fixtures`、`catalogs:fixtures`、`governance:fixtures`。
+3. 确认 `packages`、`catalogs`、`governance` 的失败只来自「`packages/` 下没有包」。
+4. 证据：CI 绿与本地九项输出。
+
+## M1 · 内核
+
+1. `pnpm run demo:item`：输出里出现创建的 Item、已挂能力、`progress` 派生值；摘掉能力后形状变化。
+2. 契约序列化测试通过：无函数、`Date`、`Map`、`Set`；错误 `details` 可序列化。
+3. 跑 `typecheck`、`typecheck:packages`、`packages`、`check:docs`、`hygiene`。
+4. 前端：跑 client 门禁与单测；确认三视图原型用 mock 适配层渲染（本阶段无真机）。
+5. 证据：demo 输出、测试报告、门禁输出。
+
+## M2a · 远程契约层
+
+1. 起最小 DSH Web 宿主并挂上 `@matter/item-controller`。
+2. 在另一进程用生成的 remote client 创建、更新、查询 Item；确认字段与派生值正确。
+3. 订阅 SSE；断线后用 `since` 重放，确认不重不漏。
+4. 触发一次冲突与一次字段错误，确认客户端拿到 `code` 与 `details`。
+5. 在请求里伪造 `actor`，确认服务端使用认证上下文的 actor。
+6. 前端：浏览器里把 mock 适配层换成 remote client，渲染三视图并做一次真实写入。
+7. 证据：两端日志、重放记录、错误输出、前端录屏。
+
+## M2b · 决策与时间线
+
+1. 在客户端制造三个待拍板项（decision / question / approval 各一）。
+2. 人只看决策队列完成拍板。
+3. 确认 Timeline 能回溯到 actor 与证据。
+4. 证据：截图或录屏、Timeline 记录。
+
+## M3a · 呈现（列表 / 表格 / 看板 + 文档详情）
+
+1. 浏览器里对同一批 Item 切换三种视图。
+2. 打开文档详情，编辑正文，嵌入一个 Item 视图。
+3. 证据：录屏 GIF。
+
+## M3b · 呈现（进度 / 日历 / 卡片 / 地图）
+
+1. 依赖关系与 geo 能力就位后，切换四种视图。
+2. 地图用真实坐标；进度用真实子项状态。
+3. 证据：录屏 GIF。
+
+## M4 · bots
+
+1. 让一个 bot 接活、推进、写回证据。
+2. 制造一次失败，确认重试与升级路径。
+3. 证据：会话记录、Timeline。
+
+## M5 · 外部执行体
+
+1. 把一个 Item 派给真实外部执行体（人工或第三方系统）。
+2. 收回状态与证据，确认进入 Timeline。
+3. 证据：派单与证据记录。
+
+## M6 · 插件化
+
+1. 挂上团队 / 权限 / 评论 / 通知插件，再逐个摘掉。
+2. 确认内核行为不变。
+3. 证据：挂摘前后对比输出。
