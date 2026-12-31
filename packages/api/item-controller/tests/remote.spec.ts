@@ -105,6 +105,7 @@ describe('ItemRemoteService', () => {
       'milestone',
       'acceptance',
       'progress',
+      'decision',
       'plain',
       'rich',
       'broken',

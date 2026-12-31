@@ -57,9 +57,14 @@
 
 ### 服务与端口
 
-- `ItemService`：`create`、`get`、`list`、`update`、`attach`、`detach`、`setFields`、`derive`；构造参数 `{ store, registry, events?, now?, requestIdCap? }`。
+- `ItemService`：`create`、`get`、`list`、`readEvents`（转发 `store.readEvents`）、`update`、`attach`、`detach`、`setFields`、`derive`；构造参数 `{ store, registry, events?, now?, requestIdCap? }`。
 - `ItemStore`：`insert(item, events)`、`put(item, events)`、`get(id)`、`query(query?)`、`readEvents(query?)`、`attachedItemIds(capabilityId)`；`MemoryItemStore` 是内存 provider。`EventQuery` 为 `{ since?, limit?, itemId? }`，返回 `{ events, next? }`。
-- 内置 capability：`children`、`cycle`、`phase`、`milestone`、`acceptance`、`progress`（依赖 `children`）；`children` 与 `progress` 带 `derive`，`BUILTIN_CAPABILITIES` 与 `registerBuiltinCapabilities()` 导出。
+- 内置 capability：`children`、`cycle`、`phase`、`milestone`、`acceptance`、`progress`（依赖 `children`）、`decision`；仅 `children` 与 `progress` 带 `derive`，`BUILTIN_CAPABILITIES` 与 `registerBuiltinCapabilities()` 导出。
+
+### 内置 decision capability
+
+- 字段：`kind`（`decision | question | approval`，缺省 `decision`）、`state`（`open | answered`，缺省 `open`）、`prompt`、`options`、`recommended`、`answer`、`sessionId`；全部无 `required`、无 `derive`。
+- 语义：`open → answered` 单向，仅 controller 的 `answer` 写入 `answer` 与 `state: 'answered'`（单次 `rev + 1`、单个 `item/updated`），回答者与时间取事件 `actor` / `at`；`answered` 再回答拒绝 `item/invalid`；`decision` / `approval` 的 `answer` 必须是 `options` 成员，`question` 接受任意非空字符串；Needs-you 队列为 `list({ capability: 'decision', where: [{ path: 'decision.state', op: 'eq', value: 'open' }] })`。
 
 ## 语义
 

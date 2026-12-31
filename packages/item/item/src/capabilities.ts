@@ -77,6 +77,23 @@ export const progressCapability: Capability = {
   },
 }
 
+/** A matter that needs a human to decide, answer, or approve; `open -> answered` via controller answer. */
+export const decisionCapability: Capability = {
+  id: 'decision',
+  label: '决策',
+  description: '需要人拍板、回答或批准的事项',
+  fields: {
+    kind: { type: 'enum', enum: ['decision', 'question', 'approval'], default: 'decision' },
+    state: { type: 'enum', enum: ['open', 'answered'], default: 'open' },
+    prompt: { type: 'string' },
+    options: { type: 'string[]' },
+    recommended: { type: 'string' },
+    answer: { type: 'string' },
+    sessionId: { type: 'string' },
+  },
+  version: 1,
+}
+
 /** All built-in capabilities in registration order. */
 export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   childrenCapability,
@@ -85,6 +102,7 @@ export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   milestoneCapability,
   acceptanceCapability,
   progressCapability,
+  decisionCapability,
 ]
 
 /** Register every built-in capability into the given registry. */

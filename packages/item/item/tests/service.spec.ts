@@ -762,4 +762,14 @@ describe('ItemService.derive', () => {
       details: { itemId: item.id, capabilityId: 'boom', reason: 'boom' },
     })
   })
+
+  it('reads event pages through the store', () => {
+    const { service } = setup()
+    const first = service.create({ title: 'first', actor: 'user:1' })
+    service.update(first.id, { title: 'renamed', actor: 'user:2' })
+    const page = service.readEvents({ itemId: first.id, limit: 1 })
+    expect(page.events.map(event => event.seq)).toEqual([1])
+    expect(page.next).toBe(1)
+    expect(service.readEvents().events.map(event => event.seq)).toEqual([1, 2])
+  })
 })
