@@ -143,6 +143,9 @@ describe('TableView', () => {
       .toContain(en['field.empty'])
     expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.getAttribute('data-selected'))
       .toBe('true')
+    expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.textContent).toContain('12-31')
+    expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.textContent)
+      .not.toContain(String(TEST_ITEMS[0]?.updatedAt))
 
     await click(columns[0]?.querySelector('button'))
     expect(onSortChange).toHaveBeenCalledWith('title')

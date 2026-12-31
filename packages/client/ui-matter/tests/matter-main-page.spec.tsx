@@ -17,8 +17,14 @@ import {
 } from './component-harness.tsx'
 import { TEST_CAPABILITIES, TEST_ITEMS } from './fixtures.tsx'
 
+vi.mock('../src/client/apply/views/BlockNoteSurface.tsx', async () => {
+  const { MockBlockNoteSurface } = await import('./blocknote-mock.tsx')
+  return { BlockNoteSurface: MockBlockNoteSurface }
+})
+
 afterEach(() => {
   document.body.innerHTML = ''
+  window.history.replaceState(null, '', '/')
 })
 
 function makeClient(items = TEST_ITEMS) {
@@ -83,6 +89,28 @@ describe('MatterMainPage', () => {
 
     await click(mounted.container.querySelector('[data-matter-card="ITM-12"]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-12')
+    await mounted.unmount()
+  })
+
+  it('opens the document detail inside the main panel and returns to the list', async () => {
+    const client = makeClient()
+    const mounted = await mount(createElement(MatterMainPage, {
+      client,
+      storage: memoryStorage(),
+      t: createTranslator(),
+    }))
+    await flush()
+    await click(mounted.container.querySelector('[data-matter-row="ITM-12"]'))
+    await flush()
+    await flush()
+    expect(mounted.container.querySelector('[data-matter-main]')).toBeNull()
+    expect(mounted.container.querySelector('[data-matter-detail="document"]')).not.toBeNull()
+    expect(mounted.container.querySelector('[data-matter-item="ITM-12"]')).not.toBeNull()
+    expect(window.location.search).toContain('item=ITM-12')
+    await click(mounted.container.querySelector('button[aria-label="Back to list"]'))
+    await flush()
+    expect(mounted.container.querySelector('[data-matter-main="items"]')).not.toBeNull()
+    expect(window.location.search).not.toContain('item=')
     await mounted.unmount()
   })
 

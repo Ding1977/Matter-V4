@@ -22,9 +22,16 @@ export const PROFILE_NAME = 'm2a'
 /** Package name linked into the profile and registered with `typert-loader`. */
 export const CONTROLLER_PACKAGE = '@matter/item-controller'
 
-/** Patch layer that mounts the controller and registers its Typert contract. */
-export function hostPatchYaml() {
-  return [
+/** Client UI package linked into the profile for browser verification. */
+export const UI_MATTER_PACKAGE = '@matter/ui-matter'
+
+/**
+ * Patch layer that mounts the controller and registers its Typert contract.
+ * @param options - optional browser plugin mounting.
+ * @returns the profile overlay YAML.
+ */
+export function hostPatchYaml(options = {}) {
+  const rows = [
     '# M2a isolated host overlay: mount the Item controller host plugin and',
     '# register its generated Typert contract with the loader.',
     '- id: typert-loader',
@@ -36,8 +43,15 @@ export function hostPatchYaml() {
     '    - id: matter-item-controller',
     "      name: '@matter/item-controller/host'",
     '      config: {}',
-    '',
-  ].join('\n')
+  ]
+  if (options.withUiMatter === true) {
+    rows.push(
+      '    - id: matter-ui-matter',
+      `      name: '${UI_MATTER_PACKAGE}'`,
+    )
+  }
+  rows.push('')
+  return rows.join('\n')
 }
 
 /** Paths of one assembled isolated host. */
@@ -54,11 +68,17 @@ export function hostPaths(root, profileName = PROFILE_NAME) {
  * @param options - repository root, isolation root, and profile name.
  * @returns absolute paths of the assembled profile.
  */
-export function assembleHost({ root, repo, profileName = PROFILE_NAME }) {
+export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false }) {
   const controllerDir = join(repo, 'packages', 'api', 'item-controller')
   if (!existsSync(join(controllerDir, 'lib', 'host.js'))) {
     throw new Error(
       `missing ${join(controllerDir, 'lib', 'host.js')}; build the controller first: pnpm --filter @matter/item-controller build`,
+    )
+  }
+  const uiMatterDir = join(repo, 'packages', 'client', 'ui-matter')
+  if (withUiMatter && !existsSync(join(uiMatterDir, 'lib', 'client.js'))) {
+    throw new Error(
+      `missing ${join(uiMatterDir, 'lib', 'client.js')}; build the browser bundle first: pnpm run build:client`,
     )
   }
   const paths = hostPaths(root, profileName)
@@ -81,10 +101,13 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME }) {
     }, null, 2)}\n`,
   )
   writeFileSync(join(paths.profile, 'cordis.yml'), '[]\n')
-  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml())
+  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter }))
   symlinkSync(controllerDir, join(paths.profile, 'node_modules', '@matter', 'item-controller'), 'dir')
+  if (withUiMatter) {
+    symlinkSync(uiMatterDir, join(paths.profile, 'node_modules', '@matter', 'ui-matter'), 'dir')
+  }
 
-  return { ...paths, controllerDir }
+  return { ...paths, controllerDir, ...(withUiMatter ? { uiMatterDir } : {}) }
 }
 
 /** Minimal environment that keeps the host isolated from the real user home. */

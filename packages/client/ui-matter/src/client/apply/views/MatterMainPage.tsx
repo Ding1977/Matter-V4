@@ -38,6 +38,7 @@ import {
 } from '../../domain/index.ts'
 import { createTranslator, type Translate } from '../locale.ts'
 import { BoardView } from './BoardView.tsx'
+import { DocumentDetailPage } from './DocumentDetailPage.tsx'
 import { ListView } from './ListView.tsx'
 import { StateBox } from './StateBox.tsx'
 import { TableView } from './TableView.tsx'
@@ -81,6 +82,36 @@ function createDefaultClient(): ItemClient | undefined {
   }
 }
 
+function readOpenedItemIdFromLocation(): string | undefined {
+  if (typeof window === 'undefined') return undefined
+  try {
+    const match = /\/items\/([^/?#]+)/.exec(window.location.pathname)
+    if (match?.[1] !== undefined) return decodeURIComponent(match[1])
+    const search = new URLSearchParams(window.location.search)
+    return search.get('item') ?? search.get('doc') ?? undefined
+  } catch (_error) {
+    // Restricted embedding contexts can hide location; the list stays mounted.
+    return undefined
+  }
+}
+
+function syncOpenedItemLocation(itemId: string | undefined): void {
+  try {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (itemId === undefined) {
+      url.searchParams.delete('item')
+      url.searchParams.delete('doc')
+      if (/^\/items\//.test(url.pathname)) url.pathname = '/'
+    } else {
+      url.searchParams.set('item', itemId)
+    }
+    window.history.replaceState(null, '', url.toString())
+  } catch (_error) {
+    // Query-string sync is best-effort; navigation does not depend on history.
+  }
+}
+
 /**
  * Render the Matter main panel with the active view, toolbar, and states.
  * @param props - optional translator, Item client, view-state storage, and item opener.
@@ -97,6 +128,9 @@ export function MatterMainPage({
   )
   const [viewState, setViewState] = useState<MatterViewState>(
     () => loadViewState(resolveStorage(storage)),
+  )
+  const [openedItemId, setOpenedItemId] = useState<string | undefined>(
+    () => (onOpenItem === undefined ? readOpenedItemIdFromLocation() : undefined),
   )
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [items, setItems] = useState<readonly Item[]>([])
@@ -184,13 +218,13 @@ export function MatterMainPage({
       onOpenItem(id)
       return
     }
-    try {
-      const url = new URL(window.location.href)
-      url.searchParams.set('item', id)
-      window.history.replaceState(null, '', url.toString())
-    } catch (_error) {
-      // Query-string sync is best-effort; opening the item does not depend on history.
-    }
+    setOpenedItemId(id)
+    syncOpenedItemLocation(id)
+  }
+
+  const handleBackToList = (): void => {
+    setOpenedItemId(undefined)
+    syncOpenedItemLocation(undefined)
   }
 
   const handleSortChange = (path: string): void => {
@@ -273,6 +307,17 @@ export function MatterMainPage({
         descriptors={capabilities}
         onOpenItem={handleOpenItem}
         t={t}
+      />
+    )
+  }
+
+  if (openedItemId !== undefined && onOpenItem === undefined) {
+    return (
+      <DocumentDetailPage
+        t={t}
+        {...(client === undefined ? {} : { client })}
+        itemId={openedItemId}
+        onBack={handleBackToList}
       />
     )
   }

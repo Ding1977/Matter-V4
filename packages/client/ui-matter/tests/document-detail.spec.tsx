@@ -197,6 +197,7 @@ describe('DocumentDetailPage', () => {
     expect(client.answer).toHaveBeenCalledWith('DEC-1', { answer: '方案 B' })
     expect(container.querySelector('[data-decision-card="DEC-1"]')?.getAttribute('data-decision-state')).toBe('answered')
     expect(container.querySelector('[data-decision-card="DEC-1"]')?.textContent).toContain('Answer: 方案 B')
+    expect(container.querySelector('[data-matter-chip="decision"]')?.textContent).toContain('Decisions 1 open')
     await mounted.unmount()
   })
 

@@ -252,6 +252,22 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     setItem(saved)
   }
 
+  const handleDecisionAnswered = (decisionId: string, answer: string): void => {
+    setDecisionItems(current => current.map(entry => {
+      if (entry.id !== decisionId) return entry
+      const decisionFields = entry.fields.decision ?? {}
+      return {
+        ...entry,
+        rev: entry.rev + 1,
+        updatedAt: Date.now(),
+        fields: {
+          ...entry.fields,
+          decision: { ...decisionFields, state: 'answered', answer },
+        },
+      }
+    }))
+  }
+
   if (status === 'loading') {
     return (
       <main className={css.root} data-matter-detail="loading">
@@ -362,6 +378,7 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
                 {...(client === undefined ? {} : { decisionClient: client })}
                 {...(decisionStorage === undefined ? {} : { decisionStorage })}
                 {...(sessionId === undefined ? {} : { sessionId })}
+                onDecisionAnswered={handleDecisionAnswered}
               />
             </div>
           </div>
