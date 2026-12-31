@@ -25,6 +25,7 @@
     "verify-md-wrap": "tsx scripts/verify-md-wrap.ts",
     "verify-md-links": "tsx scripts/verify-md-links.ts",
     "verify-doc-budgets": "tsx scripts/verify-doc-budgets.ts",
+    "build:client": "node packages/client/ui-matter/scripts/build-client.mjs",
     "check-all": "tsx scripts/run-gates.ts check-all",
     "demo:item": "tsx packages/item/item/scripts/demo.ts"
   },
@@ -34,6 +35,8 @@
     "@types/jsdom": "^30.0.0",
     "@types/mdast": "^4.0.4",
     "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^3.2.0",
     "esbuild": "0.28.2",
     "jsdom": "^31.0.1",

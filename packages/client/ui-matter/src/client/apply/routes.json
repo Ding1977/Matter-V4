@@ -1,3 +1,4 @@
 [
-  { "id": "items", "path": "/items", "component": "./views.ts" }
+  { "id": "items", "path": "/items", "component": "./views/MatterMainPage.tsx" },
+  { "id": "items-detail", "path": "/items/:id", "component": "./views/DocumentDetailPage.tsx" }
 ]
