@@ -140,7 +140,7 @@ function memoryStorage(initial: Record<string, string> = {}): {
 
 describe('view state defaults and transitions', () => {
   it('exposes the spec view states, filter logic, operators, and built-in paths', () => {
-    expect(ITEM_VIEW_KINDS).toEqual(['list', 'table', 'board'])
+    expect(ITEM_VIEW_KINDS).toEqual(['list', 'table', 'board', 'progress', 'calendar', 'card', 'map'])
     expect(VIEW_FILTER_LOGICS).toEqual(['and', 'or'])
     expect(PREDICATE_OPS).toEqual(['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'contains'])
     expect(STATUS_GROUP_ORDER).toEqual(['open', 'in_progress', 'done', 'canceled'])
@@ -281,6 +281,9 @@ describe('view state persistence', () => {
       view: 'list',
       groupBy: 'status',
     })
+    for (const view of ['progress', 'calendar', 'card', 'map'] as const) {
+      expect(parseViewState(JSON.stringify({ ...state, view })).view).toBe(view)
+    }
   })
 
   it('falls back per field and drops malformed conditions and properties', () => {

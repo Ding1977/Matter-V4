@@ -226,6 +226,24 @@ function unknownFieldError(capabilityId: string, field: string): Error {
   return new Error(`field ${capabilityId}.${field} is not declared`)
 }
 
+function validateNumberField(
+  capabilityId: string,
+  field: string,
+  definition: FieldDef,
+  value: unknown,
+): void {
+  if (definition.type !== 'number') return
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`field ${capabilityId}.${field} must be a finite number`)
+  }
+  if (definition.min !== undefined && value < definition.min) {
+    throw new Error(`field ${capabilityId}.${field} must be >= ${String(definition.min)}`)
+  }
+  if (definition.max !== undefined && value > definition.max) {
+    throw new Error(`field ${capabilityId}.${field} must be <= ${String(definition.max)}`)
+  }
+}
+
 function validateValues(
   capabilityId: string,
   descriptor: CapabilityDescriptor,
@@ -233,8 +251,11 @@ function validateValues(
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {}
   for (const [field, value] of Object.entries(values)) {
-    if (!(field in descriptor.fields)) throw unknownFieldError(capabilityId, field)
-    result[field] = Array.isArray(value) ? [...value] : value
+    const definition = descriptor.fields[field]
+    if (definition === undefined) throw unknownFieldError(capabilityId, field)
+    const copied = Array.isArray(value) ? [...value] : value
+    if (copied !== undefined) validateNumberField(capabilityId, field, definition, copied)
+    result[field] = copied
   }
   for (const [field, definition] of Object.entries(descriptor.fields)) {
     if (result[field] === undefined) {

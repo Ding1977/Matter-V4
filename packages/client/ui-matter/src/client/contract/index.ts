@@ -54,8 +54,8 @@ export interface JsonObject {
   readonly [key: string]: JsonValue
 }
 
-/** Which Item view projection is active. */
-export type MatterViewKind = 'list' | 'table' | 'board'
+/** Which Item view projection is active, in display order. */
+export type MatterViewKind = 'list' | 'table' | 'board' | 'progress' | 'calendar' | 'card' | 'map'
 
 /** Filter combinator used by the FilterPanel. */
 export type ViewFilterLogic = 'and' | 'or'

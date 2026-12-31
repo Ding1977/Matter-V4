@@ -15,7 +15,7 @@ import type {
   MatterViewKind,
   OrderKey,
 } from '../../contract/index.ts'
-import { toMatterItemViewBlock } from '../../domain/index.ts'
+import { ITEM_VIEW_KINDS, toMatterItemViewBlock } from '../../domain/index.ts'
 
 /** BlockNote block types the document editor accepts inside `document.blocks`. */
 export const DOCUMENT_BLOCK_TYPES = [
@@ -35,8 +35,8 @@ export const DOCUMENT_BLOCK_TYPES = [
 /** One accepted document block type. */
 export type DocumentBlockType = (typeof DOCUMENT_BLOCK_TYPES)[number]
 
-/** View kinds available inside an embedded Item view block. */
-export const EMBEDDED_VIEW_KINDS: readonly MatterViewKind[] = ['list', 'table', 'board']
+/** View kinds available inside an embedded Item view block, in display order. */
+export const EMBEDDED_VIEW_KINDS: readonly MatterViewKind[] = ITEM_VIEW_KINDS
 
 /** One block seed accepted as BlockNote initial content. */
 export interface EditorBlockSeed {
@@ -94,12 +94,12 @@ export function hasOnlySupportedBlocks(blocks: readonly DocumentBlock[]): boolea
 }
 
 /**
- * Whether a string names one of the three Item view projections.
+ * Whether a string names one of the seven Item view projections.
  * @param value - raw view name.
- * @returns true for `list`, `table`, or `board`.
+ * @returns true for any supported view kind.
  */
 export function isEmbeddedViewKind(value: string): value is MatterViewKind {
-  return value === 'list' || value === 'table' || value === 'board'
+  return (ITEM_VIEW_KINDS as readonly string[]).includes(value)
 }
 
 /**
