@@ -1,34 +1,28 @@
 /** Validation of capability field values against declared field definitions. */
+import { z, type ZodType } from 'zod'
 import { ItemError } from './errors.ts'
 import type { FieldDef } from './types.ts'
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function checkValue(def: FieldDef, value: unknown): string | undefined {
+function schemaFor(def: FieldDef): ZodType | undefined {
   switch (def.type) {
     case 'string':
-      return typeof value === 'string' ? undefined : 'expected string'
+      return z.string()
     case 'number':
-      return typeof value === 'number' && Number.isFinite(value) ? undefined : 'expected finite number'
+      return z.number()
     case 'boolean':
-      return typeof value === 'boolean' ? undefined : 'expected boolean'
+      return z.boolean()
     case 'date':
-      return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? undefined : 'expected ISO 8601 date string'
-    case 'enum': {
-      if (typeof value !== 'string') return 'expected string enum value'
-      const allowed = def.enum ?? []
-      return allowed.includes(value) ? undefined : `expected one of ${allowed.join(', ')}`
-    }
+      return z.string().refine(value => !Number.isNaN(Date.parse(value)), { message: 'expected ISO 8601 date string' })
+    case 'enum':
+      return z.enum((def.enum ?? []) as [string, ...string[]])
     case 'string[]':
-      return Array.isArray(value) && value.every(entry => typeof entry === 'string') ? undefined : 'expected string array'
+      return z.array(z.string())
     case 'ref':
-      return typeof value === 'string' ? undefined : 'expected ref string'
+      return z.string()
     case 'object':
-      return isPlainObject(value) ? undefined : 'expected object'
+      return z.record(z.string(), z.unknown())
     default:
-      return `unknown field type ${String((def as { type?: unknown }).type)}`
+      return undefined
   }
 }
 
@@ -52,17 +46,32 @@ export function validateFieldValues(
   const result: Record<string, unknown> = {}
   for (const [name, def] of Object.entries(fields)) {
     const value = values[name]
-    if (value !== undefined) {
-      const reason = checkValue(def, value)
-      if (reason !== undefined) throw new ItemError('item/field-invalid', { capabilityId, field: name, reason })
-      result[name] = value
+    if (value === undefined) {
+      if (def.default !== undefined) {
+        result[name] = def.default
+        continue
+      }
+      if (def.required === true) throw new ItemError('item/field-required', { capabilityId, field: name })
       continue
     }
-    if (def.default !== undefined) {
-      result[name] = def.default
-      continue
+    const schema = schemaFor(def)
+    if (schema === undefined) {
+      throw new ItemError('item/field-invalid', {
+        capabilityId,
+        field: name,
+        reason: `unknown field type ${String(def.type)}`,
+      })
     }
-    if (def.required === true) throw new ItemError('item/field-required', { capabilityId, field: name })
+    const parsed = z.object({ [name]: schema }).safeParse({ [name]: value })
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw new ItemError('item/field-invalid', {
+        capabilityId,
+        field: String(issue.path[0]),
+        reason: issue.message,
+      })
+    }
+    result[name] = parsed.data[name]
   }
   return result
 }

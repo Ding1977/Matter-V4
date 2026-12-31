@@ -8,13 +8,13 @@ Item 内核规格第一版把存储、事件 `actor`、字段查询都留给后�
 
 ## Decision
 
-M1 一次固定三处跨期接口：存储端口 `ItemStore`（写操作原子，端口不分配 id、不解释 `fields`）、事件负载带 `actor` 与 `at`、查询表达式 `ItemQuery`（`where` + `orderBy` + `<capabilityId>.<field>` 路径）。字段校验手写，不引入 zod；内置 capability 并入 `@matter/item`。
+M1 一次固定三处跨期接口：存储端口 `ItemStore`（写操作原子，端口不分配 id、不解释 `fields`）、事件负载带 `actor` 与 `at`、查询表达式 `ItemQuery`（`where` + `orderBy` + `<capabilityId>.<field>` 路径）。字段校验用 zod（`src/validate.ts`），版本与 DSH 一致（4.6.6），`@matter/item` 运行时依赖只有 zod；内置 capability 并入 `@matter/item`。
 
 ## Alternatives considered
 
 | 备选 | 放弃理由 |
 |---|---|
-| 引入 zod 做字段校验 | FieldDef 只有 8 种类型；内核要保持零运行时依赖，客户端才能安全 import |
+| 手写字段校验，不引入 zod | 自写类型与枚举分支重复 schema 库能力；zod 4.6.6 与 DSH 对齐且客户端可安全 import |
 | 存储端口放进 `@matter/item-store` | M1 的 `ItemService` 会直接依赖内存结构，接持久化时要重写 |
 | 事件不带 `actor`，M2 再补 | 内存事件负载与持久化表不一致，M2 要重做事件 |
 | 只按 capability 过滤，不做字段查询 | M3 的表格排序、看板分组、日历按日期都要改内核接口 |

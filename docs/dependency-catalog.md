@@ -4,5 +4,5 @@
 
 | Package | Runtime dependencies |
 |---|---|
-| `@matter/item` | - |
+| `@matter/item` | `zod` (`4.6.6`) |
 | `@matter/ui-matter` | `@matter/item` (`workspace:*`) |
