@@ -1,0 +1,150 @@
+/* Document detail aside: 38px underline tabs with 18px gap, section cards
+   with 12px padding, 0.5px hairline, 12px radius, sticky at the top of the
+   main column until the detail container drops below 900px. */
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+}
+
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  min-height: 38px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+}
+
+.tabWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.tabWrap[data-active='true'] {
+  color: var(--dsw-alias-label-primary);
+}
+
+.tabWrap[data-active='true']::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-label-primary);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabWrap[data-active='true'] .tab {
+  font-weight: 500;
+}
+
+.tab:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.criterion {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.criterion[data-done='true'] {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.criterionLabel {
+  align-items: flex-start;
+}
+
+@media (hover: hover) {
+  .tabWrap:hover .tab {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+@media (pointer: coarse) {
+  .tab {
+    min-height: 36px;
+  }
+}
+
+@container matter-detail (max-width: 900px) {
+  .aside {
+    position: static;
+  }
+}

@@ -8,6 +8,8 @@ import type {
   CapabilityDescriptor,
   CreateInput,
   DetachInput,
+  EventPage,
+  EventQuery,
   FieldPredicate,
   GetOptions,
   Item,
@@ -138,6 +140,14 @@ export interface MatterItemViewBlock extends DocumentBlock {
 export interface AnswerRequest {
   /** Answer text: an `options` member for decision/approval, free text for question. */
   readonly answer: string
+}
+
+/** Document detail client surface: the Item client plus optional M2b decision methods. */
+export interface DocumentDetailClient extends ItemClient {
+  /** Answer an open decision Item via the remote M2b `answer` method. */
+  answer?(itemId: string, request: AnswerRequest): Promise<Item>
+  /** Read stored Item events via the remote M2b `events` method. */
+  events?(request?: EventQuery): Promise<EventPage>
 }
 
 /** Client-side port for Item kernel operations shared by remote and mock clients. */

@@ -148,9 +148,9 @@ describe('matter client plugin apply', () => {
     expect(registrations[1]?.definition.label?.()).toBe('Matter')
   })
 
-  it('renders the placeholder views through the bundled dictionary', () => {
+  it('renders the views through the bundled dictionary', () => {
     expect(renderToStaticMarkup(createElement(MatterMainPage))).toContain(en['panel.description'])
-    expect(renderToStaticMarkup(createElement(DocumentDetailPage))).toContain(en['detail.title'])
+    expect(renderToStaticMarkup(createElement(DocumentDetailPage))).toContain(en['state.loading'])
     expect(renderToStaticMarkup(createElement(EvidencePanel))).toContain(en['evidence.empty'])
     expect(renderToStaticMarkup(createElement(DecisionPanel))).toContain(en['decision.empty'])
     expect(renderToStaticMarkup(createElement(MatterGlyph, { size: 20 }))).toContain('width="20"')
