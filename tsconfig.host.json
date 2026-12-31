@@ -7,8 +7,14 @@
       "@matter/item": [
         "./packages/item/item/src/index.ts"
       ],
+      "@matter/item-controller": [
+        "./packages/api/item-controller/src/index.ts"
+      ],
       "@matter/ui-matter": [
         "./packages/client/ui-matter/src/client/apply/index.ts"
+      ],
+      "@deepseek-ai/dsh-typert-protocol": [
+        "./packages/api/item-controller/typert-protocol-shim.d.ts"
       ]
     }
   },

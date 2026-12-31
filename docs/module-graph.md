@@ -5,6 +5,8 @@
 ```mermaid
 graph LR
   _matter_item["@matter/item"]
+  _matter_item_controller["@matter/item-controller"]
   _matter_ui_matter["@matter/ui-matter"]
+  _matter_item_controller --> _matter_item
   _matter_ui_matter --> _matter_item
 ```
