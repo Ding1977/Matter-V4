@@ -3,8 +3,10 @@
  *
  * Local mode assembles the in-memory kernel (`MemoryItemStore`, built-in
  * capabilities, `EventBus`, `ItemService`), publishes it as `ctx.item`, and
- * registers the `matterItems` Remote service. No remote provider exists in
- * M2a; SSE route registration belongs to the transport work package.
+ * registers the `matterItems` Remote service. When a DSH webserver is present
+ * the plugin also mounts the SSE route (`GET /api/v1/events`); without one the
+ * plugin still activates and only the SSE route is absent. No remote provider
+ * exists in M2a.
  *
  * @module @matter/item-controller/host
  */
@@ -18,6 +20,7 @@ import {
 } from '@matter/item'
 import { resolveCaller } from './actor.ts'
 import { ItemRemoteService } from './remote.ts'
+import { registerSseRoute, type SseWebServer } from './sse.ts'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -33,7 +36,7 @@ export const name = 'matter-item-controller'
 export const inject = [] as const
 
 /**
- * Publish the Item kernel service and the Item Remote service.
+ * Publish the Item kernel service, the Item Remote service, and the SSE route.
  * @param ctx - owning context.
  */
 export function apply(ctx: Context): void {
@@ -44,4 +47,11 @@ export function apply(ctx: Context): void {
   const service = new ItemService({ store, registry, events })
   ctx.provide('item', service)
   void new ItemRemoteService(ctx, service, registry, resolveCaller)
+  ctx.inject(['webServer'], (webCtx) => {
+    const webServer = webCtx.get('webServer') as SseWebServer
+    webCtx.effect(
+      () => registerSseRoute({ store }, webServer),
+      'matter-item-controller: SSE route',
+    )
+  })
 }
