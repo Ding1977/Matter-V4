@@ -5,4 +5,4 @@
 | Package | Runtime dependencies |
 |---|---|
 | `@matter/item` | - |
-| `@matter/ui-matter` | - |
+| `@matter/ui-matter` | `@matter/item` (`workspace:*`) |
