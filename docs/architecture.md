@@ -32,7 +32,8 @@
 | `docs/design/agent-first.md` | Matter V4 目标形态 + 分层图 |
 | `docs/design/product-plan.md` | Matter V4 产品规划（定位、范围、分期 M0–M6、风险） |
 | `docs/design/m1-kernel-plan.md` | M1 实施计划（包骨架、接线、工作包、验收、开工前确认清单） |
-| `docs/design/remote-contract.md` | 远程契约层（DTO、Typert、错误映射、SSE 重放、端口远程 provider） |
+| `docs/design/remote-contract.md` | M2a 远程契约层技术规格（DTO、Typert RPC、错误映射、SSE 重放、host 挂载） |
+| [`docs/design/m2b-decision-spec.md`](design/m2b-decision-spec.md) | M2b 技术规格（`decision` capability、Needs-you 队列、Timeline/Evidence 复用） |
 | `docs/design/frontend-plan.md` | 前端规划（客户端三层、槽位、视图分批、数据同步、约束） |
 | `docs/cookbook/stage-verification.md` | 每期真机验证步骤与证据要求 |
 | `docs/design/item-kernel-spec.md` | Item 内核 + capability 机制的技术规格 |
