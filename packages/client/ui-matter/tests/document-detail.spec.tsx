@@ -382,29 +382,35 @@ describe('DocumentBody', () => {
     })
 
   it('debounces edits into setFields and shows save status', async () => {
-    const client = makeClient()
-    const item = makeDocItem()
-    const onItemSaved = vi.fn()
-    const mounted = await mount(bodyElement(client, item, { onItemSaved }))
-    const { container } = mounted
-    expect(container.querySelector('[data-matter-body-state]')?.getAttribute('data-matter-body-state')).toBe('idle')
-    expect(container.querySelector('[data-mock-blocknote]')?.getAttribute('data-block-count')).toBe('1')
-    await click(container.querySelector('[data-mock-append]'))
-    expect(container.querySelector('[data-matter-body-state]')?.getAttribute('data-matter-body-state')).toBe('saving')
-    expect(container.querySelector('[role="status"]')?.textContent).toBe(en['document.saving'])
-    await sleep(25)
-    expect(client.setFields).toHaveBeenCalledTimes(1)
-    const call = client.setFields.mock.calls[0]
-    expect(call?.[0]).toBe('ITM-20')
-    expect(call?.[1]).toBe('document')
-    expect(call?.[2].actor).toBe('user:local')
-    const blocks = String(call?.[2].values.blocks ?? '')
-    expect(blocks).toContain('edited')
-    expect(blocks).toContain('"b1"')
-    expect(onItemSaved).toHaveBeenCalledTimes(1)
-    expect(container.querySelector('[data-matter-body-state]')?.getAttribute('data-matter-body-state')).toBe('saved')
-    expect(container.querySelector('[role="status"]')?.textContent).toBe(en['document.saved'])
-    await mounted.unmount()
+    vi.useFakeTimers()
+    try {
+      const client = makeClient()
+      const item = makeDocItem()
+      const onItemSaved = vi.fn()
+      const mounted = await mount(bodyElement(client, item, { onItemSaved }))
+      const { container } = mounted
+      expect(container.querySelector('[data-matter-body-state]')?.getAttribute('data-matter-body-state')).toBe('idle')
+      expect(container.querySelector('[data-mock-blocknote]')?.getAttribute('data-block-count')).toBe('1')
+      await click(container.querySelector('[data-mock-append]'))
+      expect(container.querySelector('[data-matter-body-state]')?.getAttribute('data-matter-body-state')).toBe('saving')
+      expect(container.querySelector('[role="status"]')?.textContent).toBe(en['document.saving'])
+      expect(client.setFields).not.toHaveBeenCalled()
+      await act(async () => { await vi.advanceTimersByTimeAsync(5) })
+      expect(client.setFields).toHaveBeenCalledTimes(1)
+      const call = client.setFields.mock.calls[0]
+      expect(call?.[0]).toBe('ITM-20')
+      expect(call?.[1]).toBe('document')
+      expect(call?.[2].actor).toBe('user:local')
+      const blocks = String(call?.[2].values.blocks ?? '')
+      expect(blocks).toContain('edited')
+      expect(blocks).toContain('"b1"')
+      expect(onItemSaved).toHaveBeenCalledTimes(1)
+      expect(container.querySelector('[data-matter-body-state]')?.getAttribute('data-matter-body-state')).toBe('saved')
+      expect(container.querySelector('[role="status"]')?.textContent).toBe(en['document.saved'])
+      await mounted.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('flushes queued edits that arrive while a save is in flight', async () => {
