@@ -24,7 +24,7 @@ M3b 在 `@matter/ui-matter` 的同一主区补齐剩余四种视图：进度（�
 
 前置能力新增三个内置 capability：`dependency`（`blockedBy: string[]`，单方向依赖）、`geo`（`lat` / `lng` number 与 `label` string）、`schedule`（`start` / `end` date，Item 自身计划时间段）；内置 capability 由 8 个增至 11 个，沿用全部无必填、无 derive、version 1。内核 `FieldDef` 增加可选 `min` / `max`（仅 `number` 生效），`geo` 声明纬度 -90..90、经度 -180..180，越界拒绝 `item/field-invalid`。依赖成环、悬空引用、`end < start` 不进内核错误码，由 domain 纯 TS 投影检测并在视图告警。
 
-地图不引入第三方地图库、不请求在线瓦片：领域层 `geo-model.ts` 做等距圆柱投影，`MapView` 用 SVG 画经纬网格、内嵌简化世界轮廓与坐标点（含聚合、缩放、平移），离线可用；无坐标 Item 归入「未定位」区。日历与甘特自写（参考 v3 `timeline-model.ts` 的 UTC civil-day 数学，不移植 v3 代码）。
+地图不引入第三方地图库、不请求在线瓦片：领域层 `map-views.ts` 做等距圆柱投影，`MapView` 用 SVG 画经纬网格、内嵌简化世界轮廓与坐标点（含聚合、缩放、平移），离线可用；无坐标 Item 归入「未定位」区。日历与甘特自写（参考 v3 `timeline-model.ts` 的 UTC civil-day 数学，不移植 v3 代码）。
 
 ## 3. 范围与边界
 
@@ -65,7 +65,7 @@ M3b 在 `@matter/ui-matter` 的同一主区补齐剩余四种视图：进度（�
 
 ### 4.3 依赖环与引用校验边界
 
-- **依赖环**：由 domain 投影（`toDependencyGraph`，DFS 三色）检测并在进度视图告警——环节点带警示徽标，环边用 `--dsw-alias-state-error-primary` 虚线，工具栏显示本地化「依赖成环」提示；不阻止写入、不新增内核错误码。内核只对 `parentId` 结构树做 `item/cycle` 校验；依赖是 capability 字段，内核没有跨 Item 字段校验先例。
+- **依赖环**：由 domain 投影（`buildDependencyGraph`，DFS 三色）检测并在进度视图告警——环节点带警示徽标，环边用 `--dsw-alias-state-error-primary` 虚线，工具栏显示本地化「依赖成环」提示；不阻止写入、不新增内核错误码。内核只对 `parentId` 结构树做 `item/cycle` 校验；依赖是 capability 字段，内核没有跨 Item 字段校验先例。
 - **悬空引用**：`blockedBy` 指向不存在的 Item 时投影忽略该边并计入 `missingRefs`，进度视图提示缺失条数；不写错误、不阻塞其他边。
 - **`end < start`**：内核不做跨字段校验；进度与日历投影把区间归一为 `[start, start]` 单日并标记 `invalidRange`，视图显示告警点（不丢 Item）。
 - **`geo` 缺分量**：只有 `lat` 或只有 `lng` 视为未定位（不进地图点集）；两个都缺同属未定位。范围越界由内核 `min` / `max` 在写入时拒绝，投影仍对历史非法值做 `-90..90 / -180..180` 夹取（防御性，不报错）。
@@ -256,13 +256,13 @@ MatterMainPage                         ← 现有；viewTabs 扩展为 7 段；r
 | 模块 | 主要函数 | 输入 | 输出（要点） |
 |---|---|---|---|
 | `timeline-model.ts` | `civilDay`、`isoDay`、`todayCivilDay`、`timelineBar`、`timelineMarker`、`buildTimelineTicks`、`fitTimelineRange`、`panTimeline`、`zoomTimeline` | ISO 日期 / 时间戳、像素 / 日、视口宽 | UTC civil-day 日号（无时区漂移）、条矩形 `{ left, width, sameDay }`、里程碑中心像素、按缩放生成的刻度带、平移 / 缩放后的视野；复用 v3 的 UTC 日号与连续像素 / 日模型（`TIMELINE_ZOOM_MIN/MAX`、最小条宽 20px） |
-| `progress-views.ts` | `toDependencyGraph`、`toProgressViewModel` | Items、descriptors、`groupBy`、`compact` | `groups`（按 `groupBy` 或 `parentId` 子项缩进）、`rows`（`id/title/status/startDay/endDay/undated/invalidRange/milestones/deps`）、`edges`（`from/to`）、`cycles`（环上节点 / 边）、`missingRefs`、`range`（最早 / 最晚日号 + 缓冲）、`unscheduled` |
+| `progress-views.ts` | `buildDependencyGraph`、`findDependencyCycles`、`toProgressViewModel` | Items、descriptors、`groupBy`、`compact` | `groups`（按 `groupBy` 或 `parentId` 子项缩进）、`rows`（`id/title/status/startDay/endDay/undated/invalidRange/milestones/deps`）、`edges`（`from/to`）、`cycles`（环上节点 / 边）、`missingRefs`、`range`（最早 / 最晚日号 + 缓冲）、`unscheduled` |
 | `calendar-views.ts` | `toCalendarViewModel` | Items、`month: 'YYYY-MM'`、`weekStartsOn: 1` | `weeks`（每格 `{ day, inMonth, isToday, entries }`，每格最多 3 条 + `overflow`）、`undated`、`range`（查询月份边界的 `where` 下推建议，不强制） |
 | `card-views.ts` | `toCardViewModel` | Items、descriptors、`properties`、可选 `groupBy` | `cards`（`id/title/status/fields[{ label, value }]`，属性最多前 6 个非标题 / 状态项；含排期、阻塞、里程碑摘要）、`groups`（可选） |
 | `map-views.ts` | `projectGeo`、`clusterPoints`、`toMapViewModel` | Items、视口 `{ width, height, center, zoom }`、`selectedId` | `points`（`id/title/lat/lng/label/status/x/y`）、`clusters`（同像素阈值合并的计数与边界）、`unlocated`、`missingGeoFields`、`bounds`（自动适配） |
 
-- 日期取值优先级（日历与进度共用 `readItemDates(item)`）：`schedule.start` / `schedule.end` 优先；缺 `schedule` 时回退 `cycle.start` / `cycle.end`，再回退 `phase.start` / `phase.end`；`milestone.targetDate` 作为里程碑点 / 单日点（无区间时按 `[targetDate, targetDate]` 放置）；无任何可用日期归入 `undated`。
-- 依赖方向：`blockedBy` 读作「行 Item 被所列 Item 阻塞」；进度视图画 `blockedBy 目标 → 行 Item` 的边；`toDependencyGraph` 同时产出反向邻接供卡片视图显示「阻塞 N 项 / 被 N 项阻塞」。
+- 日期取值优先级（`item-dates.ts` 的 `readItemDates(item)`，日历与进度共用）：`schedule.start` / `schedule.end` 优先；缺 `schedule` 时回退 `cycle.start` / `cycle.end`，再回退 `phase.start` / `phase.end`；`milestone.targetDate` 作为里程碑点 / 单日点（无区间时按 `[targetDate, targetDate]` 放置）；无任何可用日期归入 `undated`。
+- 依赖方向：`blockedBy` 读作「行 Item 被所列 Item 阻塞」；进度视图画 `blockedBy 目标 → 行 Item` 的边；`buildDependencyGraph` 同时产出反向邻接供卡片视图显示「阻塞 N 项 / 被 N 项阻塞」。
 - 进度视图不产出派生完成比；条的填充只用 `status` 着色，子项按 `parentId` 缩进展示真实状态。
 
 ### 8.3 地图数据源

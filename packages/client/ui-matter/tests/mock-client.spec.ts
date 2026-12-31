@@ -222,6 +222,71 @@ describe('createMockItemClient validation errors', () => {
       .rejects.toThrow('capability cycle is not attached')
   })
 
+  it('validates number bounds and finite values for geo coordinates', async () => {
+    const client = createMockItemClient()
+    const withGeo = await client.create({
+      title: 'Geo item',
+      capabilities: ['geo'],
+      fields: { geo: { lat: -90, lng: 180, label: 'corner' } },
+      actor: 'system',
+    })
+    expect(withGeo.fields.geo).toEqual({ lat: -90, lng: 180, label: 'corner' })
+    const updated = await client.setFields(withGeo.id, 'geo', {
+      values: { lat: 90, lng: -180 },
+      actor: 'system',
+    })
+    expect(updated.fields.geo).toMatchObject({ lat: 90, lng: -180 })
+
+    await expect(client.setFields(withGeo.id, 'geo', { values: { lat: 91 }, actor: 'system' }))
+      .rejects.toThrow('field geo.lat must be <= 90')
+    await expect(client.setFields(withGeo.id, 'geo', { values: { lat: -91 }, actor: 'system' }))
+      .rejects.toThrow('field geo.lat must be >= -90')
+    await expect(client.setFields(withGeo.id, 'geo', { values: { lng: 181 }, actor: 'system' }))
+      .rejects.toThrow('field geo.lng must be <= 180')
+    await expect(client.setFields(withGeo.id, 'geo', { values: { lng: -181 }, actor: 'system' }))
+      .rejects.toThrow('field geo.lng must be >= -180')
+    await expect(client.setFields(withGeo.id, 'geo', { values: { lat: '10' }, actor: 'system' }))
+      .rejects.toThrow('field geo.lat must be a finite number')
+    await expect(client.setFields(withGeo.id, 'geo', { values: { lat: Number.NaN }, actor: 'system' }))
+      .rejects.toThrow('field geo.lat must be a finite number')
+  })
+
+  it('checks one-sided bounds and skips undefined optional values', async () => {
+    const capabilities: CapabilityDescriptor[] = [
+      {
+        id: 'score',
+        label: 'Score',
+        fields: {
+          lower: { type: 'number', min: 0 },
+          upper: { type: 'number', max: 10 },
+          free: { type: 'number' },
+          note: { type: 'string' },
+        },
+        version: 1,
+      },
+    ]
+    const client = createMockItemClient({ items: [], capabilities })
+    const created = await client.create({
+      title: 'Scores',
+      capabilities: ['score'],
+      fields: { score: { lower: 0, upper: 10, free: 5, note: undefined } },
+      actor: 'system',
+    })
+    expect(created.fields.score).toEqual({ lower: 0, upper: 10, free: 5 })
+    await expect(client.create({
+      title: 'Low',
+      capabilities: ['score'],
+      fields: { score: { lower: -1 } },
+      actor: 'system',
+    })).rejects.toThrow('field score.lower must be >= 0')
+    await expect(client.create({
+      title: 'High',
+      capabilities: ['score'],
+      fields: { score: { upper: 11 } },
+      actor: 'system',
+    })).rejects.toThrow('field score.upper must be <= 10')
+  })
+
   it('rejects undeclared fields and copies array values', async () => {
     const client = createMockItemClient()
     await expect(client.create({

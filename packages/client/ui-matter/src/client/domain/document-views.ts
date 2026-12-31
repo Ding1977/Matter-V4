@@ -23,6 +23,7 @@ import {
   type DshSessionEventLike,
   type EvidenceViewModel,
 } from './decision-views.ts'
+import { ITEM_VIEW_KINDS } from './view-state.ts'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -124,7 +125,7 @@ export function serializeDocumentBlocks(blocks: readonly DocumentBlock[]): strin
 }
 
 function isViewKind(value: unknown): value is MatterViewKind {
-  return value === 'list' || value === 'table' || value === 'board'
+  return typeof value === 'string' && (ITEM_VIEW_KINDS as readonly string[]).includes(value)
 }
 
 function isOrderKey(value: unknown): value is OrderKey {

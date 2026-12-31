@@ -1,9 +1,9 @@
 /**
- * Pure view-state transitions and projections for the list, table, and board
- * views: state transitions, persisted-state parsing, query pushdown, search
- * and filter matching, client-side sorting, grouping, and descriptor-driven
- * table columns. Zero React or DOM dependency; persistence uses an injected
- * minimal storage surface with an in-memory fallback.
+ * Pure view-state transitions and projections shared by all seven Item views:
+ * state transitions, persisted-state parsing, query pushdown, search and
+ * filter matching, client-side sorting, grouping, and descriptor-driven table
+ * columns. Zero React or DOM dependency; persistence uses an injected minimal
+ * storage surface with an in-memory fallback.
  */
 import type {
   CapabilityDescriptor,
@@ -21,7 +21,15 @@ import type {
 } from '../contract/index.ts'
 
 /** All Item view kinds in display order. */
-export const ITEM_VIEW_KINDS: readonly MatterViewKind[] = ['list', 'table', 'board']
+export const ITEM_VIEW_KINDS: readonly MatterViewKind[] = [
+  'list',
+  'table',
+  'board',
+  'progress',
+  'calendar',
+  'card',
+  'map',
+]
 
 /** Filter combinators in display order. */
 export const VIEW_FILTER_LOGICS: readonly ViewFilterLogic[] = ['and', 'or']

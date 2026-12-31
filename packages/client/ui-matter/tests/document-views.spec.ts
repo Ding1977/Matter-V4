@@ -203,6 +203,13 @@ describe('matterItemView embedded blocks', () => {
     expect(table?.props.limit).toBe(500)
   })
 
+  it('accepts every one of the seven view kinds', () => {
+    for (const view of ['list', 'table', 'board', 'progress', 'calendar', 'card', 'map'] as const) {
+      const block = toMatterItemViewBlock({ type: 'matterItemView', props: { ...baseProps, view } })
+      expect(block?.props.view).toBe(view)
+    }
+  })
+
   it('rejects malformed embedded props without throwing', () => {
     const invalidProps: unknown[] = [
       undefined,
