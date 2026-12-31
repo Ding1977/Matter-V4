@@ -28,6 +28,8 @@
 | 文档 | 内容 |
 |---|---|
 | `docs/design/agent-first.md` | Matter V4 目标形态 + 分层图 |
+| `docs/design/product-plan.md` | Matter V4 产品规划（定位、范围、分期） |
+| `docs/design/item-kernel-spec.md` | Item 内核 + capability 机制的技术规格 |
 | `docs/design/prj-iss-boundary-external-reference.md` | Linear/PMBOK 的 PRJ/ISS 定义（外部参照） |
 | `docs/dsh-14-tier-doc-architecture.md` | DSH 的 14 层文档架构（来源） |
 | `docs/dsh-gate-parity.md` | 与 DSH 门禁的对齐表 |
