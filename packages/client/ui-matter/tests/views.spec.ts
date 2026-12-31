@@ -80,6 +80,38 @@ describe('toListViewModel', () => {
       ],
     })
   })
+
+  it('includes updatedAt metadata and groups rows by status or capability field', () => {
+    expect(toListViewModel(items, { includeUpdatedAt: true }).rows[0]).toEqual({
+      id: 'ITM-1',
+      title: 'Parent',
+      status: 'in_progress',
+      updatedAt: 1,
+    })
+    expect(toListViewModel(items, { groupBy: 'none' }).groups).toBeUndefined()
+
+    const grouped = toListViewModel(items, { groupBy: 'status', includeUpdatedAt: true })
+    expect(grouped.groups?.map(group => [group.key, group.rows.map(row => row.id)])).toEqual([
+      ['open', ['ITM-3']],
+      ['in_progress', ['ITM-1']],
+      ['done', ['ITM-2']],
+    ])
+    expect(grouped.groups?.[0]?.rows[0]).toEqual({
+      id: 'ITM-3',
+      title: 'Open child',
+      status: 'open',
+      updatedAt: 3,
+    })
+
+    const withEmpty = toListViewModel(items, { groupBy: 'status', includeEmptyGroups: true })
+    expect(withEmpty.groups?.map(group => group.key)).toEqual(['open', 'in_progress', 'done', 'canceled'])
+
+    const byField = toListViewModel(items, { groupBy: 'acceptance.criteria', descriptors })
+    expect(byField.groups?.map(group => [group.key, group.rows.map(row => row.id)])).toEqual([
+      ['first, second', ['ITM-1']],
+      ['', ['ITM-2', 'ITM-3']],
+    ])
+  })
 })
 
 describe('toTableViewModel', () => {
@@ -132,6 +164,36 @@ describe('toTableViewModel', () => {
     expect(view.rows[0]?.cells['meta.count']).toBe('3')
     expect(view.rows[0]?.cells['meta.active']).toBe('true')
     expect(view.rows[0]?.cells['meta.nested']).toBe('{"a":1}')
+  })
+
+  it('projects selected properties, built-in metadata columns, and sort indicators', () => {
+    const view = toTableViewModel(items, descriptors, {
+      properties: ['id', 'title', 'status', 'updatedAt', 'acceptance.criteria', 'unknown.path'],
+      sort: { path: 'acceptance.criteria', dir: 'desc' },
+    })
+    expect(view.columns).toEqual([
+      { path: 'id', label: 'id' },
+      { path: 'title', label: 'title' },
+      { path: 'status', label: 'status' },
+      { path: 'updatedAt', label: 'updatedAt' },
+      { path: 'acceptance.criteria', label: 'Acceptance · criteria', sortDir: 'desc' },
+      { path: 'unknown.path', label: 'unknown.path' },
+    ])
+    expect(view.rows[0]).toEqual({
+      id: 'ITM-1',
+      cells: {
+        title: 'Parent',
+        status: 'in_progress',
+        id: 'ITM-1',
+        updatedAt: '1',
+        'acceptance.criteria': 'first, second',
+        'unknown.path': '',
+      },
+    })
+
+    const sortedTitle = toTableViewModel(items, descriptors, { sort: { path: 'title', dir: 'asc' } })
+    expect(sortedTitle.columns.find(column => column.path === 'title')?.sortDir).toBe('asc')
+    expect(sortedTitle.columns.find(column => column.path === 'status')?.sortDir).toBeUndefined()
   })
 })
 
