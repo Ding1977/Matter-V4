@@ -30,6 +30,7 @@
   "scripts": {
     "build": "node scripts/generate-typert.mjs && tsc -b",
     "generate:typert": "node scripts/generate-typert.mjs",
+    "m2a:host": "node scripts/m2a-host/run-m2a.mjs",
     "typecheck": "tsc -p tsconfig.test.json --noEmit"
   },
   "dependencies": {

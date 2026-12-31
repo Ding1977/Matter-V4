@@ -1,0 +1,86 @@
+# M2a cross-process verification
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+root: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m2a-host
+
+profile: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m2a-host/dsh-home/profiles/m2a
+
+PASS dumpConfigExitZero :: {"status":0}
+PASS dumpConfigControllerRow :: {"controllerRow":"- id: matter-item-controller\n  name: '@matter/item-controller/host'\n  config: {}"}
+PASS dumpConfigTypertLoaderPackages :: {"typertLoaderBlock":"- id: typert-loader\n  name: '@deepseek-ai/dsh-typert-loader'\n  config:\n    packages:\n      - '@deepseek-ai/dsh-file-reference'\n      - '@matter/item-controller'\n# == @deepseek-ai/dsh-base"}
+PASS dumpConfigStderrClean :: {"stderr":""}
+
+# host booted on http://127.0.0.1:61787 in 1297ms (launch token redacted)
+PASS hostStartup :: {"port":61787,"startupMs":1297}
+
+PASS connectExchangesCookie :: {"status":302,"location":"./api/remote.mux","setCookieCount":1,"cookieHeaderLength":284}
+
+PASS rpcAuthRequired :: {"status":401}
+PASS sseAuthRequired :: {"status":401}
+
+PASS sseConnectedBeforeWrites :: {"status":200,"contentType":"text/event-stream; charset=utf-8"}
+PASS capabilitiesListed :: {"capabilityIds":["children","cycle","phase","milestone","acceptance","progress"],"noDeriveOnWire":true}
+PASS createWithForgedActor :: {"item":{"id":"ITM-1","title":"M2a parent","status":"open","rev":1,"createdAt":1798704004476,"updatedAt":1798704004476,"parentId":null,"capabilities":[],"fields":{}}}
+PASS attachChildren :: {"capabilities":["children"]}
+PASS attachProgress :: {"capabilities":["children","progress"]}
+PASS createChildren :: {"childOne":"ITM-2","childTwo":"ITM-3"}
+PASS listChildren :: {"listedChildIds":["ITM-2","ITM-3"]}
+PASS listWithProgressInclude :: {"derived":{"progress":{"done":0,"total":2,"ratio":0}}}
+PASS updateTransitions :: {"childOne":{"id":"ITM-2","title":"M2a child one","status":"done","rev":3,"createdAt":1798704004487,"updatedAt":1798704004503,"parentId":"ITM-1","capabilities":[],"fields":{}}}
+PASS getWithProgress :: {"item":{"id":"ITM-1","title":"M2a parent","status":"open","rev":3,"createdAt":1798704004476,"updatedAt":1798704004484,"parentId":null,"capabilities":["children","progress"],"fields":{"children":{},"progress":{}},"derived":{"progress":{"done":1,"total":2,"ratio":0.5}}}}
+PASS deriveProgress :: {"derived":{"done":1,"total":2,"ratio":0.5}}
+PASS getMissingReturnsNull :: {"value":null}
+PASS conflictError :: {"error":{"code":"item/conflict","message":"item/conflict","details":{"itemId":"ITM-1","rev":3}}}
+PASS fieldInvalidError :: {"error":{"code":"item/field-invalid","message":"item/field-invalid","details":{"capabilityId":"cycle","field":"start","reason":"Invalid input: expected string, received number"}}}
+PASS forgedTopLevelArgsRejected :: {"error":{"code":"gateway/arguments-invalid","message":"typert gateway: matterItems/create: args fields do not match the descriptor: unexpected \"actor\"","details":{"endpoint":"matterItems/create"}}}
+
+PASS sseLiveStreamFromZero :: {"gotAll":true,"seqs":[1,2,3,4,5,6,7],"types":["item/created","capability/attached","capability/attached","item/created","item/created","item/updated","item/updated"]}
+PASS sseFrameFormat :: {"wireOk":true}
+PASS forgedActorEventsUseOwner :: {"actors":["user:owner","user:owner","user:owner","user:owner","user:owner","user:owner","user:owner"],"createdPayloadActor":"user:owner"}
+PASS createAfterDisconnect :: {"childThree":"ITM-4"}
+PASS sseReplaySinceLastSeq :: {"lastSeq":7,"since":7,"receivedSeqs":[8],"receivedTypes":["item/created"]}
+PASS hostAliveAtEnd :: {}
+
+# summary
+{
+  "phase": "M2a",
+  "ok": true,
+  "checks": {
+    "dumpConfigExitZero": true,
+    "dumpConfigControllerRow": true,
+    "dumpConfigTypertLoaderPackages": true,
+    "dumpConfigStderrClean": true,
+    "hostStartup": true,
+    "connectExchangesCookie": true,
+    "rpcAuthRequired": true,
+    "sseAuthRequired": true,
+    "sseConnectedBeforeWrites": true,
+    "capabilitiesListed": true,
+    "createWithForgedActor": true,
+    "attachChildren": true,
+    "attachProgress": true,
+    "createChildren": true,
+    "listChildren": true,
+    "listWithProgressInclude": true,
+    "updateTransitions": true,
+    "getWithProgress": true,
+    "deriveProgress": true,
+    "getMissingReturnsNull": true,
+    "conflictError": true,
+    "fieldInvalidError": true,
+    "forgedTopLevelArgsRejected": true,
+    "sseLiveStreamFromZero": true,
+    "sseFrameFormat": true,
+    "forgedActorEventsUseOwner": true,
+    "createAfterDisconnect": true,
+    "sseReplaySinceLastSeq": true,
+    "hostAliveAtEnd": true
+  },
+  "environment": {
+    "dshVersion": "0.4.0-rc.1",
+    "port": 61787,
+    "startupMs": 1297,
+    "node": "v24.13.1"
+  },
+  "evidence": "/Users/dylan/projects/matter-v4/default-workspace/verification/M2a"
+}

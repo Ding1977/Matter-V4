@@ -1,0 +1,1123 @@
+{
+  "phase": "M2a",
+  "startedAt": "2026-12-31T07:59:47.890Z",
+  "ok": true,
+  "environment": {
+    "node": "v24.13.1",
+    "repo": "/Users/dylan/projects/matter-v4",
+    "root": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m2a-host",
+    "dshBin": "/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh",
+    "dshVersion": "0.4.0-rc.1",
+    "port": 61787,
+    "startupMs": 1297,
+    "hostAliveAtEnd": true,
+    "hostExitedEarly": false,
+    "hostLog": "dsh web: http://127.0.0.1:61787/?token=<redacted>\n(node:66023) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  "dumpConfig": {
+    "status": 0,
+    "controllerRow": "- id: matter-item-controller\n  name: '@matter/item-controller/host'\n  config: {}",
+    "typertLoaderBlock": "- id: typert-loader\n  name: '@deepseek-ai/dsh-typert-loader'\n  config:\n    packages:\n      - '@deepseek-ai/dsh-file-reference'\n      - '@matter/item-controller'\n# == @deepseek-ai/dsh-base",
+    "stderr": ""
+  },
+  "connect": {
+    "status": 302,
+    "location": "./api/remote.mux",
+    "setCookieCount": 1,
+    "cookieHeaderLength": 284
+  },
+  "rpc": [
+    {
+      "method": "capabilities",
+      "rpcId": "m2a-1",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-1",
+        "method": "matterItems/capabilities",
+        "payload": {
+          "args": {}
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-1",
+        "result": {
+          "ok": true,
+          "value": [
+            {
+              "id": "children",
+              "label": "Children",
+              "description": "Marks this Item as a container for child Items.",
+              "fields": {},
+              "version": 1
+            },
+            {
+              "id": "cycle",
+              "label": "Cycle",
+              "description": "A time-boxed cycle with start and end dates.",
+              "fields": {
+                "start": {
+                  "type": "date"
+                },
+                "end": {
+                  "type": "date"
+                }
+              },
+              "version": 1
+            },
+            {
+              "id": "phase",
+              "label": "Phase",
+              "description": "A named phase with start and end dates.",
+              "fields": {
+                "name": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "date"
+                },
+                "end": {
+                  "type": "date"
+                }
+              },
+              "version": 1
+            },
+            {
+              "id": "milestone",
+              "label": "Milestone",
+              "description": "A milestone with a title and target date.",
+              "fields": {
+                "title": {
+                  "type": "string"
+                },
+                "targetDate": {
+                  "type": "date"
+                }
+              },
+              "version": 1
+            },
+            {
+              "id": "acceptance",
+              "label": "Acceptance",
+              "description": "A list of acceptance criteria for this Item.",
+              "fields": {
+                "criteria": {
+                  "type": "string[]"
+                }
+              },
+              "version": 1
+            },
+            {
+              "id": "progress",
+              "label": "Progress",
+              "description": "Derived progress computed from child Item statuses.",
+              "fields": {},
+              "dependsOn": [
+                "children"
+              ],
+              "version": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "create",
+      "rpcId": "m2a-2",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-2",
+        "method": "matterItems/create",
+        "payload": {
+          "args": {
+            "request": {
+              "title": "M2a parent",
+              "requestId": "m2a-req-parent",
+              "actor": "user:fake"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-2",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-1",
+            "title": "M2a parent",
+            "status": "open",
+            "rev": 1,
+            "createdAt": 1798704004476,
+            "updatedAt": 1798704004476,
+            "parentId": null,
+            "capabilities": [],
+            "fields": {}
+          }
+        }
+      },
+      "note": "forged actor inside request DTO"
+    },
+    {
+      "method": "attach",
+      "rpcId": "m2a-3",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-3",
+        "method": "matterItems/attach",
+        "payload": {
+          "args": {
+            "id": "ITM-1",
+            "capabilityId": "children",
+            "request": {}
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-3",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-1",
+            "title": "M2a parent",
+            "status": "open",
+            "rev": 2,
+            "createdAt": 1798704004476,
+            "updatedAt": 1798704004482,
+            "parentId": null,
+            "capabilities": [
+              "children"
+            ],
+            "fields": {
+              "children": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "attach",
+      "rpcId": "m2a-4",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-4",
+        "method": "matterItems/attach",
+        "payload": {
+          "args": {
+            "id": "ITM-1",
+            "capabilityId": "progress",
+            "request": {}
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-4",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-1",
+            "title": "M2a parent",
+            "status": "open",
+            "rev": 3,
+            "createdAt": 1798704004476,
+            "updatedAt": 1798704004484,
+            "parentId": null,
+            "capabilities": [
+              "children",
+              "progress"
+            ],
+            "fields": {
+              "children": {},
+              "progress": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "create",
+      "rpcId": "m2a-5",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-5",
+        "method": "matterItems/create",
+        "payload": {
+          "args": {
+            "request": {
+              "title": "M2a child one",
+              "parentId": "ITM-1",
+              "requestId": "m2a-req-child-1"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-5",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-2",
+            "title": "M2a child one",
+            "status": "open",
+            "rev": 1,
+            "createdAt": 1798704004487,
+            "updatedAt": 1798704004487,
+            "parentId": "ITM-1",
+            "capabilities": [],
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "method": "create",
+      "rpcId": "m2a-6",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-6",
+        "method": "matterItems/create",
+        "payload": {
+          "args": {
+            "request": {
+              "title": "M2a child two",
+              "parentId": "ITM-1",
+              "requestId": "m2a-req-child-2"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-6",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-3",
+            "title": "M2a child two",
+            "status": "open",
+            "rev": 1,
+            "createdAt": 1798704004490,
+            "updatedAt": 1798704004490,
+            "parentId": "ITM-1",
+            "capabilities": [],
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "method": "list",
+      "rpcId": "m2a-7",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-7",
+        "method": "matterItems/list",
+        "payload": {
+          "args": {
+            "query": {
+              "parentId": "ITM-1"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-7",
+        "result": {
+          "ok": true,
+          "value": {
+            "items": [
+              {
+                "id": "ITM-2",
+                "title": "M2a child one",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798704004487,
+                "updatedAt": 1798704004487,
+                "parentId": "ITM-1",
+                "capabilities": [],
+                "fields": {}
+              },
+              {
+                "id": "ITM-3",
+                "title": "M2a child two",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798704004490,
+                "updatedAt": 1798704004490,
+                "parentId": "ITM-1",
+                "capabilities": [],
+                "fields": {}
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "list",
+      "rpcId": "m2a-8",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-8",
+        "method": "matterItems/list",
+        "payload": {
+          "args": {
+            "query": {
+              "capability": "progress",
+              "include": [
+                "progress"
+              ]
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-8",
+        "result": {
+          "ok": true,
+          "value": {
+            "items": [
+              {
+                "id": "ITM-1",
+                "title": "M2a parent",
+                "status": "open",
+                "rev": 3,
+                "createdAt": 1798704004476,
+                "updatedAt": 1798704004484,
+                "parentId": null,
+                "capabilities": [
+                  "children",
+                  "progress"
+                ],
+                "fields": {
+                  "children": {},
+                  "progress": {}
+                },
+                "derived": {
+                  "progress": {
+                    "done": 0,
+                    "total": 2,
+                    "ratio": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "update",
+      "rpcId": "m2a-9",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-9",
+        "method": "matterItems/update",
+        "payload": {
+          "args": {
+            "id": "ITM-2",
+            "request": {
+              "status": "in_progress",
+              "expectedRev": 1
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-9",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-2",
+            "title": "M2a child one",
+            "status": "in_progress",
+            "rev": 2,
+            "createdAt": 1798704004487,
+            "updatedAt": 1798704004500,
+            "parentId": "ITM-1",
+            "capabilities": [],
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "method": "update",
+      "rpcId": "m2a-10",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-10",
+        "method": "matterItems/update",
+        "payload": {
+          "args": {
+            "id": "ITM-2",
+            "request": {
+              "status": "done",
+              "expectedRev": 2
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-10",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-2",
+            "title": "M2a child one",
+            "status": "done",
+            "rev": 3,
+            "createdAt": 1798704004487,
+            "updatedAt": 1798704004503,
+            "parentId": "ITM-1",
+            "capabilities": [],
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "rpcId": "m2a-11",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-11",
+        "method": "matterItems/get",
+        "payload": {
+          "args": {
+            "id": "ITM-1",
+            "options": {
+              "include": [
+                "progress"
+              ]
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-11",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-1",
+            "title": "M2a parent",
+            "status": "open",
+            "rev": 3,
+            "createdAt": 1798704004476,
+            "updatedAt": 1798704004484,
+            "parentId": null,
+            "capabilities": [
+              "children",
+              "progress"
+            ],
+            "fields": {
+              "children": {},
+              "progress": {}
+            },
+            "derived": {
+              "progress": {
+                "done": 1,
+                "total": 2,
+                "ratio": 0.5
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "derive",
+      "rpcId": "m2a-12",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-12",
+        "method": "matterItems/derive",
+        "payload": {
+          "args": {
+            "id": "ITM-1",
+            "capabilityId": "progress"
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-12",
+        "result": {
+          "ok": true,
+          "value": {
+            "done": 1,
+            "total": 2,
+            "ratio": 0.5
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "rpcId": "m2a-13",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-13",
+        "method": "matterItems/get",
+        "payload": {
+          "args": {
+            "id": "ITM-404"
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-13",
+        "result": {
+          "ok": true,
+          "value": null
+        }
+      }
+    },
+    {
+      "method": "get",
+      "rpcId": "m2a-14",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-14",
+        "method": "matterItems/get",
+        "payload": {
+          "args": {
+            "id": "ITM-1"
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-14",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-1",
+            "title": "M2a parent",
+            "status": "open",
+            "rev": 3,
+            "createdAt": 1798704004476,
+            "updatedAt": 1798704004484,
+            "parentId": null,
+            "capabilities": [
+              "children",
+              "progress"
+            ],
+            "fields": {
+              "children": {},
+              "progress": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "update",
+      "rpcId": "m2a-15",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-15",
+        "method": "matterItems/update",
+        "payload": {
+          "args": {
+            "id": "ITM-1",
+            "request": {
+              "title": "stale write",
+              "expectedRev": 45
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-15",
+        "result": {
+          "ok": false,
+          "error": {
+            "code": "item/conflict",
+            "message": "item/conflict",
+            "details": {
+              "itemId": "ITM-1",
+              "rev": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "attach",
+      "rpcId": "m2a-16",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-16",
+        "method": "matterItems/attach",
+        "payload": {
+          "args": {
+            "id": "ITM-1",
+            "capabilityId": "cycle",
+            "request": {
+              "values": {
+                "start": 42
+              }
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-16",
+        "result": {
+          "ok": false,
+          "error": {
+            "code": "item/field-invalid",
+            "message": "item/field-invalid",
+            "details": {
+              "capabilityId": "cycle",
+              "field": "start",
+              "reason": "Invalid input: expected string, received number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "create",
+      "rpcId": "m2a-17",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-17",
+        "method": "matterItems/create",
+        "payload": {
+          "args": {
+            "request": {
+              "title": "forged top-level",
+              "requestId": "m2a-req-forged-args"
+            },
+            "actor": "user:fake"
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-17",
+        "result": {
+          "ok": false,
+          "error": {
+            "code": "gateway/arguments-invalid",
+            "message": "typert gateway: matterItems/create: args fields do not match the descriptor: unexpected \"actor\"",
+            "details": {
+              "endpoint": "matterItems/create"
+            }
+          }
+        }
+      },
+      "note": "forged actor alongside named method parameters"
+    },
+    {
+      "method": "create",
+      "rpcId": "m2a-18",
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-18",
+        "method": "matterItems/create",
+        "payload": {
+          "args": {
+            "request": {
+              "title": "M2a child three",
+              "parentId": "ITM-1",
+              "requestId": "m2a-req-child-3"
+            }
+          }
+        }
+      },
+      "httpStatus": 200,
+      "response": {
+        "type": "server-response",
+        "rpcId": "m2a-18",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-4",
+            "title": "M2a child three",
+            "status": "open",
+            "rev": 1,
+            "createdAt": 1798704005141,
+            "updatedAt": 1798704005141,
+            "parentId": "ITM-1",
+            "capabilities": [],
+            "fields": {}
+          }
+        }
+      }
+    }
+  ],
+  "sse": {
+    "stream1": {
+      "since": 0,
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "frames": [
+        {
+          "frame": {
+            "seq": 1,
+            "type": "item/created",
+            "itemId": "ITM-1",
+            "payload": {
+              "item": {
+                "id": "ITM-1",
+                "title": "M2a parent",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798704004476,
+                "updatedAt": 1798704004476,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798704004476,
+              "requestId": "m2a-req-parent"
+            }
+          },
+          "id": "1",
+          "event": "item/created",
+          "wireOk": true
+        },
+        {
+          "frame": {
+            "seq": 2,
+            "type": "capability/attached",
+            "itemId": "ITM-1",
+            "payload": {
+              "itemId": "ITM-1",
+              "capabilityId": "children",
+              "actor": "user:owner",
+              "at": 1798704004482
+            }
+          },
+          "id": "2",
+          "event": "capability/attached",
+          "wireOk": true
+        },
+        {
+          "frame": {
+            "seq": 3,
+            "type": "capability/attached",
+            "itemId": "ITM-1",
+            "payload": {
+              "itemId": "ITM-1",
+              "capabilityId": "progress",
+              "actor": "user:owner",
+              "at": 1798704004484
+            }
+          },
+          "id": "3",
+          "event": "capability/attached",
+          "wireOk": true
+        },
+        {
+          "frame": {
+            "seq": 4,
+            "type": "item/created",
+            "itemId": "ITM-2",
+            "payload": {
+              "item": {
+                "id": "ITM-2",
+                "title": "M2a child one",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798704004487,
+                "updatedAt": 1798704004487,
+                "parentId": "ITM-1",
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798704004487,
+              "requestId": "m2a-req-child-1"
+            }
+          },
+          "id": "4",
+          "event": "item/created",
+          "wireOk": true
+        },
+        {
+          "frame": {
+            "seq": 5,
+            "type": "item/created",
+            "itemId": "ITM-3",
+            "payload": {
+              "item": {
+                "id": "ITM-3",
+                "title": "M2a child two",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798704004490,
+                "updatedAt": 1798704004490,
+                "parentId": "ITM-1",
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798704004490,
+              "requestId": "m2a-req-child-2"
+            }
+          },
+          "id": "5",
+          "event": "item/created",
+          "wireOk": true
+        },
+        {
+          "frame": {
+            "seq": 6,
+            "type": "item/updated",
+            "itemId": "ITM-2",
+            "payload": {
+              "item": {
+                "id": "ITM-2",
+                "title": "M2a child one",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798704004487,
+                "updatedAt": 1798704004500,
+                "parentId": "ITM-1",
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798704004500
+            }
+          },
+          "id": "6",
+          "event": "item/updated",
+          "wireOk": true
+        },
+        {
+          "frame": {
+            "seq": 7,
+            "type": "item/updated",
+            "itemId": "ITM-2",
+            "payload": {
+              "item": {
+                "id": "ITM-2",
+                "title": "M2a child one",
+                "status": "done",
+                "rev": 3,
+                "createdAt": 1798704004487,
+                "updatedAt": 1798704004503,
+                "parentId": "ITM-1",
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798704004503
+            }
+          },
+          "id": "7",
+          "event": "item/updated",
+          "wireOk": true
+        }
+      ],
+      "raw": [
+        {
+          "id": "1",
+          "event": "item/created",
+          "data": "{\"seq\":1,\"type\":\"item/created\",\"itemId\":\"ITM-1\",\"payload\":{\"item\":{\"id\":\"ITM-1\",\"title\":\"M2a parent\",\"status\":\"open\",\"rev\":1,\"createdAt\":1798704004476,\"updatedAt\":1798704004476,\"parentId\":null,\"capabilities\":[],\"fields\":{}},\"actor\":\"user:owner\",\"at\":1798704004476,\"requestId\":\"m2a-req-parent\"}}"
+        },
+        {
+          "id": "2",
+          "event": "capability/attached",
+          "data": "{\"seq\":2,\"type\":\"capability/attached\",\"itemId\":\"ITM-1\",\"payload\":{\"itemId\":\"ITM-1\",\"capabilityId\":\"children\",\"actor\":\"user:owner\",\"at\":1798704004482}}"
+        },
+        {
+          "id": "3",
+          "event": "capability/attached",
+          "data": "{\"seq\":3,\"type\":\"capability/attached\",\"itemId\":\"ITM-1\",\"payload\":{\"itemId\":\"ITM-1\",\"capabilityId\":\"progress\",\"actor\":\"user:owner\",\"at\":1798704004484}}"
+        },
+        {
+          "id": "4",
+          "event": "item/created",
+          "data": "{\"seq\":4,\"type\":\"item/created\",\"itemId\":\"ITM-2\",\"payload\":{\"item\":{\"id\":\"ITM-2\",\"title\":\"M2a child one\",\"status\":\"open\",\"rev\":1,\"createdAt\":1798704004487,\"updatedAt\":1798704004487,\"parentId\":\"ITM-1\",\"capabilities\":[],\"fields\":{}},\"actor\":\"user:owner\",\"at\":1798704004487,\"requestId\":\"m2a-req-child-1\"}}"
+        },
+        {
+          "id": "5",
+          "event": "item/created",
+          "data": "{\"seq\":5,\"type\":\"item/created\",\"itemId\":\"ITM-3\",\"payload\":{\"item\":{\"id\":\"ITM-3\",\"title\":\"M2a child two\",\"status\":\"open\",\"rev\":1,\"createdAt\":1798704004490,\"updatedAt\":1798704004490,\"parentId\":\"ITM-1\",\"capabilities\":[],\"fields\":{}},\"actor\":\"user:owner\",\"at\":1798704004490,\"requestId\":\"m2a-req-child-2\"}}"
+        },
+        {
+          "id": "6",
+          "event": "item/updated",
+          "data": "{\"seq\":6,\"type\":\"item/updated\",\"itemId\":\"ITM-2\",\"payload\":{\"item\":{\"id\":\"ITM-2\",\"title\":\"M2a child one\",\"status\":\"in_progress\",\"rev\":2,\"createdAt\":1798704004487,\"updatedAt\":1798704004500,\"parentId\":\"ITM-1\",\"capabilities\":[],\"fields\":{}},\"changed\":[\"status\"],\"actor\":\"user:owner\",\"at\":1798704004500}}"
+        },
+        {
+          "id": "7",
+          "event": "item/updated",
+          "data": "{\"seq\":7,\"type\":\"item/updated\",\"itemId\":\"ITM-2\",\"payload\":{\"item\":{\"id\":\"ITM-2\",\"title\":\"M2a child one\",\"status\":\"done\",\"rev\":3,\"createdAt\":1798704004487,\"updatedAt\":1798704004503,\"parentId\":\"ITM-1\",\"capabilities\":[],\"fields\":{}},\"changed\":[\"status\"],\"actor\":\"user:owner\",\"at\":1798704004503}}"
+        }
+      ]
+    },
+    "disconnect": {
+      "lastSeqBeforeDisconnect": 7,
+      "writeWhileDisconnected": "ITM-4",
+      "reconnectSince": 7,
+      "receivedSeqs": [
+        8
+      ],
+      "frames": [
+        {
+          "frame": {
+            "seq": 8,
+            "type": "item/created",
+            "itemId": "ITM-4",
+            "payload": {
+              "item": {
+                "id": "ITM-4",
+                "title": "M2a child three",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798704005141,
+                "updatedAt": 1798704005141,
+                "parentId": "ITM-1",
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798704005141,
+              "requestId": "m2a-req-child-3"
+            }
+          },
+          "id": "8",
+          "event": "item/created",
+          "wireOk": true
+        }
+      ]
+    }
+  },
+  "forgedActor": {
+    "requestDtoForgery": {
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-2",
+        "method": "matterItems/create",
+        "payload": {
+          "args": {
+            "request": {
+              "title": "M2a parent",
+              "requestId": "m2a-req-parent",
+              "actor": "user:fake"
+            }
+          }
+        }
+      },
+      "createResponse": {
+        "type": "server-response",
+        "rpcId": "m2a-2",
+        "result": {
+          "ok": true,
+          "value": {
+            "id": "ITM-1",
+            "title": "M2a parent",
+            "status": "open",
+            "rev": 1,
+            "createdAt": 1798704004476,
+            "updatedAt": 1798704004476,
+            "parentId": null,
+            "capabilities": [],
+            "fields": {}
+          }
+        }
+      },
+      "createdEventActor": "user:owner"
+    },
+    "topLevelArgsForgery": {
+      "requestBody": {
+        "type": "client-request",
+        "rpcId": "m2a-17",
+        "method": "matterItems/create",
+        "payload": {
+          "args": {
+            "request": {
+              "title": "forged top-level",
+              "requestId": "m2a-req-forged-args"
+            },
+            "actor": "user:fake"
+          }
+        }
+      },
+      "error": {
+        "code": "gateway/arguments-invalid",
+        "message": "typert gateway: matterItems/create: args fields do not match the descriptor: unexpected \"actor\"",
+        "details": {
+          "endpoint": "matterItems/create"
+        }
+      }
+    }
+  },
+  "checks": {
+    "dumpConfigExitZero": true,
+    "dumpConfigControllerRow": true,
+    "dumpConfigTypertLoaderPackages": true,
+    "dumpConfigStderrClean": true,
+    "hostStartup": true,
+    "connectExchangesCookie": true,
+    "rpcAuthRequired": true,
+    "sseAuthRequired": true,
+    "sseConnectedBeforeWrites": true,
+    "capabilitiesListed": true,
+    "createWithForgedActor": true,
+    "attachChildren": true,
+    "attachProgress": true,
+    "createChildren": true,
+    "listChildren": true,
+    "listWithProgressInclude": true,
+    "updateTransitions": true,
+    "getWithProgress": true,
+    "deriveProgress": true,
+    "getMissingReturnsNull": true,
+    "conflictError": true,
+    "fieldInvalidError": true,
+    "forgedTopLevelArgsRejected": true,
+    "sseLiveStreamFromZero": true,
+    "sseFrameFormat": true,
+    "forgedActorEventsUseOwner": true,
+    "createAfterDisconnect": true,
+    "sseReplaySinceLastSeq": true,
+    "hostAliveAtEnd": true
+  },
+  "fatal": null,
+  "anonRpcStatus": 401,
+  "anonSseStatus": 401,
+  "finishedAt": "2026-12-31T08:00:05.506Z"
+}
