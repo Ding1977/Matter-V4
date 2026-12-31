@@ -23,7 +23,7 @@ import type {
 export interface MockItemClientSeed {
   /** Items loaded into the in-memory store; defaults to three sample Items. */
   readonly items?: readonly Item[]
-  /** Capability descriptors exposed by the client; defaults to all eight built-ins. */
+  /** Capability descriptors exposed by the client; defaults to all eleven built-ins. */
   readonly capabilities?: readonly CapabilityDescriptor[]
 }
 
@@ -115,6 +115,36 @@ const DEFAULT_CAPABILITIES: readonly CapabilityDescriptor[] = [
     description: '以序列化块树存储的文档正文',
     fields: {
       blocks: { type: 'string' },
+    },
+    version: 1,
+  },
+  {
+    id: 'dependency',
+    label: '依赖关系',
+    description: '该 Item 被哪些 Item 阻塞；元素为 Item id，单方向',
+    fields: {
+      blockedBy: { type: 'string[]' },
+    },
+    version: 1,
+  },
+  {
+    id: 'geo',
+    label: '位置',
+    description: '经纬度坐标与可选展示名',
+    fields: {
+      lat: { type: 'number', min: -90, max: 90 },
+      lng: { type: 'number', min: -180, max: 180 },
+      label: { type: 'string' },
+    },
+    version: 1,
+  },
+  {
+    id: 'schedule',
+    label: '排期',
+    description: 'Item 自身的计划起止',
+    fields: {
+      start: { type: 'date' },
+      end: { type: 'date' },
     },
     version: 1,
   },

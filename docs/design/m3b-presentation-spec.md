@@ -58,7 +58,7 @@ M3b 在 `@matter/ui-matter` 的同一主区补齐剩余四种视图：进度（�
 
 ### 4.2 FieldDef 范围约束
 
-- `FieldDef` 新增可选 `min?: number`、`max?: number`，仅对 `type: 'number'` 生效（闭区间，`min <= value <= max`）；其他字段类型忽略这两个键；非有限数的 `min` / `max` 在能力注册时拒绝 `capability/invalid`。
+- `FieldDef` 新增可选 `min?: number`、`max?: number`，仅对 `type: 'number'` 生效（闭区间，`min <= value <= max`）；其他字段类型携带 `min` / `max`、非有限数或 `min > max` 在能力注册时拒绝 `capability/invalid`，值校验只对 `number` 应用闭区间。
 - `validate.ts` 的 `number` 分支套用 `z.number().min(def.min)` / `.max(def.max)`；越界拒绝 `item/field-invalid`（`details` 为 `{ capabilityId, field, reason }`，`reason` 取 zod 文案）。越界不裁剪、不写库。
 - 同步范围（实现 PR 内）：`packages/item/item/src/types.ts`、`validate.ts`、`tests/`；`packages/api/item-controller/src/remote.ts` 的 `fieldOf` 与契约重新生成；`docs/design/item-kernel-spec.md` §3.2 / §6 与 `docs/subsystems/item.md` 类型定义与语义（并在同一 PR 调整相应字数上限）；`packages/item/item/README.md` 的内置 capability 列表。
 - 不新增 FieldDef 类型、不改 `version` 语义：`geo` 首个声明 `min` / `max`，其他既有 capability 字段不受影响。

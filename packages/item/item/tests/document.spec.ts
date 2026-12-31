@@ -44,9 +44,9 @@ const BLOCKS = JSON.stringify([
 describe('document capability', () => {
   it('registers as the eighth builtin with no required fields or derive', () => {
     const { registry } = setup()
-    expect(registry.list()).toHaveLength(8)
-    expect(BUILTIN_CAPABILITIES).toHaveLength(8)
-    expect(registry.list().map(capability => capability.id).at(-1)).toBe('document')
+    expect(registry.list()).toHaveLength(11)
+    expect(BUILTIN_CAPABILITIES).toHaveLength(11)
+    expect(BUILTIN_CAPABILITIES[7]).toBe(documentCapability)
     expect(registry.get('document')).toEqual(documentCapability)
     expect(documentCapability).toMatchObject({
       id: 'document',

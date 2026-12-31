@@ -119,7 +119,7 @@ Matter V4 只有一个核心实体 **Item**。Item 的能力（children / cycle 
 
 **Capability**（服务端）：`CapabilityDescriptor & { derive?: (item, ctx) => unknown }`。`ctx` 给出只读 `get` / `list`，因为 `children` 与 `progress` 的派生要读别的 Item；**派生值不进 `fields`、不落库**，由服务端计算后随响应返回（§5.5）。`derive` 不出现在任何远程 DTO 里。
 
-**FieldDef**：`{ type: 'string' | 'number' | 'boolean' | 'date' | 'enum' | 'string[]' | 'ref' | 'object'; required?: boolean; enum?: string[]; ref?: 'item' | 'member'; default?: unknown }`。
+**FieldDef**：`{ type: 'string' | 'number' | 'boolean' | 'date' | 'enum' | 'string[]' | 'ref' | 'object'; required?: boolean; enum?: string[]; ref?: 'item' | 'member'; min?: number; max?: number; default?: unknown }`；`min` / `max` 仅用于 `number` 闭区间，非 `number`、非有限数或 `min > max` 在注册时拒绝 `capability/invalid`，越界拒绝 `item/field-invalid`。
 
 ### 3.3 Item 树（parentId）
 
@@ -287,6 +287,9 @@ M3 的表格排序、看板分组、日历按日期都依赖按 capability 字�
 | `milestone` | `title: string`、`targetDate: date` | — | — | 里程碑（时间点） |
 | `acceptance` | `criteria: string[]` | — | — | 验收标准 |
 | `progress` | — | `children` | `{ done, total, ratio }`（由 children 的 status 计算） | 进度（派生值，不落库） |
+| `dependency` | `blockedBy: string[]` | — | — | 被哪些 Item 阻塞（单方向，元素为 Item id） |
+| `geo` | `lat: number(-90..90)`、`lng: number(-180..180)`、`label: string` | — | — | 经纬度坐标与可选展示名 |
+| `schedule` | `start: date`、`end: date` | — | — | Item 自身的计划起止 |
 
 **验收判据**：一个 Item 挂上 `children` + `milestone` 后，数据形态上「当项目形状看」成立（不要求 UI）。
 
@@ -402,6 +405,8 @@ register(def) ──► 可用（registry 里） ──► attach(item, id) ─�
 | Q18 | M1 的远程范围 | 契约 JSON-safe + 序列化测试；Typert 契约生成、SSE、controller 包在 M2a |
 | Q19 | 事件远程通道 | SSE + `since` 重放；行级可见性由 controller 过滤 |
 | Q20 | `actor` 来源 | 服务端从认证上下文推导；远程 DTO 不暴露 `actor` 输入 |
+| Q21 | FieldDef 范围约束 | 可选 `min` / `max` 仅用于 `number` 闭区间，越界拒绝 `item/field-invalid`（[M3b 规格](m3b-presentation-spec.md) §13 Q2） |
+| Q22 | M3b 内置能力 | 追加 `dependency`、`geo`、`schedule`（第 9–11 个，§6；[M3b 规格](m3b-presentation-spec.md) §4.1） |
 
 取舍理由见 Agent Notes；实施影响见 [M1 实施计划](m1-kernel-plan.md)。
 

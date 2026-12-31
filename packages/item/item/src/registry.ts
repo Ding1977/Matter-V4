@@ -96,4 +96,15 @@ function validateField(capabilityId: string | undefined, name: string, field: Fi
     if (field.type !== 'ref') throw invalid(`field ${name} ref is only valid on ref fields`, capabilityId)
     if (field.ref !== 'item' && field.ref !== 'member') throw invalid(`field ${name} ref must be item or member`, capabilityId)
   }
+  if (field.min !== undefined) {
+    if (field.type !== 'number') throw invalid(`field ${name} min is only valid on number fields`, capabilityId)
+    if (typeof field.min !== 'number' || !Number.isFinite(field.min)) throw invalid(`field ${name} min must be a finite number`, capabilityId)
+  }
+  if (field.max !== undefined) {
+    if (field.type !== 'number') throw invalid(`field ${name} max is only valid on number fields`, capabilityId)
+    if (typeof field.max !== 'number' || !Number.isFinite(field.max)) throw invalid(`field ${name} max must be a finite number`, capabilityId)
+  }
+  if (field.min !== undefined && field.max !== undefined && field.min > field.max) {
+    throw invalid(`field ${name} min must be less than or equal to max`, capabilityId)
+  }
 }

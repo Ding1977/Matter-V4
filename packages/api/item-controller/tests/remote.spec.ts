@@ -28,7 +28,7 @@ const RICH_CAPABILITY: Capability = {
   fields: {
     stage: { type: 'enum', enum: ['draft', 'done'], required: true, default: 'draft' },
     owner: { type: 'ref', ref: 'member' },
-    estimate: { type: 'number', default: 0 },
+    estimate: { type: 'number', min: 0, max: 10, default: 0 },
   },
 }
 
@@ -107,6 +107,9 @@ describe('ItemRemoteService', () => {
       'progress',
       'decision',
       'document',
+      'dependency',
+      'geo',
+      'schedule',
       'plain',
       'rich',
       'broken',
@@ -119,7 +122,7 @@ describe('ItemRemoteService', () => {
       fields: {
         stage: { type: 'enum', enum: ['draft', 'done'], required: true, default: 'draft' },
         owner: { type: 'ref', ref: 'member' },
-        estimate: { type: 'number', default: 0 },
+        estimate: { type: 'number', min: 0, max: 10, default: 0 },
       },
       version: 1,
     })
@@ -129,6 +132,12 @@ describe('ItemRemoteService', () => {
     expect(plain).not.toHaveProperty('description')
     const progress = descriptors.find(descriptor => descriptor.id === 'progress')
     expect(progress?.dependsOn).toEqual(['children'])
+    const geo = descriptors.find(descriptor => descriptor.id === 'geo')
+    expect(geo?.fields).toEqual({
+      lat: { type: 'number', min: -90, max: 90 },
+      lng: { type: 'number', min: -180, max: 180 },
+      label: { type: 'string' },
+    })
     expect(JSON.parse(JSON.stringify(descriptors))).toEqual(descriptors)
   })
 
