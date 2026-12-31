@@ -94,6 +94,17 @@ export const decisionCapability: Capability = {
   version: 1,
 }
 
+/** Document body stored as a serialized BlockNote block-tree JSON string. */
+export const documentCapability: Capability = {
+  id: 'document',
+  label: '文档',
+  description: '以序列化块树存储的文档正文',
+  fields: {
+    blocks: { type: 'string' },
+  },
+  version: 1,
+}
+
 /** All built-in capabilities in registration order. */
 export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   childrenCapability,
@@ -103,6 +114,7 @@ export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   acceptanceCapability,
   progressCapability,
   decisionCapability,
+  documentCapability,
 ]
 
 /** Register every built-in capability into the given registry. */

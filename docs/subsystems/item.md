@@ -59,7 +59,12 @@
 
 - `ItemService`：`create`、`get`、`list`、`readEvents`（转发 `store.readEvents`）、`update`、`attach`、`detach`、`setFields`、`derive`；构造参数 `{ store, registry, events?, now?, requestIdCap? }`。
 - `ItemStore`：`insert(item, events)`、`put(item, events)`、`get(id)`、`query(query?)`、`readEvents(query?)`、`attachedItemIds(capabilityId)`；`MemoryItemStore` 是内存 provider。`EventQuery` 为 `{ since?, limit?, itemId? }`，返回 `{ events, next? }`。
-- 内置 capability：`children`、`cycle`、`phase`、`milestone`、`acceptance`、`progress`（依赖 `children`）、`decision`；仅 `children` 与 `progress` 带 `derive`，`BUILTIN_CAPABILITIES` 与 `registerBuiltinCapabilities()` 导出。
+- 内置 capability：`children`、`cycle`、`phase`、`milestone`、`acceptance`、`progress`（依赖 `children`）、`decision`、`document`；仅 `children` 与 `progress` 带 `derive`，`BUILTIN_CAPABILITIES` 与 `registerBuiltinCapabilities()` 导出。
+
+### 内置 document capability
+
+- 字段：`blocks`（`string`，序列化 BlockNote 块树 JSON 文本，含 `matterItemView` 嵌入块）；无 `required`、无 `derive`。
+- 语义：文档 Item 挂 `document` 后以 `setFields` 写 `blocks`（`[]` 为空文档）；内核只存字符串、不解析块树。
 
 ### 内置 decision capability
 

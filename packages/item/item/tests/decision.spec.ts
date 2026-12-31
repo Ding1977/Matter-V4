@@ -13,11 +13,11 @@ function setup() {
 }
 
 describe('decision capability', () => {
-  it('registers as the seventh builtin with no required fields or derive', () => {
+  it('registers as a builtin with no required fields or derive', () => {
     const { registry } = setup()
-    expect(registry.list()).toHaveLength(7)
-    expect(BUILTIN_CAPABILITIES).toHaveLength(7)
-    expect(registry.list().map(capability => capability.id).at(-1)).toBe('decision')
+    expect(registry.list()).toHaveLength(8)
+    expect(BUILTIN_CAPABILITIES).toHaveLength(8)
+    expect(registry.list().map(capability => capability.id)).toContain('decision')
     expect(registry.get('decision')).toEqual(decisionCapability)
     expect(decisionCapability).toMatchObject({
       id: 'decision',

@@ -28,6 +28,8 @@ export interface DecisionCard {
   readonly options?: readonly string[]
   /** Bot-recommended option. */
   readonly recommended?: string
+  /** Recorded answer once the decision is answered. */
+  readonly answer?: string
   /** DSH session tied to the decision for Timeline and Evidence lookups. */
   readonly sessionId?: string
   /** Creation time, epoch milliseconds. */
@@ -144,6 +146,7 @@ export function toDecisionQueueViewModel(items: readonly Item[]): { cards: Decis
     const prompt = optionalString(fields.prompt)
     const options = stringArrayOf(fields.options)
     const recommended = optionalString(fields.recommended)
+    const answer = optionalString(fields.answer)
     const sessionId = optionalString(fields.sessionId)
     return {
       id: item.id,
@@ -153,12 +156,22 @@ export function toDecisionQueueViewModel(items: readonly Item[]): { cards: Decis
       ...(prompt === undefined ? {} : { prompt }),
       ...(options === undefined ? {} : { options }),
       ...(recommended === undefined ? {} : { recommended }),
+      ...(answer === undefined ? {} : { answer }),
       ...(sessionId === undefined ? {} : { sessionId }),
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     }
   })
   return { cards }
+}
+
+/**
+ * Initial option selection for a decision card: the bot recommendation when it
+ * is one of the offered options, otherwise undefined.
+ */
+export function initialDecisionAnswer(card: DecisionCard): string | undefined {
+  if (card.recommended === undefined || card.options === undefined) return undefined
+  return card.options.includes(card.recommended) ? card.recommended : undefined
 }
 
 function matterTimelineEntry(event: StoredEvent): TimelineEntry {

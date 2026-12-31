@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Item, StoredEvent } from '../src/client/contract/index.ts'
 import {
+  initialDecisionAnswer,
   toDecisionQueueViewModel,
   toEvidenceViewModel,
   toTimelineViewModel,
@@ -187,6 +188,54 @@ describe('toDecisionQueueViewModel', () => {
       ],
     })
     expect(toDecisionQueueViewModel([])).toEqual({ cards: [] })
+  })
+
+  it('includes answer only when the field is a string', () => {
+    const withAnswer: Item = {
+      ...BASE_ITEM,
+      id: 'ITM-7',
+      capabilities: ['decision'],
+      fields: { decision: { state: 'answered', answer: 'approve' } },
+    }
+    const badAnswer: Item = {
+      ...BASE_ITEM,
+      id: 'ITM-8',
+      capabilities: ['decision'],
+      fields: { decision: { answer: 7 } },
+    }
+    const cards = toDecisionQueueViewModel([withAnswer, badAnswer]).cards
+    expect(cards[0]).toMatchObject({ answer: 'approve', state: 'answered' })
+    expect(cards[1]).not.toHaveProperty('answer')
+  })
+})
+
+describe('initialDecisionAnswer', () => {
+  it('selects the recommendation only when it is an offered option', () => {
+    const withOption = (fields: Readonly<Record<string, unknown>>): Item => ({
+      ...BASE_ITEM,
+      capabilities: ['decision'],
+      fields: { decision: fields },
+    })
+    const [recommendedInOptions] = toDecisionQueueViewModel([
+      withOption({ kind: 'decision', state: 'open', options: ['A', 'B'], recommended: 'A' }),
+    ]).cards
+    const [recommendedMissing] = toDecisionQueueViewModel([
+      withOption({ kind: 'decision', state: 'open', options: ['A', 'B'], recommended: 'C' }),
+    ]).cards
+    const [noRecommended] = toDecisionQueueViewModel([
+      withOption({ kind: 'decision', state: 'open', options: ['A', 'B'] }),
+    ]).cards
+    const [noOptions] = toDecisionQueueViewModel([
+      withOption({ kind: 'question', state: 'open', prompt: 'Why?', recommended: 'A' }),
+    ]).cards
+    if (recommendedInOptions === undefined || recommendedMissing === undefined
+      || noRecommended === undefined || noOptions === undefined) {
+      throw new Error('expected decision cards')
+    }
+    expect(initialDecisionAnswer(recommendedInOptions)).toBe('A')
+    expect(initialDecisionAnswer(recommendedMissing)).toBeUndefined()
+    expect(initialDecisionAnswer(noRecommended)).toBeUndefined()
+    expect(initialDecisionAnswer(noOptions)).toBeUndefined()
   })
 })
 

@@ -5,6 +5,7 @@ import {
   childrenCapability,
   cycleCapability,
   decisionCapability,
+  documentCapability,
   milestoneCapability,
   phaseCapability,
   progressCapability,
@@ -34,6 +35,7 @@ describe('builtin capabilities', () => {
       'acceptance',
       'progress',
       'decision',
+      'document',
     ])
     expect(BUILTIN_CAPABILITIES.map(capability => capability.id)).toEqual([
       'children',
@@ -43,6 +45,7 @@ describe('builtin capabilities', () => {
       'acceptance',
       'progress',
       'decision',
+      'document',
     ])
   })
 
@@ -73,6 +76,9 @@ describe('builtin capabilities', () => {
       recommended: { type: 'string' },
       answer: { type: 'string' },
       sessionId: { type: 'string' },
+    })
+    expect(documentCapability.fields).toEqual({
+      blocks: { type: 'string' },
     })
     expect(progressCapability.dependsOn).toEqual(['children'])
     for (const capability of BUILTIN_CAPABILITIES) {

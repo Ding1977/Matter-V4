@@ -23,7 +23,7 @@ import type {
 export interface MockItemClientSeed {
   /** Items loaded into the in-memory store; defaults to three sample Items. */
   readonly items?: readonly Item[]
-  /** Capability descriptors exposed by the client; defaults to the six built-ins. */
+  /** Capability descriptors exposed by the client; defaults to all eight built-ins. */
   readonly capabilities?: readonly CapabilityDescriptor[]
 }
 
@@ -92,6 +92,30 @@ const DEFAULT_CAPABILITIES: readonly CapabilityDescriptor[] = [
     description: 'Derived progress computed from child Item statuses.',
     fields: {},
     dependsOn: ['children'],
+    version: 1,
+  },
+  {
+    id: 'decision',
+    label: '决策',
+    description: '需要人拍板、回答或批准的事项',
+    fields: {
+      kind: { type: 'enum', enum: ['decision', 'question', 'approval'], default: 'decision' },
+      state: { type: 'enum', enum: ['open', 'answered'], default: 'open' },
+      prompt: { type: 'string' },
+      options: { type: 'string[]' },
+      recommended: { type: 'string' },
+      answer: { type: 'string' },
+      sessionId: { type: 'string' },
+    },
+    version: 1,
+  },
+  {
+    id: 'document',
+    label: '文档',
+    description: '以序列化块树存储的文档正文',
+    fields: {
+      blocks: { type: 'string' },
+    },
     version: 1,
   },
 ]
