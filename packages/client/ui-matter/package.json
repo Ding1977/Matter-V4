@@ -5,18 +5,69 @@
   "type": "module",
   "private": true,
   "description": "Matter client shell: contract/domain/apply skeleton, routes, locale, and view prototypes.",
-  "dependencies": {
-    "@matter/item": "workspace:*"
-  },
   "exports": {
     ".": {
       "types": "./src/client/apply/index.ts",
       "default": "./src/client/apply/index.ts"
-    }
+    },
+    "./client": {
+      "types": "./src/client/apply/index.ts",
+      "default": "./lib/client.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale/*.json",
+    "src/client",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit"
+  },
+  "dependencies": {
+    "@matter/item": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@blocknote/core": "0.57.0",
+    "@blocknote/mantine": "0.57.0",
+    "@blocknote/react": "0.57.0",
+    "@deepseek-ai/dsh-client-locale": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-layout": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-react": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-responsive": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-sidebar": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-theme": "0.4.0-rc.1",
+    "@mantine/core": "8.3.11",
+    "@mantine/hooks": "8.3.11",
+    "clsx": "2.1.1",
+    "lucide-react": "^1.94.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "dsh": {
     "client": {
-      "entry": "./src/client/apply/index.ts"
+      "entry": "./src/client/apply/index.ts",
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-react"
+      ]
     }
   }
 }

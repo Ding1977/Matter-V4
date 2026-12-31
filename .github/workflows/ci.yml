@@ -31,6 +31,7 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @matter/item-controller build
+      - run: pnpm run build:client
       - run: pnpm run typecheck:packages
       - run: pnpm run check:docs
       - run: pnpm run doc-sync

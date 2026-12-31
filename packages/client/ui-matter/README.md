@@ -2,7 +2,7 @@
 
 ## Summary
 
-Matter 客户端外壳：contract / domain / apply 三层骨架、路由、locale、mock 与 remote 适配层（`createRemoteItemClient`，含 SSE 订阅）及三视图 view model 投影。
+Matter 客户端外壳：contract / domain / apply 三层、mock 与 remote 适配层（`createRemoteItemClient`，含 SSE 订阅）、三视图 view model 投影，以及可加载的 DSH client 插件骨架（槽位、locale 与路由占位）。
 
 ## Model Experience
 
@@ -20,4 +20,4 @@ None.
 
 ## Known Limitations and Deferred Work
 
-- 无 React 与 DSH client 依赖：浏览器 React 组件、槽位注册与录屏归 M3a；apply 层目前只有路由占位。
+- 呈现层视图仍是占位：三视图、文档详情正文与右栏内容在后续 PR 实现。

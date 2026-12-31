@@ -1,0 +1,25 @@
+/* Shared placeholder surface for the client plugin skeleton. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--dsw-font-markdown-h3-font-size);
+  font-weight: 600;
+}
+
+.body {
+  margin: 0;
+  font-size: var(--dsh-content-font-size-secondary);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.glyph {
+  display: block;
+  color: inherit;
+}
