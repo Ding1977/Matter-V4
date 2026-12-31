@@ -30,7 +30,18 @@ export type {
   DetachInput,
   CapabilityDescriptor,
   FieldDef,
+  EventPage,
+  EventQuery,
+  StoredEvent,
+  ItemEventKind,
+  ItemEventPayloadMap,
 } from '@matter/item'
+
+/** Request body for `matterItems/answer`; the caller actor is derived server-side. */
+export interface AnswerRequest {
+  /** Answer text: an `options` member for decision/approval, free text for question. */
+  readonly answer: string
+}
 
 /** Client-side port for Item kernel operations shared by remote and mock clients. */
 export interface ItemClient {

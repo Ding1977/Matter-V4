@@ -37,10 +37,10 @@
 
 ## M2b · 决策与时间线
 
-1. 在客户端制造三个待拍板项（decision / question / approval 各一）。
-2. 人只看决策队列完成拍板。
-3. 确认 Timeline 能回溯到 actor 与证据。
-4. 证据：截图或录屏、Timeline 记录。
+1. `pnpm --filter @matter/item-controller build` 后跑 `node packages/api/item-controller/scripts/m2a-host/run-m2b.mjs --evidence default-workspace/verification/M2b`：隔离宿主挂载 `decision`，创建 decision / question / approval 三条 Item，Needs-you 队列经 `toDecisionQueueViewModel` 投影出 3 张卡。
+2. 逐条 `answer`（含非法选项与重复回答拒绝），确认 open 队列为空、历史队列 3 条；`events({ itemId })` 回溯回答事件 `actor` / `at` / `changed`，`events({ since, limit })` 分页不重不漏，`toTimelineViewModel` 与 `toEvidenceViewModel` 合并断言。
+3. 前端：`decision-views.ts` 投影在 Node 侧验证；浏览器决策卡、Timeline / Evidence 页签渲染与录屏归 M3a。
+4. 证据归档到 `default-workspace/verification/M2b/`：`README.md`、`wp-m2b-output.txt`、`transcript.json`、`host-log.txt`、`gates.txt`。
 
 ## M3a · 呈现（列表 / 表格 / 看板 + 文档详情）
 

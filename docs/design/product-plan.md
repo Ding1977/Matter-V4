@@ -59,7 +59,7 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 | M0 · 清基线 | 删除 v3 专属门禁与 v3 路径接线；修 CI；依赖包语料的聚合暂不进 CI | `typecheck`、`check:docs`、`doc-sync`、`hygiene`、`gate:tests`、三个 fixture 聚合与 CI 全绿 | 干净 clone 跑通九个聚合 |
 | M1 · 内核 | Item 内核 + capability 机制 + 事件流 + 6 个内置 capability + 终端脚本入口 + 子系统页；并行交付客户端外壳骨架与三视图 mock 原型 | 脚本能创建 Item、挂/摘 capability、打印形状与派生进度；前后端门禁与类型检查绿 | `demo:item` 输出 + 契约序列化测试；前端仅门禁与单测 |
 | M2a · 远程契约层 | 最小 DSH Web 宿主；`@matter/item-controller`：DTO、Typert 契约、SSE 事件流、错误映射、`actor` 推导 | 客户端经远程契约读写 Item；SSE 断线重放不重不漏；错误 `code` 与 `details` 可见；`actor` 不可伪造 | 两端日志 + 重放记录 + remote 适配与三视图投影 |
-| M2b · 决策与时间线 | Decision 队列（decision / question / approval）+ Timeline / Evidence 最小模型 | 人只看决策队列就能拍板；每个决策与状态变更可回溯到 actor 与证据 | 截图或录屏 + Timeline 记录 |
+| M2b · 决策与时间线 | Decision 队列（decision / question / approval）+ Timeline / Evidence 最小模型 | 人只看决策队列就能拍板；每个决策与状态变更可回溯到 actor 与证据 | 隔离宿主 Node 真机（`run-m2b.mjs`）：三条决策 → 队列 → 回答 → 历史 → Timeline / Evidence 投影；浏览器渲染归 M3a |
 | M3a · 呈现 | 列表 / 表格 / 看板 + 文档详情（文档嵌视图） | 同一批 Item 可切换三种视图；文档里嵌视图 | 录屏 GIF |
 | M3b · 呈现 | 进度 / 日历 / 卡片 / 地图 | 依赖关系与 geo 能力就位后，同一批 Item 可切换全部七种视图 | 录屏 GIF |
 | M4 · bots | Bot 实体 + dispatch/assign + 回写 Timeline | 一个 bot 能接活、推进、写回证据 | 会话记录 + Timeline |

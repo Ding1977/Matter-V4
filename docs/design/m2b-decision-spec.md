@@ -1,6 +1,6 @@
 # M2b · 决策与时间线 · 技术规格
 
-- 状态：已定（M2b 技术规格；实现待交付）
+- 状态：已实现（M2b）
 - 日期：2026-12-31
 - 基线：matter-v4 `main`（2026-12-31）；依赖 M1 内核（[Item 内核规格](item-kernel-spec.md)）与 M2a 远程契约层（[M2a 技术规格](remote-contract.md)）
 - 依据：[产品规划](product-plan.md) §3–§6；[Item 内核规格](item-kernel-spec.md) §3.2、§3.4、§5.4、§6；[前端规划](frontend-plan.md) §6；DSH 源码 `~/projects/dsh-src`（0.4.0-alpha.1）的 session / deliverables / interaction 包
@@ -149,8 +149,8 @@ DSH 0.4（`~/projects/dsh-src`）没有名为 timeline 或 evidence 的独立包
 | 回答规则 | `packages/api/item-controller/src/decision.ts`（状态机与选项校验） |
 | Remote 方法 | `packages/api/item-controller/src/remote.ts`（新增 `answer`、`events`） |
 | controller 测试 | `packages/api/item-controller/tests/decision.spec.ts`、`events.spec.ts`（补充） |
-| 前端 | `packages/client/ui-matter/src/client/apply/`（决策队列卡、Timeline / Evidence 页签最小实现） |
-| 验证证据 | `default-workspace/verification/M2b/`（三条决策、队列、回答、Timeline 记录、截图或录屏） |
+| 前端投影 | `packages/client/ui-matter/src/client/domain/decision-views.ts`（`toDecisionQueueViewModel`、`toTimelineViewModel`、`toEvidenceViewModel` 纯 TypeScript 投影；React 决策卡与 Timeline / Evidence 页签归 M3a） |
+| 验证证据 | `default-workspace/verification/M2b/`（`run-m2b.mjs` Node 真机：三条决策、队列、回答、历史、Timeline / Evidence 投影；浏览器渲染归 M3a） |
 | 文档 | `docs/subsystems/item.md`（`decision` capability）；本规格 |
 
 ## 8. 已定决策
