@@ -32,8 +32,8 @@
 3. 订阅 SSE；断线后用 `since` 重放，确认不重不漏。
 4. 触发一次冲突与一次字段错误，确认客户端拿到 `code` 与 `details`。
 5. 在请求里伪造 `actor`，确认服务端使用认证上下文的 actor。
-6. 前端：浏览器里把 mock 适配层换成 remote client，渲染三视图并做一次真实写入。
-7. 证据：两端日志、重放记录、错误输出、前端录屏。
+6. 前端：用 `@matter/ui-matter` 的 remote 适配层（`createRemoteItemClient`）在另一进程经远程契约取数据并生成三视图 view model；浏览器 React 渲染与录屏归 M3a。
+7. 证据：两端日志、重放记录、错误输出、三视图投影输出。
 
 ## M2b · 决策与时间线
 

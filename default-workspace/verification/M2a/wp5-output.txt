@@ -1,0 +1,55 @@
+# M2a WP5 remote adapter and view-model verification
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+root: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m2a-wp5-host
+
+profile: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m2a-wp5-host/dsh-home/profiles/m2a
+
+# host booted on http://127.0.0.1:62197 in 1348ms (launch token redacted)
+PASS hostStartup :: {"port":62197,"startupMs":1348}
+PASS connectExchangesCookie :: {"status":302,"setCookieCount":1}
+
+PASS clientCapabilities :: {"capabilityIds":["children","cycle","phase","milestone","acceptance","progress"],"noDeriveOnWire":true}
+PASS viewsBeforeWritesEmpty :: {"count":0}
+PASS clientCreateAttachUpdate :: {"parentId":"ITM-1","capabilities":["children","progress"],"milestoneValues":{"title":"WP5 milestone","targetDate":"2026-12-31"},"childOne":{"id":"ITM-2","status":"done","rev":3},"childTwo":{"id":"ITM-3","status":"open"}}
+PASS clientListGetDerive :: {"listProgress":{"done":1,"total":2,"ratio":0.5},"derived":{"done":1,"total":2,"ratio":0.5},"missing":"undefined"}
+PASS clientConflictError :: {"code":"item/conflict","details":{"itemId":"ITM-1","rev":4},"httpStatus":200}
+PASS clientFieldInvalidError :: {"code":"item/field-invalid","details":{"capabilityId":"cycle","field":"start","reason":"Invalid input: expected string, received number"},"httpStatus":200}
+
+PASS sseEventsReceived :: {"gotDoneEvent":true,"seqs":[1,2,3,4,5,6,7,8],"types":["item/created","capability/attached","capability/attached","capability/attached","item/created","item/created","item/updated","item/updated"]}
+PASS sseOwnerActorAndCleanClose :: {"actors":["user:owner"],"failure":null}
+PASS viewsAfterWritesList :: {"rows":3}
+PASS tableViewColumnsFromDescriptors :: {"columns":[{"path":"title","label":"title"},{"path":"status","label":"status"},{"path":"milestone.title","label":"Milestone · title"},{"path":"milestone.targetDate","label":"Milestone · targetDate"}],"parentCells":{"title":"M2a WP5 parent","status":"open","milestone.title":"WP5 milestone","milestone.targetDate":"2026-12-31"}}
+PASS boardViewGroupsByStatus :: [{"status":"open","ids":["ITM-1","ITM-3"]},{"status":"in_progress","ids":[]},{"status":"done","ids":["ITM-2"]},{"status":"canceled","ids":[]}]
+PASS sseEventMatchesRelist :: {"doneSeq":8,"parentProgress":{"done":1,"total":2,"ratio":0.5}}
+PASS hostAliveAtEnd :: {}
+
+# summary
+{
+  "phase": "M2a WP5",
+  "ok": true,
+  "checks": {
+    "hostStartup": true,
+    "connectExchangesCookie": true,
+    "clientCapabilities": true,
+    "viewsBeforeWritesEmpty": true,
+    "clientCreateAttachUpdate": true,
+    "clientListGetDerive": true,
+    "clientConflictError": true,
+    "clientFieldInvalidError": true,
+    "sseEventsReceived": true,
+    "sseOwnerActorAndCleanClose": true,
+    "viewsAfterWritesList": true,
+    "tableViewColumnsFromDescriptors": true,
+    "boardViewGroupsByStatus": true,
+    "sseEventMatchesRelist": true,
+    "hostAliveAtEnd": true
+  },
+  "environment": {
+    "dshVersion": "0.4.0-rc.1",
+    "port": 62197,
+    "startupMs": 1348,
+    "node": "v24.13.1"
+  },
+  "evidence": "/Users/dylan/projects/matter-v4/default-workspace/verification/M2a"
+}

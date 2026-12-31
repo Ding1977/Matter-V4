@@ -33,9 +33,10 @@
 
 ## 3. 数据同步
 
-- 读：经 Typert 生成的 remote client 调 controller；派生值由服务端算好放进 `ItemView.derived`。
+- 读：经 domain 层的 `createRemoteItemClient` 调 `POST /api/matterItems/<method>`；派生值由服务端算好放进 `ItemView.derived`。
 - 写：带 `expectedRev` 与 `requestId`；冲突以服务端为准，界面提示重载。
-- 事件：SSE 增量应用到 store；断线用 `since` 重放。
+- 事件：`createRemoteItemClient().subscribeEvents` 读 `GET /api/v1/events?since=<seq>`，增量应用到 store；断线用 `since` 重放。
+- 失败：remote 适配层把服务端 `RemoteError` 还原为带 `code` 与 `details` 的 `RemoteClientError`，调用方按 `code` 路由。
 - 表单与视图列：由 `CapabilityDescriptor` 生成（字段类型、枚举、必填）；客户端不 import 内核实现。
 
 ## 4. 视图
@@ -66,13 +67,13 @@
 ## 8. 验证
 
 - 客户端门禁：`client-packages`、`client-domain-graph`、`client-route-resolution`、`client-ui-i18n`、`locale-metadata`、`locale-dictionaries`、`css-selectors`、`theme-attributes`。
-- 真机：浏览器里切换视图、打开文档、拍板决策，用 `record-browser-gif` 录 GIF 留证；步骤见 [阶段真机验证](../cookbook/stage-verification.md)。
+- 真机：M2a 在 Node 进程用 remote 适配层经远程契约验证三视图 view model；浏览器 React 组件、切换视图、打开文档、拍板决策与 `record-browser-gif` 录屏归 M3a 及之后；步骤见 [阶段真机验证](../cookbook/stage-verification.md)。
 
 ## 9. 开发节奏
 
-- M1 期间与后端并行：客户端骨架与后端包骨架同一个 PR 落地；契约类型层在 M1 WP2（类型与 `CapabilityDescriptor`）之后开工。仓库当前无 react 与 DSH client 依赖，M1 只做纯 TS：契约类型、mock 适配层、view model 投影；槽位注册与 React 组件在 M2a。
+- M1 期间与后端并行：客户端骨架与后端包骨架同一个 PR 落地；契约类型层在 M1 WP2（类型与 `CapabilityDescriptor`）之后开工。仓库当前无 react 与 DSH client 依赖，只做纯 TS：契约类型、mock 与 remote 适配层、view model 投影；槽位注册与 React 组件归 M3a。
 - 契约类型只在 `@matter/item`；前端 import，不复制第二份。变更顺序：规格 → `@matter/item` → 前端。
-- M1 期间前端不做真机验证：最小 DSH Web 宿主在 M2a 开头起，之后把 mock 适配层替换成 remote client 并做真机验证。
+- M1 期间前端不做真机验证；M2a 起用最小 DSH Web 宿主，交付 remote 适配层（`createRemoteItemClient`）并在另一进程验证三视图 view model。
 - 决策卡等 M2b 的 Decision 契约；进度 / 日历 / 卡片 / 地图等依赖关系与 geo 能力。
 
 ## 10. 待定
