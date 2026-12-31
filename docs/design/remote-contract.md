@@ -47,7 +47,7 @@ ItemStore 端口（M2a：MemoryItemStore 本地 provider）
 | `@matter/item-controller`（`packages/api/item-controller`） | DTO、`ItemRemoteService`、host 插件、SSE 路由、错误映射、`actor` 推导 |
 | `@matter/item` | 领域内核；本阶段不改 |
 | DSH Web 宿主 | 认证、Gateway 参数校验、Typert loader 注册、webserver 路由分发 |
-| `@matter/ui-matter` | 前端 `ItemClient` 端口；M2a 保留 mock 实现，remote 实现见后续增量 |
+| `@matter/ui-matter` | 前端 `ItemClient` 端口；mock 与 remote 适配层（`createRemoteItemClient`）、SSE 订阅与三视图 view model |
 
 **依赖方向**：controller 依赖 `@matter/item`（进程内）；内核不依赖 controller、DSH 或 Cordis。controller 通过 `peerDependencies` 使用宿主同一份 `cordis` 与 `@deepseek-ai/dsh-typert-protocol`（DSH linked-directory peer 规则），不打包第二份。
 

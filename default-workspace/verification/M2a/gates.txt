@@ -4,3 +4,12 @@ pnpm --filter @matter/item-controller build → OK（generate-typert: wrote 1 ar
 pnpm run check-all → OK（exit 0；75 个 gate ✓，46 个 lane skipped，0 失败；覆盖 doc-sync / hygiene / packages / catalogs / tests / governance / build / lint / unit / test）
 pnpm run check:docs → OK（doc-quick 全部通过）
 node packages/api/item-controller/scripts/m2a-host/run-m2a.mjs --evidence default-workspace/verification/M2a → OK（29/29 检查通过，退出码 0）
+
+M2a WP5 门禁验证（2026-12-31）
+
+pnpm exec tsx packages/api/item-controller/scripts/m2a-host/run-m2a-wp5.mjs --evidence default-workspace/verification/M2a → OK（15/15 检查通过，退出码 0）
+pnpm run typecheck:packages → OK
+pnpm run packages → OK（client-domain-graph / client-packages / client-ui-i18n 等通过）
+pnpm exec tsx scripts/verify-package-coverage.ts → OK（package-coverage: ok；remote-client.ts 四维 100%）
+pnpm run check:docs → OK（doc-quick 全部通过）
+pnpm run check-all → OK（exit 0）

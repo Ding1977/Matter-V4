@@ -78,6 +78,6 @@
 
 - 只有内存实现（`MemoryItemStore`），无持久化 provider；`@matter/item-store` 属于后续包。
 - 不提供 `delete`；取消用 `canceled`，事件流只追加。
-- 无远程契约层（M2a）：HTTP/Typert/SSE 与 `@matter/item-controller` 未实现，`Capability.derive` 不过远程边界。
+- 内核不含远程契约层：HTTP/Typert/SSE 由 `@matter/item-controller` 提供，`Capability.derive` 不过远程边界。
 - 单进程单 service：`ITM-<n>` 计数器与 `requestId` 幂等记录只在内存，跨进程不共享。
-- 业务包覆盖率门禁 `package-coverage` 已接入 `tests` 聚合，要求 `packages/*/*/src/**/*.ts` 每个文件四维 100%；前端 `@matter/ui-matter` 只有客户端外壳骨架，视图原型走 mock 适配层。
+- 业务包覆盖率门禁 `package-coverage` 已接入 `tests` 聚合，要求 `packages/*/*/src/**/*.ts` 每个文件四维 100%；前端 `@matter/ui-matter` 提供 mock 与 remote 适配层、三视图 view model 投影。

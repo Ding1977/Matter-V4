@@ -53,3 +53,15 @@ export interface ItemClient {
   /** List available capability descriptors. */
   capabilities(): Promise<readonly CapabilityDescriptor[]>
 }
+
+/** One parsed SSE frame from `GET /api/v1/events?since=<seq>`. */
+export interface RemoteEventFrame {
+  /** Monotonic event sequence number carried by `data.seq`, `id`, and `since`. */
+  readonly seq: number
+  /** Event kind carried by `data.type` and the SSE `event` line. */
+  readonly type: string
+  /** Item the event belongs to. */
+  readonly itemId: string
+  /** Event payload; its shape depends on `type`. */
+  readonly payload: unknown
+}

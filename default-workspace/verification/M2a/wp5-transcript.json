@@ -1,0 +1,313 @@
+{
+  "phase": "M2a WP5",
+  "startedAt": "2026-12-31T08:09:49.985Z",
+  "ok": true,
+  "environment": {
+    "node": "v24.13.1",
+    "repo": "/Users/dylan/projects/matter-v4",
+    "root": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m2a-wp5-host",
+    "dshBin": "/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh",
+    "dshVersion": "0.4.0-rc.1",
+    "port": 62197,
+    "startupMs": 1348,
+    "connectStatus": 302,
+    "setCookieCount": 1,
+    "hostAliveAtEnd": true,
+    "hostExitedEarly": false,
+    "hostLog": "dsh web: http://127.0.0.1:62197/?token=<redacted>\n"
+  },
+  "capabilities": [
+    {
+      "id": "children",
+      "label": "Children",
+      "fields": [],
+      "version": 1
+    },
+    {
+      "id": "cycle",
+      "label": "Cycle",
+      "fields": [
+        "start",
+        "end"
+      ],
+      "version": 1
+    },
+    {
+      "id": "phase",
+      "label": "Phase",
+      "fields": [
+        "name",
+        "start",
+        "end"
+      ],
+      "version": 1
+    },
+    {
+      "id": "milestone",
+      "label": "Milestone",
+      "fields": [
+        "title",
+        "targetDate"
+      ],
+      "version": 1
+    },
+    {
+      "id": "acceptance",
+      "label": "Acceptance",
+      "fields": [
+        "criteria"
+      ],
+      "version": 1
+    },
+    {
+      "id": "progress",
+      "label": "Progress",
+      "fields": [],
+      "version": 1
+    }
+  ],
+  "steps": {
+    "parentId": "ITM-1",
+    "capabilities": [
+      "children",
+      "progress"
+    ],
+    "milestoneValues": {
+      "title": "WP5 milestone",
+      "targetDate": "2026-12-31"
+    },
+    "childOne": {
+      "id": "ITM-2",
+      "status": "done",
+      "rev": 3
+    },
+    "childTwo": {
+      "id": "ITM-3",
+      "status": "open"
+    },
+    "listProgress": {
+      "done": 1,
+      "total": 2,
+      "ratio": 0.5
+    },
+    "derived": {
+      "done": 1,
+      "total": 2,
+      "ratio": 0.5
+    }
+  },
+  "views": {
+    "before": {
+      "list": {
+        "rows": []
+      },
+      "table": {
+        "columns": [
+          {
+            "path": "title",
+            "label": "title"
+          },
+          {
+            "path": "status",
+            "label": "status"
+          }
+        ],
+        "rows": []
+      },
+      "board": [
+        {
+          "status": "open",
+          "ids": []
+        },
+        {
+          "status": "in_progress",
+          "ids": []
+        },
+        {
+          "status": "done",
+          "ids": []
+        },
+        {
+          "status": "canceled",
+          "ids": []
+        }
+      ]
+    },
+    "after": {
+      "list": {
+        "rows": [
+          {
+            "id": "ITM-1",
+            "title": "M2a WP5 parent",
+            "status": "open"
+          },
+          {
+            "id": "ITM-2",
+            "title": "M2a WP5 child one",
+            "status": "done"
+          },
+          {
+            "id": "ITM-3",
+            "title": "M2a WP5 child two",
+            "status": "open"
+          }
+        ]
+      },
+      "table": {
+        "columns": [
+          {
+            "path": "title",
+            "label": "title"
+          },
+          {
+            "path": "status",
+            "label": "status"
+          },
+          {
+            "path": "milestone.title",
+            "label": "Milestone · title"
+          },
+          {
+            "path": "milestone.targetDate",
+            "label": "Milestone · targetDate"
+          }
+        ],
+        "rows": [
+          {
+            "id": "ITM-1",
+            "cells": {
+              "title": "M2a WP5 parent",
+              "status": "open",
+              "milestone.title": "WP5 milestone",
+              "milestone.targetDate": "2026-12-31"
+            }
+          },
+          {
+            "id": "ITM-2",
+            "cells": {
+              "title": "M2a WP5 child one",
+              "status": "done",
+              "milestone.title": "",
+              "milestone.targetDate": ""
+            }
+          },
+          {
+            "id": "ITM-3",
+            "cells": {
+              "title": "M2a WP5 child two",
+              "status": "open",
+              "milestone.title": "",
+              "milestone.targetDate": ""
+            }
+          }
+        ]
+      },
+      "board": [
+        {
+          "status": "open",
+          "ids": [
+            "ITM-1",
+            "ITM-3"
+          ]
+        },
+        {
+          "status": "in_progress",
+          "ids": []
+        },
+        {
+          "status": "done",
+          "ids": [
+            "ITM-2"
+          ]
+        },
+        {
+          "status": "canceled",
+          "ids": []
+        }
+      ]
+    }
+  },
+  "sse": {
+    "frames": [
+      {
+        "seq": 1,
+        "type": "item/created",
+        "itemId": "ITM-1"
+      },
+      {
+        "seq": 2,
+        "type": "capability/attached",
+        "itemId": "ITM-1"
+      },
+      {
+        "seq": 3,
+        "type": "capability/attached",
+        "itemId": "ITM-1"
+      },
+      {
+        "seq": 4,
+        "type": "capability/attached",
+        "itemId": "ITM-1"
+      },
+      {
+        "seq": 5,
+        "type": "item/created",
+        "itemId": "ITM-2"
+      },
+      {
+        "seq": 6,
+        "type": "item/created",
+        "itemId": "ITM-3"
+      },
+      {
+        "seq": 7,
+        "type": "item/updated",
+        "itemId": "ITM-2"
+      },
+      {
+        "seq": 8,
+        "type": "item/updated",
+        "itemId": "ITM-2"
+      }
+    ],
+    "failure": null
+  },
+  "errors": {
+    "conflict": {
+      "code": "item/conflict",
+      "details": {
+        "itemId": "ITM-1",
+        "rev": 4
+      },
+      "httpStatus": 200
+    },
+    "fieldInvalid": {
+      "code": "item/field-invalid",
+      "details": {
+        "capabilityId": "cycle",
+        "field": "start",
+        "reason": "Invalid input: expected string, received number"
+      },
+      "httpStatus": 200
+    }
+  },
+  "checks": {
+    "hostStartup": true,
+    "connectExchangesCookie": true,
+    "clientCapabilities": true,
+    "viewsBeforeWritesEmpty": true,
+    "clientCreateAttachUpdate": true,
+    "clientListGetDerive": true,
+    "clientConflictError": true,
+    "clientFieldInvalidError": true,
+    "sseEventsReceived": true,
+    "sseOwnerActorAndCleanClose": true,
+    "viewsAfterWritesList": true,
+    "tableViewColumnsFromDescriptors": true,
+    "boardViewGroupsByStatus": true,
+    "sseEventMatchesRelist": true,
+    "hostAliveAtEnd": true
+  },
+  "fatal": null,
+  "finishedAt": "2026-12-31T08:09:52.237Z"
+}
