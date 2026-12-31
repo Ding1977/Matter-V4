@@ -1,0 +1,48 @@
+/* Button + Menu select trigger; Menu supplies the portaled list surface. */
+
+.anchor {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trigger.trigger {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.trigger.trigger:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+
+.triggerLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.list {
+  min-width: min(160px, calc(100vw - 24px));
+}
+
+@media (pointer: coarse) {
+  .trigger.trigger {
+    height: 36px;
+  }
+}

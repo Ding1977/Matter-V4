@@ -1,0 +1,155 @@
+/**
+ * Display settings panel: grouping, sorting with direction, visible property
+ * chips, compact density, and display reset. Dropdowns, switches, and pills use
+ * the official DSH primitives.
+ *
+ * @module @matter/ui-matter/client/apply/views/DisplayPanel
+ */
+import type { ReactNode } from 'react'
+import {
+  Button,
+  IconChevronDownOutlineRegular,
+  IconChevronUpOutlineRegular,
+  Pill,
+  Switch,
+  Tooltip,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { CapabilityDescriptor, MatterViewState, ViewGroupBy } from '../../contract/index.ts'
+import {
+  resetDisplay,
+  setCompact,
+  setGroupBy,
+  setSort,
+  toggleProperty,
+  toggleSortDir,
+  type TableColumnModel,
+} from '../../domain/index.ts'
+import type { Translate } from '../locale.ts'
+import { SelectMenu } from './SelectMenu.tsx'
+import { capabilityFieldOptions, fieldLabel } from './view-helpers.tsx'
+import css from './panels.module.css'
+
+/** Props the display panel receives. */
+export interface DisplayPanelProps {
+  /** Active view state. */
+  readonly state: MatterViewState
+  /** Available table columns from built-in paths and attached capabilities. */
+  readonly columns: readonly TableColumnModel[]
+  /** Capability descriptors used for sort and grouping options. */
+  readonly capabilities: readonly CapabilityDescriptor[]
+  /** Replace the view state. */
+  readonly onChange: (next: MatterViewState) => void
+  /** Matter translator. */
+  readonly t: Translate
+}
+
+/**
+ * Render the display settings panel.
+ * @param props - view state, available columns, descriptors, change callback, and translator.
+ * @returns the panel content.
+ */
+export function DisplayPanel({
+  state,
+  columns,
+  capabilities,
+  onChange,
+  t,
+}: DisplayPanelProps): ReactNode {
+  const fieldOptions = capabilityFieldOptions(capabilities)
+  const sortOptions = [
+    { value: 'createdAt', label: t('field.createdAt') },
+    { value: 'updatedAt', label: t('field.updatedAt') },
+    { value: 'title', label: t('field.title') },
+    { value: 'status', label: t('field.status') },
+    ...fieldOptions.map(option => ({ value: option.value, label: option.label })),
+  ]
+  const groupOptions = [
+    { value: 'none', label: t('display.group_none') },
+    { value: 'status', label: t('field.status') },
+    ...fieldOptions
+      .filter(option => option.type !== 'string[]' && option.type !== 'object')
+      .map(option => ({ value: option.value, label: option.label })),
+  ]
+  const sortDirLabel = state.sort.dir === 'desc' ? t('display.sort_desc') : t('display.sort_asc')
+
+  return (
+    <div className={css.panel} data-matter-panel="display">
+      <div className={css.section}>
+        <div className={css.row}>
+          <span className={css.rowLabel}>{t('display.group_by')}</span>
+          <SelectMenu
+            label={t('display.group_by')}
+            value={state.groupBy}
+            options={groupOptions}
+            onChange={(value) => { onChange(setGroupBy(state, value as ViewGroupBy)) }}
+            className={css.rowSelect}
+          />
+        </div>
+        <div className={css.row}>
+          <span className={css.rowLabel}>{t('display.sort_by')}</span>
+          <div className={css.range}>
+            <Tooltip side="bottom" portal label={sortDirLabel}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className={css.dirBtn}
+                aria-label={sortDirLabel}
+                icon={state.sort.dir === 'desc'
+                  ? <IconChevronDownOutlineRegular size={14} />
+                  : <IconChevronUpOutlineRegular size={14} />}
+                onClick={() => { onChange(toggleSortDir(state)) }}
+              />
+            </Tooltip>
+            <SelectMenu
+              label={t('display.sort_by')}
+              value={state.sort.path}
+              options={sortOptions}
+              onChange={(value) => { onChange(setSort(state, { path: value, dir: state.sort.dir })) }}
+              className={css.sortSelect}
+            />
+          </div>
+        </div>
+        <div className={css.row}>
+          <span className={css.rowLabel}>{t('display.compact')}</span>
+          <Switch
+            checked={state.compact}
+            label={t('display.compact')}
+            onChange={(next) => { onChange(setCompact(state, next)) }}
+          />
+        </div>
+      </div>
+      <div className={css.section}>
+        <h3 className={css.sectionTitle}>{t('display.properties')}</h3>
+        <div className={css.chips}>
+          {columns.map(column => {
+            const active = state.properties.includes(column.path)
+            const label = fieldLabel(t, column.path, column.label)
+            return (
+              <Pill
+                key={column.path}
+                active={active}
+                aria-pressed={active}
+                className={css.propChip}
+                onClick={() => { onChange(toggleProperty(state, column.path)) }}
+              >
+                {label}
+              </Pill>
+            )
+          })}
+        </div>
+      </div>
+      <div className={css.footer}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={css.resetBtn}
+          onClick={() => { onChange(resetDisplay(state)) }}
+        >
+          {t('display.reset')}
+        </Button>
+      </div>
+    </div>
+  )
+}
