@@ -154,14 +154,9 @@ describe('toCalendarViewModel month boundaries and fallbacks', () => {
 
   it('uses the local civil date when today is omitted', () => {
     const view = toCalendarViewModel([], { month: '2027-01' })
-    expect(view.today).toBe(todayCivilDay())
-    expect(view.weeks.flat().some(cell => cell.isToday)).toBe(
-      isoMonthOf(todayCivilDay()) === '2027-01',
-    )
+    const today = todayCivilDay()
+    expect(view.today).toBe(today)
+    const inGrid = today >= day('2026-12-28') && today <= day('2027-02-07')
+    expect(view.weeks.flat().some(cell => cell.isToday)).toBe(inGrid)
   })
 })
-
-function isoMonthOf(dayNumber: number): string {
-  const date = new Date(dayNumber * 86_400_000)
-  return `${String(date.getUTCFullYear()).padStart(4, '0')}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
-}
