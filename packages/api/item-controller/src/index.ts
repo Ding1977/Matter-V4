@@ -1,5 +1,6 @@
 /**
- * Item Remote contract adapter: wire DTOs, error mapping, and caller derivation.
+ * Item Remote contract adapter: wire DTOs, error mapping, caller derivation,
+ * and the `matterItems` Remote service.
  *
  * @module @matter/item-controller
  */
@@ -11,11 +12,13 @@ export {
   type DetachRequest,
   type FieldDef,
   type FieldPredicate,
+  type FieldsMap,
   type GetOptions,
   type Item,
   type ItemEventFrame,
   type ItemQuery,
   type ItemView,
+  type JsonValue,
   type OrderKey,
   type QueryResult,
   type SetFieldsRequest,
@@ -29,3 +32,4 @@ export {
   type InvocationView,
   type PrincipalView,
 } from './actor.ts'
+export { ItemRemoteService, type ItemCallerResolver } from './remote.ts'
