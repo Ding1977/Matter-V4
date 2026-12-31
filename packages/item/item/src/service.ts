@@ -4,7 +4,7 @@ import type { EventSink, ItemEventPayloadMap } from './events.ts'
 import { ITEM_LIMITS, type AttachInput, type CreateInput, type DetachInput, type SetFieldsInput, type UpdatePatch } from './inputs.ts'
 import type { GetOptions, ItemQuery, ItemView, QueryResult } from './query.ts'
 import type { CapabilityRegistry } from './registry.ts'
-import type { ItemStore, NewEvent } from './store.ts'
+import type { EventPage, EventQuery, ItemStore, NewEvent } from './store.ts'
 import { ALLOWED_TRANSITIONS, ITEM_STATUSES, type Actor, type Capability, type DeriveContext, type Item, type ItemStatus } from './types.ts'
 import { validateFieldValues } from './validate.ts'
 
@@ -162,6 +162,11 @@ export class ItemService {
     }
     const items = result.items.map(item => this.viewOf(item, include))
     return { items, ...(result.next !== undefined ? { next: result.next } : {}) }
+  }
+
+  /** Read the append-only event log in ascending `seq` order, paged and optionally filtered by Item. */
+  readEvents(query?: EventQuery): EventPage {
+    return this.store.readEvents(query)
   }
 
   /** Update title, status, or parentId; always increments `rev` and emits `item/updated`. */

@@ -1,7 +1,7 @@
 /**
  * Remote surface for the Item kernel.
  *
- * Nine `@Remote` methods delegate to `ItemService` and `CapabilityRegistry`.
+ * Eleven `@Remote` methods delegate to `ItemService` and `CapabilityRegistry`.
  * Request DTOs never carry `actor`: every write resolves the caller from
  * `this.ctx.invocation` and maps kernel `ItemError` failures onto
  * `RemoteError`; other failures pass through for the Gateway.
@@ -14,18 +14,24 @@ import type {
   Actor,
   Capability,
   CapabilityRegistry,
+  EventPage as KernelEventPage,
   FieldDef as KernelFieldDef,
   Item as KernelItem,
   ItemService,
   ItemView as KernelItemView,
   QueryResult as KernelQueryResult,
+  StoredEvent as KernelStoredEvent,
 } from '@matter/item'
 import { resolveCaller } from './actor.ts'
+import { DECISION_CAPABILITY, planDecisionAnswer } from './decision.ts'
 import type {
+  AnswerRequest,
   AttachRequest,
   CapabilityDescriptor,
   CreateItemRequest,
   DetachRequest,
+  EventPage,
+  EventQuery,
   FieldDef,
   GetOptions,
   Item,
@@ -34,6 +40,7 @@ import type {
   JsonValue,
   QueryResult,
   SetFieldsRequest,
+  StoredEvent,
   UpdateItemRequest,
 } from './dto.ts'
 import { itemRemoteErrorOf } from './errors.ts'
@@ -150,6 +157,35 @@ export class ItemRemoteService extends TypertRemoteService {
   }
 
   /**
+   * Answer an open decision Item; the caller actor comes from the invocation principal.
+   * @param itemId - Item id carrying the `decision` capability.
+   * @param request - answer text, validated against the decision kind and options.
+   * @returns the updated Item with `state = 'answered'` and `rev + 1`.
+   */
+  @Remote('answer')
+  async answer(itemId: string, request: AnswerRequest): Promise<Item> {
+    return translate(() => {
+      const plan = planDecisionAnswer(this.service.get(itemId), itemId, request.answer)
+      return itemOf(
+        this.service.setFields(itemId, DECISION_CAPABILITY, {
+          values: { answer: plan.answer, state: plan.state },
+          actor: this.resolveCaller(this.ctx.invocation),
+        }),
+      )
+    })
+  }
+
+  /**
+   * Read Item events in ascending `seq` order, optionally filtered by Item.
+   * @param request - `itemId`, `since`, and `limit` selection.
+   * @returns one page of stored events.
+   */
+  @Remote('events')
+  async events(request: EventQuery): Promise<EventPage> {
+    return translate(() => eventPageOf(this.service.readEvents(request)))
+  }
+
+  /**
    * Compute one capability's derived value without writing to the store.
    * @param id - Item id.
    * @param capabilityId - attached capability with a derive function.
@@ -208,6 +244,27 @@ function itemViewOf(view: KernelItemView): ItemView {
  */
 function queryResultOf(result: KernelQueryResult): QueryResult {
   return result as unknown as QueryResult
+}
+
+/**
+ * Project one stored kernel event onto the wire shape.
+ * @param event - stored kernel event.
+ * @returns the same event typed with JSON-safe field values.
+ */
+function storedEventOf(event: KernelStoredEvent): StoredEvent {
+  return event as unknown as StoredEvent
+}
+
+/**
+ * Project a kernel event page onto the wire shape, omitting an absent `next`.
+ * @param page - kernel event page.
+ * @returns the same page typed as the wire shape.
+ */
+function eventPageOf(page: KernelEventPage): EventPage {
+  return {
+    events: page.events.map(storedEventOf),
+    ...(page.next === undefined ? {} : { next: page.next }),
+  }
 }
 
 /**

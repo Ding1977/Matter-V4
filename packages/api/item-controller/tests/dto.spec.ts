@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type {
+  AnswerRequest,
   AttachRequest,
   CapabilityDescriptor,
   CreateItemRequest,
   DetachRequest,
+  EventPage,
+  EventQuery,
   GetOptions,
   Item,
   ItemEventFrame,
@@ -12,10 +15,12 @@ import type {
   OrderKey,
   QueryResult,
   SetFieldsRequest,
+  StoredEvent,
   UpdateItemRequest,
 } from '../src/index.ts'
 
 type Assert<T extends true> = T
+type _AnswerRequestHasNoActor = Assert<'actor' extends keyof AnswerRequest ? false : true>
 type _CreateRequestHasNoActor = Assert<'actor' extends keyof CreateItemRequest ? false : true>
 type _UpdateRequestHasNoActor = Assert<'actor' extends keyof UpdateItemRequest ? false : true>
 type _AttachRequestHasNoActor = Assert<'actor' extends keyof AttachRequest ? false : true>
@@ -106,6 +111,8 @@ const updateRequest: UpdateItemRequest = {
 const attachRequest: AttachRequest = { values: { start: '2026-01-01' } }
 const detachRequest: DetachRequest = {}
 const setFieldsRequest: SetFieldsRequest = { values: { start: '2026-02-01' } }
+const answerRequest: AnswerRequest = { answer: 'approve' }
+const eventQuery: EventQuery = { itemId: item.id, since: 1, limit: 50 }
 const getOptions: GetOptions = { include: ['progress'] }
 const result: QueryResult = { items: [view], next: 'cursor-2' }
 const orderKeys: readonly OrderKey[] = [{ path: 'cycle.start', dir: 'desc' }]
@@ -135,6 +142,35 @@ const detachedFrame: ItemEventFrame = {
   payload: { itemId: item.id, capabilityId: 'cycle', actor: 'user:owner', at: 1003 },
 }
 
+const storedCreated: StoredEvent = {
+  seq: 1,
+  kind: 'item/created',
+  itemId: item.id,
+  payload: { item, actor: 'user:owner', at: 1000, requestId: 'req-1' },
+}
+const storedUpdated: StoredEvent = {
+  seq: 2,
+  kind: 'item/updated',
+  itemId: item.id,
+  payload: { item, changed: ['fields.decision'], actor: 'user:owner', at: 1001 },
+}
+const storedAttached: StoredEvent = {
+  seq: 3,
+  kind: 'capability/attached',
+  itemId: item.id,
+  payload: { itemId: item.id, capabilityId: 'cycle', actor: 'user:owner', at: 1002 },
+}
+const storedDetached: StoredEvent = {
+  seq: 4,
+  kind: 'capability/detached',
+  itemId: item.id,
+  payload: { itemId: item.id, capabilityId: 'cycle', actor: 'user:owner', at: 1003 },
+}
+const eventPage: EventPage = {
+  events: [storedCreated, storedUpdated, storedAttached, storedDetached],
+  next: 4,
+}
+
 const fixtures: readonly (readonly [string, unknown])[] = [
   ['Item', item],
   ['ItemView', view],
@@ -145,6 +181,8 @@ const fixtures: readonly (readonly [string, unknown])[] = [
   ['AttachRequest', attachRequest],
   ['DetachRequest', detachRequest],
   ['SetFieldsRequest', setFieldsRequest],
+  ['AnswerRequest', answerRequest],
+  ['EventQuery', eventQuery],
   ['GetOptions', getOptions],
   ['QueryResult', result],
   ['OrderKey', orderKeys],
@@ -152,6 +190,11 @@ const fixtures: readonly (readonly [string, unknown])[] = [
   ['ItemEventFrame item/updated', updatedFrame],
   ['ItemEventFrame capability/attached', attachedFrame],
   ['ItemEventFrame capability/detached', detachedFrame],
+  ['StoredEvent item/created', storedCreated],
+  ['StoredEvent item/updated', storedUpdated],
+  ['StoredEvent capability/attached', storedAttached],
+  ['StoredEvent capability/detached', storedDetached],
+  ['EventPage', eventPage],
 ]
 
 describe('wire DTOs', () => {
@@ -174,6 +217,15 @@ describe('wire DTOs', () => {
       expect(frame).toHaveProperty('type')
       expect(frame).not.toHaveProperty('kind')
       expect(frame.payload.actor).toBe('user:owner')
+    }
+  })
+
+  it('keeps kind and seq on stored events in an events page', () => {
+    expect(eventPage.next).toBe(4)
+    for (const event of eventPage.events) {
+      expect(event).toHaveProperty('kind')
+      expect(event).toHaveProperty('seq')
+      expect(event.payload.actor).toBe('user:owner')
     }
   })
 })

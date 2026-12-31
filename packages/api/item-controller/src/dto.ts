@@ -14,6 +14,7 @@ import type {
   CapabilityDescriptor as KernelCapabilityDescriptor,
   CreateInput,
   DetachInput,
+  EventQuery as KernelEventQuery,
   FieldDef as KernelFieldDef,
   FieldPredicate as KernelFieldPredicate,
   GetOptions as KernelGetOptions,
@@ -113,6 +114,55 @@ export type DetachRequest = Omit<DetachInput, 'actor'>
 export type SetFieldsRequest = Omit<SetFieldsInput, 'actor' | 'values'> & {
   /** Merged field values for one attached capability. */
   readonly values: Readonly<Record<string, JsonValue>>
+}
+
+/** Request body for `matterItems/answer`; the caller actor is derived server-side. */
+export type AnswerRequest = {
+  /** Answer text: an `options` member for decision/approval, free text for question. */
+  readonly answer: string
+}
+
+/** Event replay query for `matterItems/events`; the kernel `EventQuery` shape is JSON-safe. */
+export type EventQuery = KernelEventQuery
+
+/** Wire payload per stored event kind, with Item field values narrowed to JSON-safe values. */
+export interface StoredEventPayloadMap {
+  /** Payload of `item/created` with the created Item on the wire. */
+  readonly 'item/created': Omit<ItemEventPayloadMap['item/created'], 'item'> & {
+    /** Created Item with JSON-safe field values. */
+    readonly item: Item
+  }
+  /** Payload of `item/updated` with the updated Item on the wire. */
+  readonly 'item/updated': Omit<ItemEventPayloadMap['item/updated'], 'item'> & {
+    /** Updated Item with JSON-safe field values. */
+    readonly item: Item
+  }
+  /** Payload of `capability/attached`. */
+  readonly 'capability/attached': ItemEventPayloadMap['capability/attached']
+  /** Payload of `capability/detached`. */
+  readonly 'capability/detached': ItemEventPayloadMap['capability/detached']
+}
+
+/** One persisted kernel event on the wire. */
+export type StoredEvent = {
+  readonly [K in ItemEventKind]: {
+    /** Monotonic event sequence number. */
+    readonly seq: number
+    /** Event kind, for example `item/created`. */
+    readonly kind: K
+    /** Item the event belongs to. */
+    readonly itemId: string
+    /** Event payload including `actor`, `at`, and optional `requestId`. */
+    readonly payload: StoredEventPayloadMap[K]
+  }
+}[ItemEventKind]
+
+/** One page of stored events in ascending `seq` order. */
+export type EventPage = {
+  /** Events in this page. */
+  readonly events: readonly StoredEvent[]
+  /** seq to pass as the next `since` when more events exist. */
+  readonly next?: number
 }
 
 /**

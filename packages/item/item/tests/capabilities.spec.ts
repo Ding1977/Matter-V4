@@ -4,6 +4,7 @@ import {
   acceptanceCapability,
   childrenCapability,
   cycleCapability,
+  decisionCapability,
   milestoneCapability,
   phaseCapability,
   progressCapability,
@@ -32,6 +33,7 @@ describe('builtin capabilities', () => {
       'milestone',
       'acceptance',
       'progress',
+      'decision',
     ])
     expect(BUILTIN_CAPABILITIES.map(capability => capability.id)).toEqual([
       'children',
@@ -40,6 +42,7 @@ describe('builtin capabilities', () => {
       'milestone',
       'acceptance',
       'progress',
+      'decision',
     ])
   })
 
@@ -61,6 +64,15 @@ describe('builtin capabilities', () => {
     })
     expect(acceptanceCapability.fields).toEqual({
       criteria: { type: 'string[]' },
+    })
+    expect(decisionCapability.fields).toEqual({
+      kind: { type: 'enum', enum: ['decision', 'question', 'approval'], default: 'decision' },
+      state: { type: 'enum', enum: ['open', 'answered'], default: 'open' },
+      prompt: { type: 'string' },
+      options: { type: 'string[]' },
+      recommended: { type: 'string' },
+      answer: { type: 'string' },
+      sessionId: { type: 'string' },
     })
     expect(progressCapability.dependsOn).toEqual(['children'])
     for (const capability of BUILTIN_CAPABILITIES) {

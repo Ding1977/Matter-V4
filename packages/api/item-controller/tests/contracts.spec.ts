@@ -16,11 +16,13 @@ const GENERATED_FILES = [
 ] as const
 
 const ENDPOINTS = [
+  'matterItems/answer',
   'matterItems/attach',
   'matterItems/capabilities',
   'matterItems/create',
   'matterItems/derive',
   'matterItems/detach',
+  'matterItems/events',
   'matterItems/get',
   'matterItems/list',
   'matterItems/setFields',
@@ -65,7 +67,7 @@ describe('generated Typert contracts', () => {
     }
   })
 
-  it('publishes nine matterItems endpoints on both generated faces', () => {
+  it('publishes eleven matterItems endpoints on both generated faces', () => {
     expect(Object.keys(TYPERT_REMOTE.methods).sort()).toEqual([...ENDPOINTS])
     const hostModel = TYPERT as { readonly invocations: readonly { readonly method: string }[] }
     expect(hostModel.invocations.map(invocation => `matterItems/${invocation.method}`).sort()).toEqual([...ENDPOINTS])
@@ -104,5 +106,69 @@ describe('generated Typert contracts', () => {
       version: 1,
     }
     expect(capabilities.result.create().parse([descriptor])).toEqual([descriptor])
+  })
+
+  it('validates answer input without actor and strips a forged actor', () => {
+    const answer = TYPERT_REMOTE.methods['matterItems/answer']
+    expect(answer).toBeDefined()
+    if (answer === undefined) return
+
+    const parsed = answer.input().create().parse({ itemId: 'ITM-1', request: { answer: 'approve', actor: 'user:fake' } })
+    expect(parsed).toEqual({ itemId: 'ITM-1', request: { answer: 'approve' } })
+    expect(parsed.request).not.toHaveProperty('actor')
+    expect(rejectsParse(answer.input().create(), { itemId: 'ITM-1', request: {} })).toBe(true)
+    expect(
+      rejectsParse(answer.input({ strict: true }).create(), {
+        itemId: 'ITM-1',
+        request: { answer: 'approve' },
+        actor: 'user:fake',
+      }),
+    ).toBe(true)
+  })
+
+  it('validates events input and stored event pages', () => {
+    const events = TYPERT_REMOTE.methods['matterItems/events']
+    expect(events).toBeDefined()
+    if (events === undefined) return
+
+    const parsed = events.input().create().parse({ request: { itemId: 'ITM-1', since: 2, limit: 10 } })
+    expect(parsed).toEqual({ request: { itemId: 'ITM-1', since: 2, limit: 10 } })
+    expect(rejectsParse(events.input().create(), { request: { limit: 'ten' } })).toBe(true)
+
+    const item = {
+      id: 'ITM-1',
+      title: 'Pick a vendor',
+      status: 'open',
+      rev: 2,
+      createdAt: 1000,
+      updatedAt: 1000,
+      parentId: null,
+      capabilities: ['decision'],
+      fields: { decision: { kind: 'decision', state: 'answered', answer: 'A' } },
+    }
+    const page = {
+      events: [
+        {
+          seq: 1,
+          kind: 'item/updated',
+          itemId: 'ITM-1',
+          payload: { item, changed: ['fields.decision'], actor: 'user:owner', at: 1000 },
+        },
+        {
+          seq: 2,
+          kind: 'capability/attached',
+          itemId: 'ITM-1',
+          payload: { itemId: 'ITM-1', capabilityId: 'decision', actor: 'user:owner', at: 1000 },
+        },
+      ],
+      next: 2,
+    }
+    expect(events.result.create().parse(page)).toEqual(page)
+    expect(
+      rejectsParse(events.result.create(), {
+        events: [{ seq: 1, kind: 'item/updated', itemId: 'ITM-1', payload: page.events[1]?.payload }],
+      }),
+    ).toBe(true)
+    expect(rejectsParse(events.result.create(), { events: [{ seq: 1, kind: 'unknown', itemId: 'ITM-1', payload: {} }] })).toBe(true)
   })
 })

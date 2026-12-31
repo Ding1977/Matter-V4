@@ -33,6 +33,7 @@ describe('matter-item-controller host plugin', () => {
       'milestone',
       'acceptance',
       'progress',
+      'decision',
     ])
 
     const created = await remote?.create({ title: 'Host Item' })
