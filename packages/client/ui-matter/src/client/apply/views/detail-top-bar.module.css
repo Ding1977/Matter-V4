@@ -1,0 +1,143 @@
+/* Document detail top bar: 28px top inset (plus macOS clearance), 28px
+   breadcrumb row at 13/20, right-aligned icon actions. */
+
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  width: 100%;
+  max-width: calc(960px + 2 * var(--page-inset));
+  margin-inline: auto;
+  padding: 28px var(--page-inset) 0;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html[data-platform='darwin'] .root {
+  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.crumbRoot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  flex: none;
+  padding: 0 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.crumbRoot:focus-visible,
+.iconButton:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: -1px;
+}
+
+.separator {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.current {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.crumbId {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.crumbTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-primary);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  flex: none;
+  min-width: 0;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .crumbRoot:hover,
+  .iconButton:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+@media (pointer: coarse) {
+  .crumbRoot {
+    height: 36px;
+    padding: 0 8px;
+  }
+
+  .iconButton {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@container matter-main (max-width: 480px) {
+  .root {
+    gap: 8px;
+  }
+
+  .crumbTitle {
+    max-width: 42cqw;
+  }
+}

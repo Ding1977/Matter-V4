@@ -1,0 +1,9 @@
+/* BlockNote editor surface shell: borderless body area inside the document page. */
+
+.surface {
+  display: block;
+  min-width: 0;
+  min-height: 120px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+}
