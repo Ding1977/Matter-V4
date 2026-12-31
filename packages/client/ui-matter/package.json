@@ -7,8 +7,8 @@
   "description": "Matter client shell: contract/domain/apply skeleton, routes, locale, and view prototypes.",
   "exports": {
     ".": {
-      "types": "./src/client/apply/index.ts",
-      "default": "./src/client/apply/index.ts"
+      "types": "./src/host.ts",
+      "default": "./src/host.ts"
     },
     "./client": {
       "types": "./src/client/apply/index.ts",
@@ -20,6 +20,7 @@
   "files": [
     "lib",
     "locale/*.json",
+    "src/host.ts",
     "src/client",
     "README.md",
     "LICENSE"

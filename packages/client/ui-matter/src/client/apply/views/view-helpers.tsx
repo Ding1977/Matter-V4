@@ -237,12 +237,17 @@ export function conditionValueDisplay(value: unknown): string {
  * @param t - Matter translator.
  * @returns localized "updated" line, or empty text for invalid timestamps.
  */
-export function formatUpdatedDate(timestamp: number, t: Translate): string {
+export function formatShortDate(timestamp: number): string {
   const date = new Date(timestamp)
   if (Number.isNaN(date.getTime())) return ''
   const month = String(date.getUTCMonth() + 1).padStart(2, '0')
   const day = String(date.getUTCDate()).padStart(2, '0')
-  return t('list.updated_at', { date: `${month}-${day}` })
+  return `${month}-${day}`
+}
+
+export function formatUpdatedDate(timestamp: number, t: Translate): string {
+  const date = formatShortDate(timestamp)
+  return date === '' ? '' : t('list.updated_at', { date })
 }
 
 /**

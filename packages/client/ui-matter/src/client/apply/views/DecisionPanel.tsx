@@ -33,6 +33,8 @@ export interface DecisionPanelProps {
   readonly storage?: DecisionRememberStorage
   /** Test or host override for submitting an answer. */
   readonly onAnswer?: (itemId: string, answer: string) => void | Promise<void>
+  /** Called after an answer succeeds, so a host can refresh derived counters. */
+  readonly onAnswered?: (itemId: string, answer: string) => void
 }
 
 /**
@@ -49,6 +51,7 @@ export function DecisionPanel({
   client,
   storage,
   onAnswer,
+  onAnswered,
 }: DecisionPanelProps): ReactNode {
   const projected = useMemo<readonly DecisionCardModel[]>(() => {
     if (cards !== undefined) return cards
@@ -77,6 +80,7 @@ export function DecisionPanel({
       throw new Error('decision answer is unavailable')
     }
     setAnswers(previous => ({ ...previous, [cardId]: answer }))
+    onAnswered?.(cardId, answer)
   }
 
   return (

@@ -174,6 +174,7 @@ export function BlockNoteSurface({
     lastEmittedRef.current = serializeDocumentBlocks(
       fromEditorBlocks(editorBlocksOf(created), defaultEmbeddedItemViewProps(itemIdRef.current)),
     )
+    return created
     // The editor instance is created once per mounted surface; props are read through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

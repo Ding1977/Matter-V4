@@ -22,7 +22,7 @@ import {
   type TableRowViewModel,
 } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
-import { fieldLabel, isItemStatus, statusDotState, statusLabel } from './view-helpers.tsx'
+import { fieldLabel, formatShortDate, isItemStatus, statusDotState, statusLabel } from './view-helpers.tsx'
 import css from './table-view.module.css'
 
 /** Props the table view receives. */
@@ -84,10 +84,15 @@ function renderCell(
       </span>
     )
   }
-  const value = row.cells[column.path] ?? ''
-  return value === ''
-    ? <span className={css.placeholder}>{t('field.empty')}</span>
-    : <span className={css.cellText}>{value}</span>
+  const rawValue = row.cells[column.path] ?? ''
+  if (rawValue === '') return <span className={css.placeholder}>{t('field.empty')}</span>
+  if (column.path === 'updatedAt' || column.path === 'createdAt') {
+    const timestamp = Number(rawValue)
+    if (Number.isFinite(timestamp)) {
+      return <span className={css.cellText}>{formatShortDate(timestamp)}</span>
+    }
+  }
+  return <span className={css.cellText}>{rawValue}</span>
 }
 
 /**

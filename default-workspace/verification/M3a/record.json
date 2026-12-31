@@ -1,0 +1,278 @@
+{
+  "phase": "M3a",
+  "startedAt": "2026-12-31T21:39:38.617Z",
+  "ok": true,
+  "environment": {
+    "node": "v24.13.1",
+    "repo": "/Users/dylan/projects/matter-v4",
+    "root": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m3a-host",
+    "dshBin": "/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh",
+    "evidenceDir": "/Users/dylan/projects/matter-v4/default-workspace/verification/M3a",
+    "workDir": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "browser": "chrome (Playwright channel=chrome, headless)",
+    "playwright": "1.59.1",
+    "dshVersion": "0.4.0-rc.1",
+    "port": 51099,
+    "startupMs": 1347,
+    "connectStatus": 302,
+    "setCookieCount": 1,
+    "hostAliveAtEnd": true,
+    "hostExitedEarly": false,
+    "hostStopped": true,
+    "hostLog": "dsh web: http://127.0.0.1:51099/?token=<redacted>\n(node:69579) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  "dumpConfig": {
+    "status": 0,
+    "controllerMounted": true,
+    "uiMatterMounted": true,
+    "typertLoaderHasController": true,
+    "stderr": ""
+  },
+  "seed": {
+    "ids": {
+      "parent": "ITM-1",
+      "site": "ITM-2",
+      "build": "ITM-3",
+      "opening": "ITM-4",
+      "doc": "ITM-5",
+      "keepDto": "ITM-6",
+      "actorAt": "ITM-7",
+      "decision": "ITM-8"
+    },
+    "parentStatus": "in_progress",
+    "progress": {
+      "done": 1,
+      "total": 3,
+      "ratio": 0.3333333333333333
+    },
+    "itemCount": 8
+  },
+  "browser": {
+    "steps": [
+      {
+        "step": "screenshot",
+        "name": "01-list.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "02-table.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "03-board.png"
+      },
+      {
+        "step": "views",
+        "listIds": [
+          "ITM-1",
+          "ITM-2",
+          "ITM-3",
+          "ITM-4",
+          "ITM-5",
+          "ITM-6",
+          "ITM-7",
+          "ITM-8"
+        ],
+        "tableIds": [
+          "ITM-1",
+          "ITM-2",
+          "ITM-3",
+          "ITM-4",
+          "ITM-5",
+          "ITM-6",
+          "ITM-7",
+          "ITM-8"
+        ],
+        "boardIds": [
+          "ITM-1",
+          "ITM-2",
+          "ITM-3",
+          "ITM-4",
+          "ITM-5",
+          "ITM-6",
+          "ITM-7",
+          "ITM-8"
+        ],
+        "listRequests": 1
+      },
+      {
+        "step": "screenshot",
+        "name": "04-detail.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "05-embedded.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "06-decision.png"
+      }
+    ],
+    "consoleErrors": [],
+    "consoleWarnings": [
+      "[BlockNote] This page's viewport meta tag is missing \"interactive-widget=resizes-content\" in its content attribute. Add it to ensure proper mobile functionality, e.g. <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, interactive-widget=resizes-content\">. See https://www.blocknotejs.org/docs/getting-started#mobile-compatibility for more information"
+    ],
+    "pageErrors": [],
+    "screencastFrames": 390
+  },
+  "savedDocument": {
+    "itemId": "ITM-5",
+    "rev": 3,
+    "blockCount": 3,
+    "blockTypes": [
+      "paragraph",
+      "paragraph",
+      "matterItemView"
+    ],
+    "embeddedProps": {
+      "view": "list",
+      "parentId": "ITM-5",
+      "groupBy": "status",
+      "sort": {
+        "path": "createdAt",
+        "dir": "asc"
+      },
+      "limit": 20
+    },
+    "hasEditedText": true
+  },
+  "answeredDecision": {
+    "itemId": "ITM-8",
+    "rev": 2,
+    "decision": {
+      "kind": "decision",
+      "state": "answered",
+      "prompt": "方案 B 以服务端为准",
+      "options": [
+        "方案 A",
+        "方案 B"
+      ],
+      "recommended": "方案 B",
+      "answer": "方案 B"
+    },
+    "cardText": "已回答\n决策\n\n是否采用方案 B？\n\n方案 B 以服务端为准\n\n回答：方案 B\n\n回答于 12-31 21:39"
+  },
+  "gif": {
+    "path": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6/m3a-demo.gif",
+    "videoPath": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6/demo.mp4",
+    "source": "cdp-screencast",
+    "summary": {
+      "bytes": 527047,
+      "durationSeconds": 18.9,
+      "encodedFrames": 189,
+      "endSeconds": 25.4,
+      "finalHoldSeconds": 2,
+      "fps": 10,
+      "height": 750,
+      "output": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6/m3a-demo.gif",
+      "sourceDurationSeconds": 25.4,
+      "sourceVideo": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6/demo.mp4",
+      "speed": 1.5,
+      "startSeconds": 0,
+      "width": 1200
+    },
+    "screenshots": [
+      "01-list.png",
+      "02-table.png",
+      "03-board.png",
+      "04-detail.png",
+      "05-embedded.png",
+      "06-decision.png"
+    ]
+  },
+  "checks": {
+    "dumpConfigExitZero": true,
+    "dumpConfigControllerAndClientMounted": true,
+    "dumpConfigStderrClean": true,
+    "hostStartup": true,
+    "hostLogHasNoImportErrors": true,
+    "connectExchangesCookie": true,
+    "capabilitiesIncludeDocument": true,
+    "seedCreated": true,
+    "seedProgressDerived": true,
+    "browserAuthenticated": true,
+    "listViewShowsSeededItems": true,
+    "listViewShowsTitles": true,
+    "tableViewShowsSameItems": true,
+    "tableViewHasColumns": true,
+    "tableViewFormatsUpdatedAt": true,
+    "boardViewShowsSameItems": true,
+    "boardViewHasFourStatusColumns": true,
+    "viewSwitchDoesNotRefetch": true,
+    "detailOpenedInMainPanel": true,
+    "detailUrlSyncsItemQuery": true,
+    "detailHeaderShowsTitleAndChips": true,
+    "detailAsideHasThreeTabs": true,
+    "bodyEditAutosaved": true,
+    "embeddedViewProjectedChildren": true,
+    "embeddedViewShowsReadOnlySource": true,
+    "documentBlocksPersistedViaRpc": true,
+    "evidenceTabRenders": true,
+    "decisionCardRendered": true,
+    "decisionRecommendedPreselected": true,
+    "decisionAnsweredInUiAndRpc": true,
+    "decisionChipUpdatesAfterAnswer": true,
+    "backReturnsToList": true,
+    "browserHasNoPageErrors": true,
+    "browserHasNoConsoleErrors": true,
+    "gifEncoded": true
+  },
+  "fatal": null,
+  "finishedAt": "2026-12-31T21:40:28.628Z",
+  "failedChecks": [],
+  "output": [
+    "# M3a isolated host browser verification",
+    "dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)",
+    "node: v24.13.1",
+    "root: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m3a-host",
+    "",
+    "profile: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m3a-host/dsh-home/profiles/m3a",
+    "",
+    "PASS dumpConfigExitZero :: {\"status\":0}",
+    "PASS dumpConfigControllerAndClientMounted",
+    "PASS dumpConfigStderrClean :: {\"stderr\":\"\"}",
+    "",
+    "# host booted on http://127.0.0.1:51099 in 1347ms (launch token redacted)",
+    "PASS hostStartup :: {\"port\":51099,\"startupMs\":1347}",
+    "PASS hostLogHasNoImportErrors :: {\"log\":\"dsh web: http://127.0.0.1:51099/?token=<redacted>\\n\"}",
+    "PASS connectExchangesCookie :: {\"status\":302,\"setCookieCount\":1}",
+    "",
+    "PASS capabilitiesIncludeDocument :: {\"capabilityIds\":[\"children\",\"cycle\",\"phase\",\"milestone\",\"acceptance\",\"progress\",\"decision\",\"document\"]}",
+    "PASS seedCreated :: {\"parent\":\"ITM-1\",\"site\":\"ITM-2\",\"build\":\"ITM-3\",\"opening\":\"ITM-4\",\"doc\":\"ITM-5\",\"keepDto\":\"ITM-6\",\"actorAt\":\"ITM-7\",\"decision\":\"ITM-8\"}",
+    "PASS seedProgressDerived :: {\"done\":1,\"total\":3,\"ratio\":0.3333333333333333}",
+    "# seeded 8 Items",
+    "",
+    "PASS browserAuthenticated :: {\"cookieCount\":1}",
+    "PASS listViewShowsSeededItems :: {\"listIds\":[\"ITM-1\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\"]}",
+    "PASS listViewShowsTitles",
+    "PASS tableViewShowsSameItems :: {\"tableIds\":[\"ITM-1\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\"]}",
+    "PASS tableViewHasColumns",
+    "PASS tableViewFormatsUpdatedAt :: {\"sample\":\"是否采用方案 B？\\n\\t\\n待办\\n\\tITM-8\\t12-31\\n\\n事件带 actor 与 at\\n\\t\\n已完成\\n\\tITM-7\\t12-31\\n\\n保留 Wire DTO\\n\\t\\n待办\\n\\tITM-6\\t12-31\\n\\n远程契约迁移说明\\n\\t\\n待办\\n\\tITM-5\\t12-31\\n\\n试营业\\n\\t\\n已完成\\n\\tITM-4\\t12-31\\n\\n装修\\n\\t\\n进行中\\n\\tITM-3\\t12-31\\n\\n选址\\n\\t\\n待办\\n\\tITM-2\\t12-31\\n\\n开一家店\\n\\t\\n进\"}",
+    "PASS boardViewShowsSameItems :: {\"boardIds\":[\"ITM-1\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\"]}",
+    "PASS boardViewHasFourStatusColumns :: {\"boardColumns\":[\"canceled\",\"done\",\"in_progress\",\"open\"]}",
+    "PASS viewSwitchDoesNotRefetch :: {\"before\":1,\"after\":1}",
+    "PASS detailOpenedInMainPanel",
+    "PASS detailUrlSyncsItemQuery :: {\"url\":\"http://127.0.0.1:51099/?item=ITM-5\"}",
+    "PASS detailHeaderShowsTitleAndChips :: {\"headerText\":\"远程契约迁移说明\\n待办\\n\\nITM-5 · 更新于 12-31 21:39\\n\\n编号\\nITM-5\\n验收 0/2\\n决策 待回答 1\"}",
+    "PASS detailAsideHasThreeTabs :: {\"asideTabs\":[\"验收\",\"证据\",\"决策\"]}",
+    "PASS bodyEditAutosaved",
+    "PASS embeddedViewProjectedChildren :: {\"embedText\":\"嵌入视图\\n只读\\n来源：list({ parentId: ITM-5 })\\n列表\\n表格\\n看板\\n待办\\n(2)\\nITM-6\\n保留 Wire DTO\\n待办\\n更新于 12-31\\nITM-8\\n是否采用方案 B？\\n待办\\n更新于 12-31\\n已完成\\n(1)\\nITM-7\\n事件带 actor 与 at\\n已完成\\n更新于 12-31\"}",
+    "PASS embeddedViewShowsReadOnlySource",
+    "PASS documentBlocksPersistedViaRpc :: {\"itemId\":\"ITM-5\",\"rev\":3,\"blockCount\":3,\"blockTypes\":[\"paragraph\",\"paragraph\",\"matterItemView\"],\"embeddedProps\":{\"view\":\"list\",\"parentId\":\"ITM-5\",\"groupBy\":\"status\",\"sort\":{\"path\":\"createdAt\",\"dir\":\"asc\"},\"limit\":20},\"hasEditedText\":true}",
+    "PASS evidenceTabRenders",
+    "PASS decisionCardRendered :: {\"cardText\":\"等待你的回答\\n决策\\n\\n是否采用方案 B？\\n\\n方案 B 以服务端为准\\n\\n方案 A\\n方案 B\\n推荐\\n提交 Enter\"}",
+    "PASS decisionRecommendedPreselected",
+    "PASS decisionAnsweredInUiAndRpc :: {\"itemId\":\"ITM-8\",\"rev\":2,\"decision\":{\"kind\":\"decision\",\"state\":\"answered\",\"prompt\":\"方案 B 以服务端为准\",\"options\":[\"方案 A\",\"方案 B\"],\"recommended\":\"方案 B\",\"answer\":\"方案 B\"},\"cardText\":\"已回答\\n决策\\n\\n是否采用方案 B？\\n\\n方案 B 以服务端为准\\n\\n回答：方案 B\\n\\n回答于 12-31 21:39\"}",
+    "PASS decisionChipUpdatesAfterAnswer :: {\"header\":\"远程契约迁移说明\\n待办\\n\\nITM-5 · 更新于 12-31 21:39\\n\\n编号\\nITM-5\\n验收 0/2\\n决策 待回答 0\"}",
+    "PASS backReturnsToList",
+    "PASS browserHasNoPageErrors :: {\"pageErrors\":[]}",
+    "PASS browserHasNoConsoleErrors :: {\"consoleErrors\":[]}",
+    "PASS gifEncoded :: {\"bytes\":527047,\"durationSeconds\":18.9,\"encodedFrames\":189,\"endSeconds\":25.4,\"finalHoldSeconds\":2,\"fps\":10,\"height\":750,\"output\":\"/Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6/m3a-demo.gif\",\"sourceDurationSeconds\":25.4,\"sourceVideo\":\"/Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6/demo.mp4\",\"speed\":1.5,\"startSeconds\":0,\"width\":1200}",
+    "# gif encoded: /Users/dylan/projects/matter-v4/.playwright-mcp/m3a-wp6/m3a-demo.gif",
+    ""
+  ]
+}

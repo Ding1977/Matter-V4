@@ -46,6 +46,8 @@ export interface DetailAsideProps {
   readonly decisionStorage?: DecisionRememberStorage
   /** Session id used to associate decisions with the document. */
   readonly sessionId?: string
+  /** Called after a decision answer succeeds. */
+  readonly onDecisionAnswered?: (itemId: string, answer: string) => void
   /** Initially active tab; defaults to acceptance. */
   readonly initialTab?: DocumentAsideTab
 }
@@ -71,6 +73,7 @@ export function DetailAside({
   decisionClient,
   decisionStorage,
   sessionId,
+  onDecisionAnswered,
   initialTab = 'acceptance',
 }: DetailAsideProps): ReactNode {
   const [active, setActive] = useState<DocumentAsideTab>(initialTab)
@@ -115,6 +118,7 @@ export function DetailAside({
           {...(decisionClient === undefined ? {} : { client: decisionClient })}
           {...(decisionStorage === undefined ? {} : { storage: decisionStorage })}
           {...(sessionId === undefined ? {} : { sessionId })}
+          {...(onDecisionAnswered === undefined ? {} : { onAnswered: onDecisionAnswered })}
         />
       )
     }
