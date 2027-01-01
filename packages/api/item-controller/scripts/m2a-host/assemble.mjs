@@ -28,6 +28,9 @@ export const BOT_CONTROLLER_PACKAGE = '@matter/bot-controller'
 /** Client UI package linked into the profile for browser verification. */
 export const UI_MATTER_PACKAGE = '@matter/ui-matter'
 
+/** Verification-only scripted LLM adapter package mounted by M4 host verification. */
+export const SCRIPTED_LLM_PACKAGE = '@matter-verification/scripted-llm'
+
 /**
  * Patch layer that mounts the controller and registers its Typert contract.
  * @param options - optional browser plugin mounting.
@@ -48,6 +51,13 @@ export function hostPatchYaml(options = {}) {
     insert.push(
       '    - id: matter-bot-controller',
       "      name: '@matter/bot-controller/host'",
+      '      config: {}',
+    )
+  }
+  if (options.withScriptedLlm === true) {
+    insert.push(
+      '    - id: matter-scripted-llm',
+      `      name: '${SCRIPTED_LLM_PACKAGE}/host'`,
       '      config: {}',
     )
   }
@@ -85,7 +95,7 @@ export function hostPaths(root, profileName = PROFILE_NAME) {
  * @param options - repository root, isolation root, and profile name.
  * @returns absolute paths of the assembled profile.
  */
-export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false }) {
+export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false, withScriptedLlm = false }) {
   const controllerDir = join(repo, 'packages', 'api', 'item-controller')
   if (!existsSync(join(controllerDir, 'lib', 'host.js'))) {
     throw new Error(
@@ -104,9 +114,16 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
       `missing ${join(uiMatterDir, 'lib', 'client.js')}; build the browser bundle first: pnpm run build:client`,
     )
   }
+  const scriptedLlmDir = join(repo, 'default-workspace', 'verification', 'M4', 'scripted-llm-plugin')
+  if (withScriptedLlm && !existsSync(join(scriptedLlmDir, 'index.mjs'))) {
+    throw new Error(`missing ${join(scriptedLlmDir, 'index.mjs')}; M4 scripted LLM verification plugin is required`)
+  }
   const paths = hostPaths(root, profileName)
   for (const dir of [paths.profile, paths.workspace, paths.home]) rmSync(dir, { recursive: true, force: true })
   mkdirSync(join(paths.profile, 'node_modules', '@matter'), { recursive: true })
+  if (withScriptedLlm) {
+    mkdirSync(join(paths.profile, 'node_modules', '@matter-verification'), { recursive: true })
+  }
   mkdirSync(paths.home, { recursive: true })
   mkdirSync(paths.workspace, { recursive: true })
 
@@ -124,7 +141,7 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
     }, null, 2)}\n`,
   )
   writeFileSync(join(paths.profile, 'cordis.yml'), '[]\n')
-  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter, withBots }))
+  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter, withBots, withScriptedLlm }))
   symlinkSync(controllerDir, join(paths.profile, 'node_modules', '@matter', 'item-controller'), 'dir')
   if (withBots) {
     symlinkSync(botControllerDir, join(paths.profile, 'node_modules', '@matter', 'bot-controller'), 'dir')
@@ -132,12 +149,16 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
   if (withUiMatter) {
     symlinkSync(uiMatterDir, join(paths.profile, 'node_modules', '@matter', 'ui-matter'), 'dir')
   }
+  if (withScriptedLlm) {
+    symlinkSync(scriptedLlmDir, join(paths.profile, 'node_modules', '@matter-verification', 'scripted-llm'), 'dir')
+  }
 
   return {
     ...paths,
     controllerDir,
     ...(withBots ? { botControllerDir } : {}),
     ...(withUiMatter ? { uiMatterDir } : {}),
+    ...(withScriptedLlm ? { scriptedLlmDir } : {}),
   }
 }
 

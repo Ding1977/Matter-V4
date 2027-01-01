@@ -1,0 +1,47 @@
+# M4 WP3 isolated host bots verification (scenarios A-D)
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+root: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host
+
+profile: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/dsh-home/profiles/m2a
+scripted adapter: /Users/dylan/projects/matter-v4/default-workspace/verification/M4/scripted-llm-plugin
+
+# host booted on http://127.0.0.1:60888 in 830ms (launch token redacted)
+PASS hostStartup :: {"port":60888,"startupMs":830}
+PASS connectExchangesCookie :: {"status":302,"setCookieCount":1}
+
+PASS assignmentCapabilityListed :: {"count":12,"last":"assignment"}
+PASS scenarioA_createBot :: {"id":"BOT-1","name":"店员 Bot","description":"M4 WP3 verification bot","owner":"user:owner","folder":"clerk","preset":"default","provider":"matter-scripted","model":"scripted","createdAt":1798773416764,"updatedAt":1798773416764}
+PASS scenarioA_dispatchQueued :: {"runCreated":{"id":"RUN-1","itemId":"ITM-1","botId":"BOT-1","status":"queued","attempts":0,"maxAttempts":2,"instructions":"Complete the scenario A verification task.","evidence":[],"createdAt":1798773416772,"updatedAt":1798773416772},"itemCreatedStatus":"open"}
+PASS scenarioA_runSucceeded :: {"id":"RUN-1","itemId":"ITM-1","botId":"BOT-1","status":"succeeded","attempts":1,"maxAttempts":2,"instructions":"Complete the scenario A verification task.","evidence":[{"kind":"session","label":"会话记录","value":"matter-RUN-1-1"}],"createdAt":1798773416772,"updatedAt":1798773416835,"sessionId":"matter-RUN-1-1","summary":"M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary."}
+PASS scenarioA_itemLifecycle :: {"statuses":["open","in_progress","done"],"actors":["bot:BOT-1","bot:BOT-1"]}
+PASS scenarioA_itemEventActors :: {"createdActor":"user:owner","attachedActor":"user:owner","seqs":[1,2,3,4]}
+PASS scenarioA_runEventSequence :: {"kinds":["run/queued","run/started","run/succeeded"],"actors":["user:owner","bot:BOT-1","bot:BOT-1"]}
+PASS scenarioA_realDshSessionEvents :: {"types":["permission/preset","sandbox/mode","approval/policy","agent/inbox/spliced","turn/start","agent/inbox/spliced","step/start","system/message","user/message","user/message","request/header","request/context","session/title","session/title-llm-request","assistant/message","session/title","step/end","turn/end"],"userCount":2,"persisted":[{"file":"--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-1-1/session.v4.jsonl.zstd","bytes":13987}]}
+PASS scenarioA_timelineThreeSources :: {"entryCount":25,"counts":{"item":4,"run":3,"session":18}}
+
+PASS scenarioB_retrySucceeded :: {"id":"RUN-2","itemId":"ITM-2","botId":"BOT-1","status":"succeeded","attempts":2,"maxAttempts":2,"instructions":"Complete this task [m4:fail-once]","evidence":[{"kind":"session","label":"会话记录","value":"matter-RUN-2-2"}],"createdAt":1798773416913,"updatedAt":1798773417004,"sessionId":"matter-RUN-2-2","error":{"code":"worker/failed","message":"turn failed: matter-scripted: simulated model failure"},"summary":"M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary."}
+PASS scenarioB_runEventsRetry :: {"kinds":["run/queued","run/started","run/failed","run/queued","run/started","run/succeeded"],"attempts":[1,1,1,2,2,2],"failed":{"actor":"bot:BOT-1","at":1798773416960,"attempt":1,"sessionId":"matter-RUN-2-1","error":{"code":"worker/failed","message":"turn failed: matter-scripted: simulated model failure"},"willRetry":true}}
+PASS scenarioB_itemNotReopenedOnRetry :: {"statuses":["in_progress","done"]}
+PASS scenarioB_twoSessionsPersisted :: {"first":{"types":["permission/preset","sandbox/mode","approval/policy","agent/inbox/spliced","turn/start","agent/inbox/spliced","step/start","system/message","user/message","user/message","request/header","request/context","session/title","session/title-llm-request","assistant/attempt","step/end","turn/end","session/title"],"persisted":[{"file":"--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-1/session.v4.jsonl.zstd","bytes":13953}],"turnEnds":[{"seq":16,"reason":"error","error":{"message":"matter-scripted: simulated model failure","code":"SCRIPTED_FAILURE"}}]},"second":{"types":["permission/preset","sandbox/mode","approval/policy","agent/inbox/spliced","turn/start","agent/inbox/spliced","step/start","system/message","user/message","user/message","request/header","request/context","session/title","session/title-llm-request","assistant/message","session/title","step/end","turn/end"],"persisted":[{"file":"--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-2/session.v4.jsonl.zstd","bytes":13987}],"turnEnds":[{"seq":17,"reason":"completed","error":null}]}}
+PASS scenarioB_timelineThreeSources :: {"entryCount":46}
+
+PASS scenarioC_escalated :: {"run":{"id":"RUN-3","itemId":"ITM-3","botId":"BOT-1","status":"escalated","attempts":2,"maxAttempts":2,"instructions":"This task always fails [m4:fail-always]","evidence":[],"createdAt":1798773417034,"updatedAt":1798773417120,"sessionId":"matter-RUN-3-2","error":{"code":"worker/failed","message":"turn failed: matter-scripted: simulated model failure"},"escalationItemId":"ITM-4"},"itemStatus":"in_progress"}
+PASS scenarioC_runEventsEscalation :: {"kinds":["run/queued","run/started","run/failed","run/queued","run/started","run/failed","run/escalated"],"failed":[{"actor":"bot:BOT-1","at":1798773417074,"attempt":1,"sessionId":"matter-RUN-3-1","error":{"code":"worker/failed","message":"turn failed: matter-scripted: simulated model failure"},"willRetry":true},{"actor":"bot:BOT-1","at":1798773417120,"attempt":2,"sessionId":"matter-RUN-3-2","error":{"code":"worker/failed","message":"turn failed: matter-scripted: simulated model failure"},"willRetry":false}]}
+PASS scenarioC_decisionItemShape :: {"id":"ITM-4","title":"升级：M4 scenario C: escalation decision","fields":{"kind":"decision","state":"open","prompt":"ITM-3 的执行失败：worker/failed turn failed: matter-scripted: simulated model failure（run: RUN-3, session: matter-RUN-3-2）","options":["retry","cancel"],"recommended":"retry","sessionId":"matter-RUN-3-2"},"parentId":null}
+PASS scenarioC_decisionCreatedByBot :: {"createdActor":"bot:BOT-1","kinds":["item/created"]}
+PASS scenarioC_needsYouQueueBeforeAnswer :: {"ids":["ITM-4"]}
+PASS scenarioC_answerClearsQueue :: {"answered":{"kind":"decision","state":"answered","prompt":"ITM-3 的执行失败：worker/failed turn failed: matter-scripted: simulated model failure（run: RUN-3, session: matter-RUN-3-2）","options":["retry","cancel"],"recommended":"retry","answer":"retry","sessionId":"matter-RUN-3-2"},"openQueueAfter":[],"historyQueue":["ITM-4"],"answerActor":"user:owner"}
+PASS scenarioC_failedSessionsPersisted :: {"first":{"types":["permission/preset","sandbox/mode","approval/policy","agent/inbox/spliced","turn/start","agent/inbox/spliced","step/start","system/message","user/message","user/message","request/header","request/context","session/title","session/title-llm-request","assistant/attempt","step/end","turn/end"],"persisted":[{"file":"--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-3-1/session.v4.jsonl.zstd","bytes":13735}]},"second":{"types":["permission/preset","sandbox/mode","approval/policy","agent/inbox/spliced","turn/start","agent/inbox/spliced","step/start","system/message","user/message","user/message","request/header","request/context","session/title","session/title-llm-request","assistant/attempt","step/end","turn/end"],"persisted":[{"file":"--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-3-2/session.v4.jsonl.zstd","bytes":13735}]}}
+PASS scenarioC_timelineThreeSources :: {"entryCount":44}
+
+PASS scenarioD_createBotActorStripped :: {"bot":{"id":"BOT-2","name":"Spoof target Bot","owner":"user:owner","folder":"spoof-target","preset":"default","provider":"matter-scripted","model":"scripted","createdAt":1798773417158,"updatedAt":1798773417158},"created":{"actor":"user:owner","at":1798773417158,"name":"Spoof target Bot","folder":"spoof-target","preset":"default"}}
+PASS scenarioD_assignAndDispatchStripActor :: {"assignee":"BOT-1","runCreatedBotId":"BOT-1","runBotId":"BOT-1","sessionId":"matter-RUN-4-1"}
+PASS scenarioD_eventActorsAreServerDerived :: {"created":"user:owner","attached":"user:owner","queued":"user:owner","started":"bot:BOT-1","succeeded":"bot:BOT-1"}
+PASS scenarioD_noNonBotPathProducesBotActor :: {"violations":[],"bot2ActorCount":0}
+PASS scenarioD_timelineThreeSources :: {"entryCount":25}
+PASS hostAliveAtEnd :: {}
+PASS hostStopped :: {"code":0,"signal":null}
+PASS isolatedRootCleaned :: {"root":"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host"}
+
+M4 summary: 32/32 checks passed, ok=true

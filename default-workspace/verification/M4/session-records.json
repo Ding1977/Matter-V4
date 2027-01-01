@@ -1,0 +1,378 @@
+{
+  "generatedAt": "2027-01-01T03:16:57.384Z",
+  "sessions": {
+    "a": {
+      "sessionId": "matter-RUN-1-1",
+      "eventCount": 18,
+      "lastSeq": 17,
+      "types": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/message",
+        "session/title",
+        "step/end",
+        "turn/end"
+      ],
+      "userMessages": [
+        {
+          "seq": 8,
+          "time": 1798773416811,
+          "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-1\n标题：M4 scenario A: bot completes an Item\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario A verification task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
+        },
+        {
+          "seq": 9,
+          "time": 1798773416812,
+          "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
+        }
+      ],
+      "assistantMessages": [
+        {
+          "seq": 14,
+          "time": 1798773416827,
+          "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
+          "provider": "matter-scripted",
+          "model": "scripted"
+        }
+      ],
+      "assistantAttempts": [],
+      "turnEnds": [
+        {
+          "seq": 17,
+          "reason": "completed",
+          "error": null
+        }
+      ],
+      "persistedFiles": [
+        {
+          "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-1-1/session.v4.jsonl.zstd",
+          "bytes": 13987
+        }
+      ]
+    },
+    "b1": {
+      "sessionId": "matter-RUN-2-1",
+      "eventCount": 18,
+      "lastSeq": 17,
+      "types": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/attempt",
+        "step/end",
+        "turn/end",
+        "session/title"
+      ],
+      "userMessages": [
+        {
+          "seq": 8,
+          "time": 1798773416935,
+          "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
+        },
+        {
+          "seq": 9,
+          "time": 1798773416935,
+          "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
+        }
+      ],
+      "assistantMessages": [],
+      "assistantAttempts": [
+        {
+          "seq": 14,
+          "time": 1798773416948,
+          "finish": {
+            "kind": "error",
+            "code": "SCRIPTED_FAILURE",
+            "message": "matter-scripted: simulated model failure"
+          }
+        }
+      ],
+      "turnEnds": [
+        {
+          "seq": 16,
+          "reason": "error",
+          "error": {
+            "message": "matter-scripted: simulated model failure",
+            "code": "SCRIPTED_FAILURE"
+          }
+        }
+      ],
+      "persistedFiles": [
+        {
+          "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-1/session.v4.jsonl.zstd",
+          "bytes": 13953
+        }
+      ]
+    },
+    "b2": {
+      "sessionId": "matter-RUN-2-2",
+      "eventCount": 18,
+      "lastSeq": 17,
+      "types": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/message",
+        "session/title",
+        "step/end",
+        "turn/end"
+      ],
+      "userMessages": [
+        {
+          "seq": 8,
+          "time": 1798773416984,
+          "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
+        },
+        {
+          "seq": 9,
+          "time": 1798773416984,
+          "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
+        }
+      ],
+      "assistantMessages": [
+        {
+          "seq": 14,
+          "time": 1798773416997,
+          "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
+          "provider": "matter-scripted",
+          "model": "scripted"
+        }
+      ],
+      "assistantAttempts": [],
+      "turnEnds": [
+        {
+          "seq": 17,
+          "reason": "completed",
+          "error": null
+        }
+      ],
+      "persistedFiles": [
+        {
+          "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-2/session.v4.jsonl.zstd",
+          "bytes": 13987
+        }
+      ]
+    },
+    "c1": {
+      "sessionId": "matter-RUN-3-1",
+      "eventCount": 17,
+      "lastSeq": 16,
+      "types": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/attempt",
+        "step/end",
+        "turn/end"
+      ],
+      "userMessages": [
+        {
+          "seq": 8,
+          "time": 1798773417057,
+          "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
+        },
+        {
+          "seq": 9,
+          "time": 1798773417057,
+          "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
+        }
+      ],
+      "assistantMessages": [],
+      "assistantAttempts": [
+        {
+          "seq": 14,
+          "time": 1798773417067,
+          "finish": {
+            "kind": "error",
+            "code": "SCRIPTED_FAILURE",
+            "message": "matter-scripted: simulated model failure"
+          }
+        }
+      ],
+      "turnEnds": [
+        {
+          "seq": 16,
+          "reason": "error",
+          "error": {
+            "message": "matter-scripted: simulated model failure",
+            "code": "SCRIPTED_FAILURE"
+          }
+        }
+      ],
+      "persistedFiles": [
+        {
+          "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-3-1/session.v4.jsonl.zstd",
+          "bytes": 13735
+        }
+      ]
+    },
+    "c2": {
+      "sessionId": "matter-RUN-3-2",
+      "eventCount": 17,
+      "lastSeq": 16,
+      "types": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/attempt",
+        "step/end",
+        "turn/end"
+      ],
+      "userMessages": [
+        {
+          "seq": 8,
+          "time": 1798773417100,
+          "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
+        },
+        {
+          "seq": 9,
+          "time": 1798773417100,
+          "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
+        }
+      ],
+      "assistantMessages": [],
+      "assistantAttempts": [
+        {
+          "seq": 14,
+          "time": 1798773417114,
+          "finish": {
+            "kind": "error",
+            "code": "SCRIPTED_FAILURE",
+            "message": "matter-scripted: simulated model failure"
+          }
+        }
+      ],
+      "turnEnds": [
+        {
+          "seq": 16,
+          "reason": "error",
+          "error": {
+            "message": "matter-scripted: simulated model failure",
+            "code": "SCRIPTED_FAILURE"
+          }
+        }
+      ],
+      "persistedFiles": [
+        {
+          "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-3-2/session.v4.jsonl.zstd",
+          "bytes": 13735
+        }
+      ]
+    },
+    "d": {
+      "sessionId": "matter-RUN-4-1",
+      "eventCount": 18,
+      "lastSeq": 17,
+      "types": [
+        "permission/preset",
+        "sandbox/mode",
+        "approval/policy",
+        "agent/inbox/spliced",
+        "turn/start",
+        "agent/inbox/spliced",
+        "step/start",
+        "system/message",
+        "user/message",
+        "user/message",
+        "request/header",
+        "request/context",
+        "session/title",
+        "session/title-llm-request",
+        "assistant/message",
+        "session/title",
+        "step/end",
+        "turn/end"
+      ],
+      "userMessages": [
+        {
+          "seq": 8,
+          "time": 1798773417179,
+          "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-5\n标题：M4 scenario D: spoof resistance\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario D task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
+        },
+        {
+          "seq": 9,
+          "time": 1798773417180,
+          "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
+        }
+      ],
+      "assistantMessages": [
+        {
+          "seq": 14,
+          "time": 1798773417192,
+          "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
+          "provider": "matter-scripted",
+          "model": "scripted"
+        }
+      ],
+      "assistantAttempts": [],
+      "turnEnds": [
+        {
+          "seq": 17,
+          "reason": "completed",
+          "error": null
+        }
+      ],
+      "persistedFiles": [
+        {
+          "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-4-1/session.v4.jsonl.zstd",
+          "bytes": 13952
+        }
+      ]
+    }
+  }
+}
