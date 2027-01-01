@@ -10,7 +10,7 @@
  * Re-running the assembler rebuilds the profile directory from scratch, so the
  * verification always starts from a clean host state.
  *
- * Usage: node assemble.mjs [--root <dir>] [--repo <dir>] [--plugin <pkg>]... [--disable-plugin <pkg>]...
+ * Usage: node assemble.mjs [--root <dir>] [--repo <dir>] [--plugin <pkg>]... [--plugin-config <pkg>=<json>]... [--disable-plugin <pkg>]...
  */
 import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -63,6 +63,7 @@ export function pluginRowId(packageName) {
  */
 export function hostPatchYaml(options = {}) {
   const plugins = options.plugins ?? []
+  const pluginConfigs = options.pluginConfigs ?? {}
   const disabledPlugins = options.disabledPlugins ?? []
   const packages = [
     "      - '@deepseek-ai/dsh-file-reference'",
@@ -115,6 +116,12 @@ export function hostPatchYaml(options = {}) {
       `      name: '${UI_MATTER_PACKAGE}'`,
     )
   }
+  for (const [plugin, config] of Object.entries(pluginConfigs)) {
+    rows.push(
+      `- id: ${pluginRowId(plugin)}`,
+      `  config: ${JSON.stringify(config)}`,
+    )
+  }
   for (const plugin of disabledPlugins) {
     rows.push(
       `- id: ${pluginRowId(plugin)}`,
@@ -139,7 +146,7 @@ export function hostPaths(root, profileName = PROFILE_NAME) {
  * @param options - repository root, isolation root, and profile name.
  * @returns absolute paths of the assembled profile.
  */
-export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false, withExternal = false, withScriptedLlm = false, plugins = [], disabledPlugins = [] }) {
+export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false, withExternal = false, withScriptedLlm = false, plugins = [], pluginConfigs = {}, disabledPlugins = [] }) {
   const controllerDir = join(repo, 'packages', 'api', 'item-controller')
   if (!existsSync(join(controllerDir, 'lib', 'host.js'))) {
     throw new Error(
@@ -212,7 +219,7 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
   writeFileSync(join(paths.profile, 'cordis.yml'), '[]\n')
   writeFileSync(
     join(paths.profile, 'cordis.patch.yml'),
-    hostPatchYaml({ withUiMatter, withBots, withExternal, withScriptedLlm, plugins, disabledPlugins }),
+    hostPatchYaml({ withUiMatter, withBots, withExternal, withScriptedLlm, plugins, pluginConfigs, disabledPlugins }),
   )
   symlinkSync(controllerDir, join(paths.profile, 'node_modules', '@matter', 'item-controller'), 'dir')
   if (withBots) {
@@ -257,14 +264,28 @@ function main(argv) {
   let repo = resolve(scriptsDir, '..', '..', '..', '..', '..')
   let root = join(process.env.TMPDIR ?? '/tmp', 'm2a-host')
   const plugins = []
+  const pluginConfigs = {}
   const disabledPlugins = []
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--root' && argv[i + 1] !== undefined) root = resolve(argv[++i])
     else if (argv[i] === '--repo' && argv[i + 1] !== undefined) repo = resolve(argv[++i])
     else if (argv[i] === '--plugin' && argv[i + 1] !== undefined) plugins.push(argv[++i])
+    else if (argv[i] === '--plugin-config' && argv[i + 1] !== undefined) {
+      const spec = argv[++i]
+      const separator = spec.indexOf('=')
+      if (separator < 1) throw new Error(`invalid --plugin-config ${spec}; expected <pkg>=<json>`)
+      const plugin = spec.slice(0, separator)
+      let config
+      try {
+        config = JSON.parse(spec.slice(separator + 1))
+      } catch {
+        throw new Error(`invalid --plugin-config JSON for ${plugin}`)
+      }
+      pluginConfigs[plugin] = config
+    }
     else if (argv[i] === '--disable-plugin' && argv[i + 1] !== undefined) disabledPlugins.push(argv[++i])
   }
-  const assembled = assembleHost({ root, repo, plugins, disabledPlugins })
+  const assembled = assembleHost({ root, repo, plugins, pluginConfigs, disabledPlugins })
   console.log(JSON.stringify(assembled, null, 2))
 }
 

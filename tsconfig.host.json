@@ -37,6 +37,9 @@
       "@matter/plugin-notifications": [
         "./packages/plugins/notifications/src/index.ts"
       ],
+      "@matter/plugin-integration": [
+        "./packages/plugins/integration/src/index.ts"
+      ],
       "@deepseek-ai/dsh-typert-protocol": [
         "./packages/api/item-controller/typert-protocol-shim.d.ts"
       ]
@@ -64,6 +67,9 @@
     },
     {
       "path": "./packages/plugins/notifications"
+    },
+    {
+      "path": "./packages/plugins/integration"
     }
   ]
 }
