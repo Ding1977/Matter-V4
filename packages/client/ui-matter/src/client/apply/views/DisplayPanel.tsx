@@ -1,7 +1,8 @@
 /**
- * Display settings panel: grouping, sorting with direction, visible property
- * chips, compact density, and display reset. Dropdowns, switches, and pills use
- * the official DSH primitives.
+ * Display settings panel: grouping, sorting with direction, empty groups,
+ * compact density, list row property chips (or table/board property chips for
+ * other views), and display reset. Dropdowns, switches, and pills use the
+ * official DSH primitives.
  *
  * @module @matter/ui-matter/client/apply/views/DisplayPanel
  */
@@ -16,17 +17,24 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { CapabilityDescriptor, MatterViewState, ViewGroupBy } from '../../contract/index.ts'
 import {
+  LIST_PROPERTY_ORDER,
   resetDisplay,
   setCompact,
   setGroupBy,
+  setShowEmptyGroups,
   setSort,
+  toggleListProperty,
   toggleProperty,
   toggleSortDir,
   type TableColumnModel,
 } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
 import { SelectMenu } from './SelectMenu.tsx'
-import { capabilityFieldOptions, fieldLabel } from './view-helpers.tsx'
+import {
+  capabilityFieldOptions,
+  fieldLabel,
+  listPropertyLabel,
+} from './view-helpers.tsx'
 import css from './panels.module.css'
 
 /** Props the display panel receives. */
@@ -71,6 +79,7 @@ export function DisplayPanel({
       .map(option => ({ value: option.value, label: option.label })),
   ]
   const sortDirLabel = state.sort.dir === 'desc' ? t('display.sort_desc') : t('display.sort_asc')
+  const listMode = state.view === 'list'
 
   return (
     <div className={css.panel} data-matter-panel="display">
@@ -111,6 +120,14 @@ export function DisplayPanel({
           </div>
         </div>
         <div className={css.row}>
+          <span className={css.rowLabel}>{t('display.show_empty_groups')}</span>
+          <Switch
+            checked={state.showEmptyGroups}
+            label={t('display.show_empty_groups')}
+            onChange={(next) => { onChange(setShowEmptyGroups(state, next)) }}
+          />
+        </div>
+        <div className={css.row}>
           <span className={css.rowLabel}>{t('display.compact')}</span>
           <Switch
             checked={state.compact}
@@ -122,21 +139,38 @@ export function DisplayPanel({
       <div className={css.section}>
         <h3 className={css.sectionTitle}>{t('display.properties')}</h3>
         <div className={css.chips}>
-          {columns.map(column => {
-            const active = state.properties.includes(column.path)
-            const label = fieldLabel(t, column.path, column.label)
-            return (
-              <Pill
-                key={column.path}
-                active={active}
-                aria-pressed={active}
-                className={css.propChip}
-                onClick={() => { onChange(toggleProperty(state, column.path)) }}
-              >
-                {label}
-              </Pill>
-            )
-          })}
+          {listMode
+            ? LIST_PROPERTY_ORDER.map(id => {
+              const active = state.listProperties.includes(id)
+              return (
+                <Pill
+                  key={id}
+                  active={active}
+                  aria-pressed={active}
+                  data-list-property={id}
+                  className={css.propChip}
+                  onClick={() => { onChange(toggleListProperty(state, id)) }}
+                >
+                  {listPropertyLabel(t, id)}
+                </Pill>
+              )
+            })
+            : columns.map(column => {
+              const active = state.properties.includes(column.path)
+              const label = fieldLabel(t, column.path, column.label)
+              return (
+                <Pill
+                  key={column.path}
+                  active={active}
+                  aria-pressed={active}
+                  data-property-chip={column.path}
+                  className={css.propChip}
+                  onClick={() => { onChange(toggleProperty(state, column.path)) }}
+                >
+                  {label}
+                </Pill>
+              )
+            })}
         </div>
       </div>
       <div className={css.footer}>

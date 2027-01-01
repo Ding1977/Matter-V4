@@ -39,6 +39,7 @@ import type {
   UpdatePatch,
 } from '../contract/index.ts'
 import { RemoteClientError, type MatterExternalClient } from './remote-client.ts'
+import { matchesFieldPredicate, readItemField } from './view-state.ts'
 
 /** Optional seed data for a mock client instance. */
 export interface MockItemClientSeed {
@@ -181,9 +182,10 @@ function defaultSeedItems(): Item[] {
       createdAt: 1,
       updatedAt: 1,
       parentId: null,
-      capabilities: ['children', 'milestone', 'progress'],
+      capabilities: ['children', 'milestone', 'progress', 'schedule'],
       fields: {
         milestone: { title: 'M1', targetDate: '2026-01-15' },
+        schedule: { start: '2027-01-02', end: '2027-01-08' },
       },
     },
     {
@@ -211,6 +213,55 @@ function defaultSeedItems(): Item[] {
       fields: {
         assignment: { assignee: 'BOT-1' },
       },
+    },
+    {
+      id: 'ITM-4',
+      title: '接入远程契约的 SSE 重放',
+      status: 'backlog',
+      rev: 1,
+      createdAt: 4,
+      updatedAt: 4,
+      parentId: null,
+      capabilities: ['schedule', 'assignment'],
+      fields: {
+        schedule: { start: '2027-01-05', end: '2027-01-12' },
+        assignment: { assignee: 'BOT-2' },
+      },
+    },
+    {
+      id: 'ITM-5',
+      title: '招牌与菜单设计',
+      status: 'in_review',
+      rev: 1,
+      createdAt: 5,
+      updatedAt: 5,
+      parentId: null,
+      capabilities: ['schedule'],
+      fields: {
+        schedule: { start: '2027-01-09', end: '2027-01-15' },
+      },
+    },
+    {
+      id: 'ITM-6',
+      title: '旧方案',
+      status: 'canceled',
+      rev: 1,
+      createdAt: 6,
+      updatedAt: 6,
+      parentId: null,
+      capabilities: [],
+      fields: {},
+    },
+    {
+      id: 'ITM-7',
+      title: '重复条目',
+      status: 'duplicate',
+      rev: 1,
+      createdAt: 7,
+      updatedAt: 7,
+      parentId: null,
+      capabilities: [],
+      fields: {},
     },
   ]
 }
@@ -245,8 +296,10 @@ function isStatus(value: unknown): value is ItemStatus {
   return typeof value === 'string' && (ITEM_STATUSES as readonly string[]).includes(value)
 }
 
-function unknownFieldError(capabilityId: string, field: string): Error {
-  return new Error(`field ${capabilityId}.${field} is not declared`)
+function unknownFieldError(capabilityId: string, field: string): RemoteClientError {
+  return new RemoteClientError('item/invalid', `field ${capabilityId}.${field} is not declared`, {
+    details: { capabilityId, field },
+  })
 }
 
 function validateNumberField(
@@ -257,13 +310,19 @@ function validateNumberField(
 ): void {
   if (definition.type !== 'number') return
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new Error(`field ${capabilityId}.${field} must be a finite number`)
+    throw new RemoteClientError('item/invalid', `field ${capabilityId}.${field} must be a finite number`, {
+      details: { capabilityId, field },
+    })
   }
   if (definition.min !== undefined && value < definition.min) {
-    throw new Error(`field ${capabilityId}.${field} must be >= ${String(definition.min)}`)
+    throw new RemoteClientError('item/invalid', `field ${capabilityId}.${field} must be >= ${String(definition.min)}`, {
+      details: { capabilityId, field },
+    })
   }
   if (definition.max !== undefined && value > definition.max) {
-    throw new Error(`field ${capabilityId}.${field} must be <= ${String(definition.max)}`)
+    throw new RemoteClientError('item/invalid', `field ${capabilityId}.${field} must be <= ${String(definition.max)}`, {
+      details: { capabilityId, field },
+    })
   }
 }
 
@@ -284,7 +343,11 @@ function validateValues(
     if (result[field] === undefined) {
       const fallback = (definition as FieldDef).default
       if (fallback !== undefined) result[field] = Array.isArray(fallback) ? [...fallback] : fallback
-      else if (definition.required === true) throw new Error(`field ${capabilityId}.${field} is required`)
+      else if (definition.required === true) {
+        throw new RemoteClientError('item/invalid', `field ${capabilityId}.${field} is required`, {
+          details: { capabilityId, field },
+        })
+      }
     }
   }
   return result
@@ -304,9 +367,54 @@ function compareItems(left: Item, right: Item): number {
   return left.id.localeCompare(right.id)
 }
 
+type MockSortValue = string | number | boolean | null | undefined
+
+function compareMockSortValues(
+  left: MockSortValue,
+  right: MockSortValue,
+  dir: 'asc' | 'desc',
+): number {
+  const leftMissing = left === undefined || left === null
+  const rightMissing = right === undefined || right === null
+  if (leftMissing && rightMissing) return 0
+  if (leftMissing) return 1
+  if (rightMissing) return -1
+  let order: number
+  if (typeof left === 'number' && typeof right === 'number') {
+    order = left - right
+  } else {
+    const a = left as never
+    const b = right as never
+    if (a < b) order = -1
+    else if (a > b) order = 1
+    else order = 0
+  }
+  return dir === 'desc' ? -order : order
+}
+
+function orderMockItems(matching: Item[], orderBy: readonly { readonly path: string; readonly dir: 'asc' | 'desc' }[]): void {
+  matching.sort((left, right) => {
+    for (const key of orderBy) {
+      const order = compareMockSortValues(
+        readItemField(left, key.path) as MockSortValue,
+        readItemField(right, key.path) as MockSortValue,
+        key.dir,
+      )
+      if (order !== 0) return order
+    }
+    return left.id.localeCompare(right.id)
+  })
+}
+
+interface MockCreateRecord {
+  readonly signature: string
+  readonly item: Item
+}
+
 class MemoryItemClient implements ItemClient {
   private readonly items = new Map<string, Item>()
   private readonly descriptors = new Map<string, CapabilityDescriptor>()
+  private readonly requests = new Map<string, MockCreateRecord>()
   private nextId: number
   private readonly now: () => number
 
@@ -341,12 +449,21 @@ class MemoryItemClient implements ItemClient {
         && !requiredCapabilities.every(capabilityId => item.capabilities.includes(capabilityId))) {
         return false
       }
+      if (query.where !== undefined && !query.where.every(condition => matchesFieldPredicate(item, condition))) {
+        return false
+      }
       return true
     })
-    matching.sort(compareItems)
+    if (query.orderBy !== undefined && query.orderBy.length > 0) {
+      orderMockItems(matching, query.orderBy)
+    } else {
+      matching.sort(compareItems)
+    }
     if (query.limit !== undefined) {
       if (!Number.isInteger(query.limit) || query.limit < 1 || query.limit > 500) {
-        throw new Error('limit must be an integer between 1 and 500')
+        throw new RemoteClientError('item/invalid', 'limit must be an integer between 1 and 500', {
+          details: { field: 'limit' },
+        })
       }
       matching = matching.slice(0, query.limit)
     }
@@ -355,12 +472,37 @@ class MemoryItemClient implements ItemClient {
   }
 
   async create(input: CreateInput): Promise<Item> {
+    const signature = JSON.stringify({
+      title: input.title,
+      status: input.status ?? 'todo',
+      parentId: input.parentId ?? null,
+      capabilities: input.capabilities ?? [],
+      fields: input.fields ?? {},
+      actor: input.actor,
+    })
+    if (input.requestId !== undefined) {
+      const existing = this.requests.get(input.requestId)
+      if (existing !== undefined) {
+        if (existing.signature !== signature) {
+          throw new RemoteClientError('item/conflict', `Item ${existing.item.id} revision conflict`, {
+            details: { itemId: existing.item.id, rev: existing.item.rev },
+          })
+        }
+        return cloneItem(existing.item)
+      }
+    }
     this.checkTitle(input.title)
     const status: ItemStatus = input.status ?? 'todo'
-    if (!isStatus(status)) throw new Error(`unknown status ${String(status)}`)
+    if (!isStatus(status)) {
+      throw new RemoteClientError('item/invalid', `unknown status ${String(status)}`, {
+        details: { field: 'status', reason: `unknown status ${String(status)}` },
+      })
+    }
     const parentId = input.parentId ?? null
     if (parentId !== null && !this.items.has(parentId)) {
-      throw new Error(`parent Item ${parentId} does not exist`)
+      throw new RemoteClientError('item/parent-not-found', `parent Item ${parentId} does not exist`, {
+        details: { parentId },
+      })
     }
 
     const capabilities: string[] = []
@@ -368,20 +510,30 @@ class MemoryItemClient implements ItemClient {
       if (!capabilities.includes(capabilityId)) capabilities.push(capabilityId)
     }
     for (const capabilityId of capabilities) {
-      if (!this.descriptors.has(capabilityId)) throw new Error(`unknown capability ${capabilityId}`)
+      if (!this.descriptors.has(capabilityId)) {
+        throw new RemoteClientError('capability/unknown', `unknown capability ${capabilityId}`, {
+          details: { capabilityId },
+        })
+      }
     }
     for (const capabilityId of capabilities) {
       const descriptor = this.descriptors.get(capabilityId)
       for (const dependency of descriptor?.dependsOn ?? []) {
         if (!capabilities.includes(dependency)) {
-          throw new Error(`capability ${capabilityId} requires ${dependency}`)
+          throw new RemoteClientError('capability/dependency-missing', `capability ${capabilityId} requires ${dependency}`, {
+            details: { capabilityId, missing: [dependency] },
+          })
         }
       }
     }
 
     const inputFields = input.fields ?? {}
     for (const key of Object.keys(inputFields)) {
-      if (!capabilities.includes(key)) throw new Error(`capability ${key} is not attached`)
+      if (!capabilities.includes(key)) {
+        throw new RemoteClientError('item/invalid', `capability ${key} is not attached`, {
+          details: { field: 'fields' },
+        })
+      }
     }
     const fields: Record<string, Record<string, unknown>> = {}
     for (const capabilityId of capabilities) {
@@ -403,14 +555,21 @@ class MemoryItemClient implements ItemClient {
     }
     this.nextId += 1
     this.items.set(item.id, cloneItem(item))
+    if (input.requestId !== undefined) {
+      this.requests.set(input.requestId, { signature, item: cloneItem(item) })
+    }
     return cloneItem(item)
   }
 
   async update(id: string, patch: UpdatePatch): Promise<Item> {
     const item = this.items.get(id)
-    if (item === undefined) throw new Error(`Item ${id} not found`)
+    if (item === undefined) {
+      throw new RemoteClientError('item/not-found', `Item ${id} not found`, { details: { itemId: id } })
+    }
     if (patch.expectedRev !== undefined && patch.expectedRev !== item.rev) {
-      throw new Error(`Item ${id} revision conflict`)
+      throw new RemoteClientError('item/conflict', `Item ${id} revision conflict`, {
+        details: { itemId: id, rev: item.rev },
+      })
     }
 
     let title = item.title
@@ -420,9 +579,15 @@ class MemoryItemClient implements ItemClient {
     }
     let status = item.status
     if (patch.status !== undefined && patch.status !== item.status) {
-      if (!isStatus(patch.status)) throw new Error(`unknown status ${String(patch.status)}`)
+      if (!isStatus(patch.status)) {
+        throw new RemoteClientError('item/invalid', `unknown status ${String(patch.status)}`, {
+          details: { field: 'status' },
+        })
+      }
       if (!ALLOWED_TRANSITIONS[item.status].includes(patch.status)) {
-        throw new Error(`invalid status transition ${item.status} -> ${patch.status}`)
+        throw new RemoteClientError('item/transition-invalid', `invalid status transition ${item.status} -> ${patch.status}`, {
+          details: { itemId: id, from: item.status, to: patch.status },
+        })
       }
       status = patch.status
     }
@@ -439,13 +604,25 @@ class MemoryItemClient implements ItemClient {
 
   async attach(id: string, capabilityId: string, input: AttachInput): Promise<Item> {
     const item = this.items.get(id)
-    if (item === undefined) throw new Error(`Item ${id} not found`)
+    if (item === undefined) {
+      throw new RemoteClientError('item/not-found', `Item ${id} not found`, { details: { itemId: id } })
+    }
     const descriptor = this.descriptors.get(capabilityId)
-    if (descriptor === undefined) throw new Error(`unknown capability ${capabilityId}`)
-    if (item.capabilities.includes(capabilityId)) throw new Error(`capability ${capabilityId} already attached`)
+    if (descriptor === undefined) {
+      throw new RemoteClientError('capability/unknown', `unknown capability ${capabilityId}`, {
+        details: { capabilityId },
+      })
+    }
+    if (item.capabilities.includes(capabilityId)) {
+      throw new RemoteClientError('capability/already-attached', `capability ${capabilityId} already attached`, {
+        details: { itemId: id, capabilityId },
+      })
+    }
     for (const dependency of descriptor.dependsOn ?? []) {
       if (!item.capabilities.includes(dependency)) {
-        throw new Error(`capability ${capabilityId} requires ${dependency}`)
+        throw new RemoteClientError('capability/dependency-missing', `capability ${capabilityId} requires ${dependency}`, {
+          details: { capabilityId, missing: [dependency] },
+        })
       }
     }
     const values = validateValues(capabilityId, descriptor, input.values ?? {})
@@ -462,13 +639,23 @@ class MemoryItemClient implements ItemClient {
 
   async detach(id: string, capabilityId: string, _input: DetachInput): Promise<Item> {
     const item = this.items.get(id)
-    if (item === undefined) throw new Error(`Item ${id} not found`)
-    if (!item.capabilities.includes(capabilityId)) throw new Error(`capability ${capabilityId} not attached`)
+    if (item === undefined) {
+      throw new RemoteClientError('item/not-found', `Item ${id} not found`, { details: { itemId: id } })
+    }
+    if (!item.capabilities.includes(capabilityId)) {
+      throw new RemoteClientError('capability/not-attached', `capability ${capabilityId} not attached`, {
+        details: { itemId: id, capabilityId },
+      })
+    }
     const usedBy = item.capabilities.filter(attachedId => {
       if (attachedId === capabilityId) return false
       return this.descriptors.get(attachedId)?.dependsOn?.includes(capabilityId) === true
     })
-    if (usedBy.length > 0) throw new Error(`capability ${capabilityId} is required by ${usedBy.join(', ')}`)
+    if (usedBy.length > 0) {
+      throw new RemoteClientError('capability/in-use', `capability ${capabilityId} is required by ${usedBy.join(', ')}`, {
+        details: { capabilityId, usedBy },
+      })
+    }
     const fields = cloneFields(item.fields)
     delete fields[capabilityId]
     const updated: Item = {
@@ -484,10 +671,20 @@ class MemoryItemClient implements ItemClient {
 
   async setFields(id: string, capabilityId: string, input: SetFieldsInput): Promise<Item> {
     const item = this.items.get(id)
-    if (item === undefined) throw new Error(`Item ${id} not found`)
-    if (!item.capabilities.includes(capabilityId)) throw new Error(`capability ${capabilityId} not attached`)
+    if (item === undefined) {
+      throw new RemoteClientError('item/not-found', `Item ${id} not found`, { details: { itemId: id } })
+    }
+    if (!item.capabilities.includes(capabilityId)) {
+      throw new RemoteClientError('capability/not-attached', `capability ${capabilityId} not attached`, {
+        details: { itemId: id, capabilityId },
+      })
+    }
     const descriptor = this.descriptors.get(capabilityId)
-    if (descriptor === undefined) throw new Error(`unknown capability ${capabilityId}`)
+    if (descriptor === undefined) {
+      throw new RemoteClientError('capability/unknown', `unknown capability ${capabilityId}`, {
+        details: { capabilityId },
+      })
+    }
     const merged = { ...item.fields[capabilityId], ...input.values }
     const values = validateValues(capabilityId, descriptor, merged)
     const updated: Item = {
@@ -502,10 +699,18 @@ class MemoryItemClient implements ItemClient {
 
   async derive(id: string, capabilityId: string): Promise<unknown> {
     const item = this.items.get(id)
-    if (item === undefined) throw new Error(`Item ${id} not found`)
-    if (!item.capabilities.includes(capabilityId)) throw new Error(`capability ${capabilityId} not attached`)
+    if (item === undefined) {
+      throw new RemoteClientError('item/not-found', `Item ${id} not found`, { details: { itemId: id } })
+    }
+    if (!item.capabilities.includes(capabilityId)) {
+      throw new RemoteClientError('capability/not-attached', `capability ${capabilityId} not attached`, {
+        details: { itemId: id, capabilityId },
+      })
+    }
     if (!DERIVABLE_CAPABILITIES.has(capabilityId)) {
-      throw new Error(`capability ${capabilityId} has no derive`)
+      throw new RemoteClientError('capability/no-derive', `capability ${capabilityId} has no derive`, {
+        details: { capabilityId },
+      })
     }
     return this.deriveValue(item, capabilityId)
   }
@@ -516,17 +721,31 @@ class MemoryItemClient implements ItemClient {
 
   private checkTitle(title: unknown): void {
     if (typeof title !== 'string' || title.trim().length === 0) {
-      throw new Error('title must be a non-empty string')
+      throw new RemoteClientError('item/invalid', 'title must be a non-empty string', {
+        details: { field: 'title' },
+      })
     }
-    if (title.length > 500) throw new Error('title must be at most 500 characters')
+    if (title.length > 500) {
+      throw new RemoteClientError('item/invalid', 'title must be at most 500 characters', {
+        details: { field: 'title' },
+      })
+    }
   }
 
   private checkParent(id: string, parentId: string): void {
-    if (!this.items.has(parentId)) throw new Error(`parent Item ${parentId} does not exist`)
+    if (!this.items.has(parentId)) {
+      throw new RemoteClientError('item/parent-not-found', `parent Item ${parentId} does not exist`, {
+        details: { parentId },
+      })
+    }
     const seen = new Set<string>()
     let cursor: string | null = parentId
     while (cursor !== null) {
-      if (cursor === id) throw new Error(`parent ${parentId} would create a cycle`)
+      if (cursor === id) {
+        throw new RemoteClientError('item/cycle', `parent ${parentId} would create a cycle`, {
+          details: { itemId: id, parentId },
+        })
+      }
       if (seen.has(cursor)) break
       seen.add(cursor)
       cursor = this.items.get(cursor)?.parentId ?? null

@@ -1,22 +1,24 @@
 /**
- * Toolbar for the Matter main views: item count, search, filter and display
- * popovers, compact density toggle, and create action. Filter and display
- * panels open in anchored popovers backed by the shared MenuSurface material.
+ * Toolbar for the Matter main views: item count, collapsible search field,
+ * filter and display popovers, refresh action with spinner, and the primary
+ * new-item entry. Filter and display panels open in anchored popovers backed
+ * by the shared MenuSurface material.
  *
  * @module @matter/ui-matter/client/apply/views/ViewToolbar
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import clsx from 'clsx'
 import {
   Button,
   IconPlusOutlineRegular,
+  IconRefreshOutlineRegular,
   IconSearchOutlineRegular,
   Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { AlignJustify, Funnel, SlidersHorizontal } from 'lucide-react'
+import { Funnel, SlidersHorizontal } from 'lucide-react'
 import type { CapabilityDescriptor, MatterViewState } from '../../contract/index.ts'
 import {
   createDefaultViewState,
-  setCompact,
   setSearchQuery,
   type TableColumnModel,
 } from '../../domain/index.ts'
@@ -32,7 +34,7 @@ import css from './toolbar.module.css'
 export interface ViewToolbarProps {
   /** Visible item count for the current query and search. */
   readonly count: number
-  /** Active view state; search and compact toggles update it through the callback. */
+  /** Active view state; search updates it through the callback. */
   readonly viewState: MatterViewState
   /** Available table columns from built-in paths and attached capabilities. */
   readonly availableColumns: readonly TableColumnModel[]
@@ -40,14 +42,18 @@ export interface ViewToolbarProps {
   readonly capabilities: readonly CapabilityDescriptor[]
   /** Replace the view state. */
   readonly onViewStateChange: (next: MatterViewState) => void
-  /** Create a new item. */
+  /** Open the create-item dialog. */
   readonly onCreate: () => void
+  /** Refresh capabilities and the current list query. */
+  readonly onRefresh: () => void
+  /** Whether a refresh is in flight. */
+  readonly refreshing: boolean
   /** Matter translator. */
   readonly t: Translate
 }
 
 /**
- * Render the view toolbar with search, filter, display, density, and create actions.
+ * Render the view toolbar with search, filter, display, refresh, and create actions.
  * @param props - count, view state, columns, descriptors, callbacks, and translator.
  * @returns the toolbar element.
  */
@@ -58,20 +64,26 @@ export function ViewToolbar({
   capabilities,
   onViewStateChange,
   onCreate,
+  onRefresh,
+  refreshing,
   t,
 }: ViewToolbarProps): ReactNode {
   const [filterOpen, setFilterOpen] = useState(false)
   const [displayOpen, setDisplayOpen] = useState(false)
-  const [searchExpanded, setSearchExpanded] = useState(false)
+  const [searchExpanded, setSearchExpanded] = useState(viewState.query !== '')
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchToggleRef = useRef<HTMLButtonElement>(null)
   const filterFields = useMemo(() => buildFilterFields(t, capabilities), [t, capabilities])
   const filterCount = viewState.filter.conditions.length
-  const searchOpen = searchExpanded || viewState.query !== ''
   const defaults = createDefaultViewState()
   const displayChanged = viewState.groupBy !== defaults.groupBy
     || viewState.sort.path !== defaults.sort.path
     || viewState.sort.dir !== defaults.sort.dir
     || viewState.compact !== defaults.compact
+    || viewState.showEmptyGroups !== defaults.showEmptyGroups
+    || viewState.collapsedGroups.length > 0
+    || viewState.listProperties.length !== defaults.listProperties.length
+    || viewState.listProperties.some(id => !defaults.listProperties.includes(id))
     || viewState.properties.length !== defaults.properties.length
     || viewState.properties.some(path => !defaults.properties.includes(path))
   const filterLabel = filterCount > 0
@@ -90,32 +102,51 @@ export function ViewToolbar({
       <div className={css.actions}>
         <Tooltip side="bottom" portal label={t('toolbar.search_label')}>
           <Button
+            ref={searchToggleRef}
             type="button"
             variant="ghost"
             size="sm"
             className={css.searchToggle}
-            data-open={searchOpen ? 'true' : 'false'}
+            data-search-toggle=""
+            data-open={searchExpanded ? 'true' : 'false'}
             aria-label={t('toolbar.search_label')}
-            aria-expanded={searchOpen}
+            aria-expanded={searchExpanded}
             icon={<IconSearchOutlineRegular size={14} />}
-            onClick={() => { setSearchExpanded(true) }}
-          />
-        </Tooltip>
-        <div className={css.searchWrap} data-open={searchOpen ? 'true' : 'false'}>
-          <SearchField
-            className={css.search}
-            inputRef={searchInputRef}
-            label={t('toolbar.search_label')}
-            placeholder={t('toolbar.search_placeholder')}
-            value={viewState.query}
-            onChange={(value) => { onViewStateChange(setSearchQuery(viewState, value)) }}
-            clearLabel={t('toolbar.search_clear')}
-            onClear={() => {
-              onViewStateChange(setSearchQuery(viewState, ''))
-              setSearchExpanded(false)
+            onClick={() => {
+              setSearchExpanded(open => !open)
             }}
           />
-        </div>
+        </Tooltip>
+        {searchExpanded
+          ? (
+            <div
+              className={css.searchWrap}
+              data-open="true"
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') return
+                event.preventDefault()
+                event.stopPropagation()
+                onViewStateChange(setSearchQuery(viewState, ''))
+                setSearchExpanded(false)
+                searchToggleRef.current?.focus()
+              }}
+            >
+              <SearchField
+                className={css.search}
+                inputRef={searchInputRef}
+                label={t('toolbar.search_label')}
+                placeholder={t('toolbar.search_placeholder')}
+                value={viewState.query}
+                onChange={(value) => { onViewStateChange(setSearchQuery(viewState, value)) }}
+                clearLabel={t('toolbar.search_clear')}
+                onClear={() => {
+                  onViewStateChange(setSearchQuery(viewState, ''))
+                  searchInputRef.current?.focus()
+                }}
+              />
+            </div>
+          )
+          : null}
         <Popover
           open={filterOpen}
           onOpenChange={(open) => {
@@ -123,7 +154,7 @@ export function ViewToolbar({
             if (open) setDisplayOpen(false)
           }}
           label={t('filter.title')}
-          width={340}
+          width={344}
           align="end"
           trigger={(toggle) => (
             <Button
@@ -156,7 +187,7 @@ export function ViewToolbar({
             if (open) setFilterOpen(false)
           }}
           label={t('display.title')}
-          width={340}
+          width={344}
           align="end"
           trigger={(toggle) => (
             <Button
@@ -183,16 +214,18 @@ export function ViewToolbar({
             t={t}
           />
         </Popover>
-        <Tooltip side="bottom" portal label={t('display.compact')}>
+        <Tooltip side="bottom" portal label={t('toolbar.refresh')}>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             className={css.iconBtn}
-            aria-label={t('display.compact')}
-            aria-pressed={viewState.compact}
-            icon={<AlignJustify size={14} strokeWidth={1.5} aria-hidden="true" />}
-            onClick={() => { onViewStateChange(setCompact(viewState, !viewState.compact)) }}
+            data-refresh-button=""
+            data-refreshing={refreshing ? 'true' : 'false'}
+            aria-label={t('toolbar.refresh')}
+            disabled={refreshing}
+            icon={<IconRefreshOutlineRegular size={14} className={clsx(refreshing && css.spinning)} />}
+            onClick={onRefresh}
           />
         </Tooltip>
         <Button

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { CapabilityDescriptor, Item } from '../src/client/contract/index.ts'
-import { toBoardViewModel, toListViewModel, toTableViewModel } from '../src/client/domain/index.ts'
+import {
+  STATUS_GLYPH_COLOR,
+  readListProperty,
+  toBoardViewModel,
+  toListViewModel,
+  toTableViewModel,
+} from '../src/client/domain/index.ts'
 
 const items: Item[] = [
   {
@@ -71,26 +77,115 @@ const descriptors: CapabilityDescriptor[] = [
 ]
 
 describe('toListViewModel', () => {
-  it('maps Items to list rows', () => {
-    expect(toListViewModel(items)).toEqual({
-      rows: [
-        { id: 'ITM-1', title: 'Parent', status: 'in_progress' },
-        { id: 'ITM-2', title: 'Done child', status: 'done' },
-        { id: 'ITM-3', title: 'Open child', status: 'todo' },
-      ],
+  it('maps Items to list rows with default trailing metadata', () => {
+    const rows = toListViewModel(items).rows
+    expect(rows).toEqual([
+      { id: 'ITM-1', title: 'Parent', status: 'in_progress', updatedAt: 1 },
+      { id: 'ITM-2', title: 'Done child', status: 'done', updatedAt: 2 },
+      { id: 'ITM-3', title: 'Open child', status: 'todo', updatedAt: 3 },
+    ])
+    expect(rows[0]?.assignee).toBeUndefined()
+    expect(rows[0]?.schedule).toBeUndefined()
+    expect(rows[0]?.progress).toBeUndefined()
+    expect(rows[0]?.createdAt).toBeUndefined()
+  })
+
+  it('formats assignee, schedule, progress, updatedAt, and createdAt by fixed order', () => {
+    const rich: Item = {
+      ...items[0],
+      title: 'Rich',
+      updatedAt: Date.UTC(2026, 11, 31, 23, 30),
+      createdAt: Date.UTC(2026, 0, 2, 0, 30),
+      capabilities: ['assignment', 'schedule', 'children', 'progress'],
+      fields: {
+        assignment: { assignee: 'BOT-7' },
+        schedule: { start: '2027-01-02', end: '2027-01-08' },
+      },
+      derived: { progress: { done: 2, total: 5, ratio: 0.4 } },
+    } as Item & { derived: unknown }
+    expect(toListViewModel([rich], {
+      listProperties: ['createdAt', 'progress', 'schedule', 'assignee', 'updatedAt'],
+    }).rows[0]).toEqual({
+      id: 'ITM-1',
+      title: 'Rich',
+      status: 'in_progress',
+      assignee: 'BOT-7',
+      schedule: '01-02 – 01-08',
+      progress: '2/5',
+      updatedAt: Date.UTC(2026, 11, 31, 23, 30),
+      createdAt: Date.UTC(2026, 0, 2, 0, 30),
+    })
+    const custom = toListViewModel([rich], { listProperties: ['createdAt'] }).rows[0]
+    expect(custom).toEqual({
+      id: 'ITM-1',
+      title: 'Rich',
+      status: 'in_progress',
+      createdAt: Date.UTC(2026, 0, 2, 0, 30),
+    })
+    expect(toListViewModel([rich], { listProperties: [] }).rows[0]).toEqual({
+      id: 'ITM-1',
+      title: 'Rich',
+      status: 'in_progress',
     })
   })
 
-  it('includes updatedAt metadata and groups rows by status or capability field', () => {
-    expect(toListViewModel(items, { includeUpdatedAt: true }).rows[0]).toEqual({
-      id: 'ITM-1',
-      title: 'Parent',
-      status: 'in_progress',
-      updatedAt: 1,
-    })
-    expect(toListViewModel(items, { groupBy: 'none' }).groups).toBeUndefined()
+  it('reads every list property defensively', () => {
+    const rich = {
+      ...items[0],
+      updatedAt: Number.NaN,
+      createdAt: Number.NaN,
+      capabilities: ['assignment', 'schedule'],
+      fields: {
+        assignment: { assignee: '' },
+        schedule: { start: 'not-a-date', end: '2027-02-03' },
+      },
+    } as Item
+    expect(readListProperty(rich, 'assignee')).toBeUndefined()
+    expect(readListProperty(rich, 'schedule')).toBe('02-03')
+    expect(readListProperty(rich, 'updatedAt')).toBe('')
+    expect(readListProperty(rich, 'createdAt')).toBe('')
+    expect(readListProperty(rich, 'progress')).toBeUndefined()
 
-    const grouped = toListViewModel(items, { groupBy: 'status', includeUpdatedAt: true })
+    const startOnly: Item = { ...items[0], fields: { schedule: { start: '2027-03-04' } } }
+    expect(readListProperty(startOnly, 'schedule')).toBe('03-04')
+    const endOnly: Item = { ...items[0], fields: { schedule: { end: '2027-04-05' } } }
+    expect(readListProperty(endOnly, 'schedule')).toBe('04-05')
+    const noSchedule: Item = { ...items[0], fields: { schedule: { start: '', end: 42 } } }
+    expect(readListProperty(noSchedule, 'schedule')).toBeUndefined()
+    const nonStringAssignee: Item = { ...items[0], fields: { assignment: { assignee: 5 } } }
+    expect(readListProperty(nonStringAssignee, 'assignee')).toBeUndefined()
+
+    const progressCases: readonly unknown[] = [
+      undefined,
+      null,
+      'bad',
+      { done: 1 },
+      { done: '1', total: 2 },
+      { done: 0, total: 0 },
+    ]
+    for (const progress of progressCases) {
+      const candidate = { ...items[0], derived: { progress } } as Item
+      expect(readListProperty(candidate, 'progress')).toBeUndefined()
+    }
+    const withProgress = { ...items[0], derived: { progress: { done: 1, total: 3, ratio: 1 / 3 } } } as Item
+    expect(readListProperty(withProgress, 'progress')).toBe('1/3')
+  })
+
+  it('exposes the seven status glyph colors', () => {
+    expect(STATUS_GLYPH_COLOR).toEqual({
+      backlog: 'var(--dsw-alias-label-secondary)',
+      todo: 'var(--dsw-alias-state-done-primary)',
+      in_progress: 'var(--dsw-alias-state-business-primary)',
+      in_review: 'var(--dsw-alias-state-warn-primary)',
+      done: 'var(--dsw-alias-state-success-primary)',
+      canceled: 'var(--dsw-alias-state-error-primary)',
+      duplicate: 'var(--dsw-alias-label-tertiary)',
+    })
+  })
+
+  it('groups rows by status or capability field and can include empty groups', () => {
+    expect(toListViewModel(items, { groupBy: 'none' }).groups).toBeUndefined()
+    const grouped = toListViewModel(items, { groupBy: 'status' })
     expect(grouped.groups?.map(group => [group.key, group.rows.map(row => row.id)])).toEqual([
       ['todo', ['ITM-3']],
       ['in_progress', ['ITM-1']],
@@ -104,7 +199,8 @@ describe('toListViewModel', () => {
     })
 
     const withEmpty = toListViewModel(items, { groupBy: 'status', includeEmptyGroups: true })
-    expect(withEmpty.groups?.map(group => group.key)).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
+    expect(withEmpty.groups?.map(group => group.key))
+      .toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
 
     const byField = toListViewModel(items, { groupBy: 'acceptance.criteria', descriptors })
     expect(byField.groups?.map(group => [group.key, group.rows.map(row => row.id)])).toEqual([

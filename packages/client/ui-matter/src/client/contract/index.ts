@@ -137,7 +137,10 @@ export interface ViewFilter {
   readonly conditions: readonly FieldPredicate[]
 }
 
-/** Client view state persisted under `matter.view.v1`. */
+/** Row metadata ids shown in the list view, in fixed display order. */
+export type ListPropertyId = 'assignee' | 'schedule' | 'progress' | 'updatedAt' | 'createdAt'
+
+/** Client view state persisted under `matter.view.v2`. */
 export interface MatterViewState {
   /** Active view; switching does not refetch the same Items. */
   readonly view: MatterViewKind
@@ -151,6 +154,12 @@ export interface MatterViewState {
   readonly query: string
   /** Visible field paths, for example `title` or `acceptance.criteria`. */
   readonly properties: readonly string[]
+  /** Visible trailing metadata ids for list rows. */
+  readonly listProperties: readonly ListPropertyId[]
+  /** Include empty status and enum groups in grouped lists. */
+  readonly showEmptyGroups: boolean
+  /** Collapsed group keys formatted as `<groupBy>:<key>`. */
+  readonly collapsedGroups: readonly string[]
   /** Compact row density. */
   readonly compact: boolean
 }

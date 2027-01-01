@@ -110,7 +110,7 @@ describe('FilterPanel', () => {
 })
 
 describe('DisplayPanel', () => {
-  it('updates grouping, sorting, properties, compact mode, and resets', async () => {
+  it('updates grouping, sorting, empty groups, compact mode, list properties, and resets', async () => {
     const onChange = vi.fn()
     const columns: readonly TableColumnModel[] = toAvailableTableColumns(TEST_ITEMS, TEST_CAPABILITIES)
     expect(columns.some(column => column.path === 'phase.name')).toBe(false)
@@ -123,11 +123,20 @@ describe('DisplayPanel', () => {
       t,
     }))
 
-    expect(mounted.container.querySelectorAll('[data-matter-panel="display"] button[aria-pressed]'))
-      .toHaveLength(columns.length)
+    const chips = mounted.container.querySelectorAll('[data-list-property]')
+    expect(Array.from(chips).map(chip => chip.getAttribute('data-list-property')))
+      .toEqual(['assignee', 'schedule', 'progress', 'updatedAt', 'createdAt'])
+    expect(chips[0]?.getAttribute('aria-pressed')).toBe('true')
+    expect(chips[4]?.getAttribute('aria-pressed')).toBe('false')
+    expect(chips[0]?.textContent).toBe(en['field.assignee'])
+    expect(chips[1]?.textContent).toBe(en['field.schedule'])
+    expect(chips[2]?.textContent).toBe(en['field.progress'])
 
-    await click(mounted.container.querySelector('button[role="switch"]'))
+    await click(mounted.container.querySelector('button[aria-label="Compact mode"]'))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ compact: true }))
+
+    await click(mounted.container.querySelector('button[aria-label="Show empty groups"]'))
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ showEmptyGroups: true }))
 
     await click(mounted.container.querySelector('button[aria-label="Descending"]'))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -137,9 +146,14 @@ describe('DisplayPanel', () => {
     await click(byText(mounted.container, 'button', en['display.reset']))
     expect(onChange).toHaveBeenLastCalledWith(createDefaultViewState())
 
-    await click(byText(mounted.container, 'button', 'Title'))
+    await click(chips[0])
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
-      properties: ['status', 'id', 'updatedAt'],
+      listProperties: ['schedule', 'progress', 'updatedAt'],
+    }))
+
+    await click(chips[4])
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+      listProperties: ['assignee', 'schedule', 'progress', 'updatedAt', 'createdAt'],
     }))
 
     await click(mounted.container.querySelector('button[aria-label="Group by"]'))
@@ -151,6 +165,26 @@ describe('DisplayPanel', () => {
     await click(byText(document.body, '[role="menuitem"]', 'Milestone · targetDate'))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
       sort: { path: 'milestone.targetDate', dir: 'desc' },
+    }))
+    await mounted.unmount()
+  })
+
+  it('keeps table/board property chips for non-list views', async () => {
+    const onChange = vi.fn()
+    const columns: readonly TableColumnModel[] = toAvailableTableColumns(TEST_ITEMS, TEST_CAPABILITIES)
+    const state: MatterViewState = { ...createDefaultViewState(), view: 'table' }
+    const mounted = await mount(createElement(DisplayPanel, {
+      state,
+      columns,
+      capabilities: TEST_CAPABILITIES,
+      onChange,
+      t,
+    }))
+    expect(mounted.container.querySelectorAll('[data-list-property]')).toHaveLength(0)
+    expect(mounted.container.querySelectorAll('[data-property-chip]')).toHaveLength(columns.length)
+    await click(byText(mounted.container, 'button', 'Title'))
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+      properties: ['status', 'id', 'updatedAt'],
     }))
     await mounted.unmount()
   })

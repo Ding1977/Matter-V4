@@ -83,8 +83,18 @@
   background: var(--dsw-alias-state-business-primary);
 }
 
-.searchToggle {
-  display: none;
+.spinning {
+  animation: toolbarSpin 0.9s linear infinite;
+}
+
+@keyframes toolbarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .searchWrap {
@@ -125,14 +135,6 @@
     padding-bottom: 4px;
   }
 
-  .searchWrap[data-open='false'] {
-    display: none;
-  }
-
-  .searchToggle[data-open='false'] {
-    display: inline-flex;
-  }
-
   .searchWrap[data-open='true'] {
     flex: 1 1 100%;
     order: 5;
@@ -148,5 +150,9 @@
   .iconBtn,
   .searchToggle {
     transition: none;
+  }
+
+  .spinning {
+    animation: none;
   }
 }

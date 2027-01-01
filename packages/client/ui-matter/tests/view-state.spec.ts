@@ -3,6 +3,7 @@ import type {
   CapabilityDescriptor,
   FieldPredicate,
   Item,
+  ListPropertyId,
   MatterViewState,
   PredicateOp,
 } from '../src/client/contract/index.ts'
@@ -17,11 +18,13 @@ import {
   VIEW_FILTER_LOGICS,
   addFilterCondition,
   clearFilter,
+  collapsedGroupKey,
   createDefaultViewState,
   filterViewItems,
   formatFieldValue,
   groupItems,
   loadViewState,
+  matchesFieldPredicate,
   matchesFilter,
   matchesSearch,
   parseViewState,
@@ -32,14 +35,19 @@ import {
   setCompact,
   setFilterLogic,
   setGroupBy,
+  setListProperties,
   setProperties,
   setSearchQuery,
+  setShowEmptyGroups,
   setSort,
   sortItems,
   switchView,
   toAvailableTableColumns,
   toItemQuery,
   toVisibleTableColumns,
+  toggleCollapsedGroup,
+  toggleCollapsedGroupKey,
+  toggleListProperty,
   toggleProperty,
   toggleSortDir,
   updateFilterCondition,
@@ -146,7 +154,7 @@ describe('view state defaults and transitions', () => {
     expect(STATUS_GROUP_ORDER).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
     expect(BUILTIN_FIELD_PATHS).toEqual(['title', 'status', 'id', 'updatedAt'])
     expect(DEFAULT_VIEW_PROPERTIES).toEqual(['title', 'status', 'id', 'updatedAt'])
-    expect(MATTER_VIEW_STATE_STORAGE_KEY).toBe('matter.view.v1')
+    expect(MATTER_VIEW_STATE_STORAGE_KEY).toBe('matter.view.v2')
   })
 
   it('creates fresh default view states and matches the shared default', () => {
@@ -158,6 +166,9 @@ describe('view state defaults and transitions', () => {
       filter: { logic: 'and', conditions: [] },
       query: '',
       properties: ['title', 'status', 'id', 'updatedAt'],
+      listProperties: ['assignee', 'schedule', 'progress', 'updatedAt'],
+      showEmptyGroups: false,
+      collapsedGroups: [],
       compact: false,
     })
     expect(DEFAULT_VIEW_STATE).toEqual(state)
@@ -166,6 +177,8 @@ describe('view state defaults and transitions', () => {
     expect(second.filter).not.toBe(state.filter)
     expect(second.sort).not.toBe(state.sort)
     expect(second.properties).not.toBe(state.properties)
+    expect(second.listProperties).not.toBe(state.listProperties)
+    expect(second.collapsedGroups).not.toBe(state.collapsedGroups)
   })
 
   it('switches views without changing other state or mutating the input', () => {
@@ -200,6 +213,38 @@ describe('view state defaults and transitions', () => {
     expect(state.properties).toEqual(['title', 'milestone.title'])
   })
 
+  it('updates list properties, empty groups, and collapsed groups purely', () => {
+    let state = createDefaultViewState()
+    state = toggleListProperty(state, 'assignee')
+    expect(state.listProperties).toEqual(['schedule', 'progress', 'updatedAt'])
+    state = toggleListProperty(state, 'createdAt')
+    expect(state.listProperties).toEqual(['schedule', 'progress', 'updatedAt', 'createdAt'])
+    state = toggleListProperty(state, 'schedule')
+    state = toggleListProperty(state, 'schedule')
+    expect(state.listProperties).toEqual(['schedule', 'progress', 'updatedAt', 'createdAt'])
+
+    state = setListProperties(state, ['createdAt', 'updatedAt', 'bogus' as ListPropertyId, 'assignee'])
+    expect(state.listProperties).toEqual(['assignee', 'updatedAt', 'createdAt'])
+
+    state = setShowEmptyGroups(state, true)
+    expect(state.showEmptyGroups).toBe(true)
+    state = setShowEmptyGroups(state, false)
+    expect(state.showEmptyGroups).toBe(false)
+
+    expect(collapsedGroupKey('status', 'todo')).toBe('status:todo')
+    state = toggleCollapsedGroup(state, 'todo')
+    expect(state.collapsedGroups).toEqual(['status:todo'])
+    state = toggleCollapsedGroup(state, 'done')
+    expect(state.collapsedGroups).toEqual(['status:todo', 'status:done'])
+    state = toggleCollapsedGroup(state, 'todo')
+    expect(state.collapsedGroups).toEqual(['status:done'])
+
+    state = toggleCollapsedGroupKey(state, 'decision.kind', 'decision')
+    expect(state.collapsedGroups).toEqual(['status:done', 'decision.kind:decision'])
+    state = toggleCollapsedGroupKey(state, 'decision.kind', 'decision')
+    expect(state.collapsedGroups).toEqual(['status:done'])
+  })
+
   it('updates, removes, and clears filter conditions by index', () => {
     let state = createDefaultViewState()
     state = setFilterLogic(state, 'or')
@@ -231,6 +276,9 @@ describe('view state defaults and transitions', () => {
     state = setGroupBy(state, 'none')
     state = setSort(state, { path: 'title', dir: 'asc' })
     state = setProperties(state, ['title'])
+    state = setListProperties(state, ['createdAt'])
+    state = setShowEmptyGroups(state, true)
+    state = toggleCollapsedGroupKey(state, 'none', 'all')
     state = setCompact(state, true)
 
     const reset = resetDisplay(state)
@@ -241,6 +289,9 @@ describe('view state defaults and transitions', () => {
       filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'todo' }] },
       query: 'alpha',
       properties: ['title', 'status', 'id', 'updatedAt'],
+      listProperties: ['assignee', 'schedule', 'progress', 'updatedAt'],
+      showEmptyGroups: false,
+      collapsedGroups: [],
       compact: false,
     })
   })
@@ -270,6 +321,9 @@ describe('view state persistence', () => {
       },
       query: 'alpha',
       properties: ['title', 'acceptance.criteria'],
+      listProperties: ['assignee', 'createdAt'],
+      showEmptyGroups: true,
+      collapsedGroups: ['status:todo', 'milestone.title:M1'],
       compact: true,
     }
     expect(parseViewState(JSON.stringify(state))).toEqual(state)
@@ -304,12 +358,17 @@ describe('view state persistence', () => {
       },
       query: 7,
       properties: ['title', 3, 'status'],
+      listProperties: ['assignee', 7, 'assignee', 'bogus', 'createdAt'],
+      showEmptyGroups: 'yes',
+      collapsedGroups: ['status:todo', 9, null, 'status:done'],
       compact: 'yes',
     })
     expect(parseViewState(raw)).toEqual({
       ...fallback,
       filter: { logic: 'and', conditions: [{ path: 'title', op: 'eq', value: 'keep' }] },
       properties: ['title', 'status'],
+      listProperties: ['assignee', 'createdAt'],
+      collapsedGroups: ['status:todo', 'status:done'],
     })
 
     const boundaryGroups = JSON.stringify({ groupBy: '.x' })
@@ -341,6 +400,10 @@ describe('view state persistence', () => {
       conditions: [],
     })
     expect(parseViewState(JSON.stringify({ properties: 'title' })).properties).toEqual(fallback.properties)
+    expect(parseViewState(JSON.stringify({ listProperties: 'assignee' })).listProperties).toEqual(fallback.listProperties)
+    expect(parseViewState(JSON.stringify({ listProperties: [] })).listProperties).toEqual([])
+    expect(parseViewState(JSON.stringify({ collapsedGroups: 'status:todo' })).collapsedGroups).toEqual([])
+    expect(parseViewState(JSON.stringify({ showEmptyGroups: true })).showEmptyGroups).toBe(true)
   })
 
   it('loads and saves through injected storage, falling back on read and write failures', () => {
@@ -353,6 +416,9 @@ describe('view state persistence', () => {
       groupBy: 'none',
       query: 'q',
       properties: ['title'],
+      listProperties: ['progress'],
+      showEmptyGroups: true,
+      collapsedGroups: ['status:done'],
       compact: true,
       filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'done' }] },
     }
@@ -390,6 +456,7 @@ describe('query pushdown and field access', () => {
     const base = createDefaultViewState()
     expect(toItemQuery(base)).toEqual({
       orderBy: [{ path: 'createdAt', dir: 'desc' }],
+      include: ['progress'],
     })
 
     const filtered: MatterViewState = {
@@ -402,6 +469,7 @@ describe('query pushdown and field access', () => {
     expect(toItemQuery(filtered, { cursor: 'next-1', limit: 25 })).toEqual({
       where: [{ path: 'acceptance.criteria', op: 'contains', value: 'a' }],
       orderBy: [{ path: 'createdAt', dir: 'desc' }],
+      include: ['progress'],
       cursor: 'next-1',
       limit: 25,
     })
@@ -412,12 +480,14 @@ describe('query pushdown and field access', () => {
     }
     expect(toItemQuery(orFilter, { limit: 10 })).toEqual({
       orderBy: [{ path: 'createdAt', dir: 'desc' }],
+      include: ['progress'],
       limit: 10,
     })
 
     const emptyAnd: MatterViewState = { ...base, filter: { logic: 'and', conditions: [] } }
     expect(toItemQuery(emptyAnd, { cursor: 'c1' })).toEqual({
       orderBy: [{ path: 'createdAt', dir: 'desc' }],
+      include: ['progress'],
       cursor: 'c1',
     })
   })
@@ -510,6 +580,12 @@ describe('search and filtering', () => {
     expect(check({ path: 'title', op: 'lte', value: 'A' })).toBe(false)
     expect(check({ path: 'title', op: 'gt', value: 5 })).toBe(false)
     expect(check({ path: 'title', op: 'bogus' as PredicateOp, value: 'x' })).toBe(false)
+  })
+
+  it('evaluates one field predicate through matchesFieldPredicate', () => {
+    const item = items[0] as Item
+    expect(matchesFieldPredicate(item, { path: 'status', op: 'eq', value: 'todo' })).toBe(true)
+    expect(matchesFieldPredicate(item, { path: 'title', op: 'contains', value: 'zzz' })).toBe(false)
   })
 
   it('filters Items client-side by search and filter together', () => {

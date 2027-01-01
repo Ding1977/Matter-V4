@@ -7,7 +7,14 @@
  * @module @matter/ui-matter/client/apply/views/view-helpers
  */
 import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { CapabilityDescriptor, FieldDef, ItemStatus, MatterViewKind, PredicateOp } from '../../contract/index.ts'
+import type {
+  CapabilityDescriptor,
+  FieldDef,
+  ItemStatus,
+  ListPropertyId,
+  MatterViewKind,
+  PredicateOp,
+} from '../../contract/index.ts'
 import { STATUS_GROUP_ORDER } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
 
@@ -109,6 +116,20 @@ export function fieldLabel(t: Translate, path: string, fallbackLabel?: string): 
   if (path === 'milestone.title') return t('field.milestone.title')
   if (path === 'milestone.targetDate') return t('field.milestone.targetDate')
   return fallbackLabel ?? path
+}
+
+/**
+ * Resolve one list row metadata id to its localized label.
+ * @param t - Matter translator.
+ * @param id - list row metadata id.
+ * @returns display label.
+ */
+export function listPropertyLabel(t: Translate, id: ListPropertyId): string {
+  if (id === 'assignee') return t('field.assignee')
+  if (id === 'schedule') return t('field.schedule')
+  if (id === 'progress') return t('field.progress')
+  if (id === 'updatedAt') return t('field.updatedAt')
+  return t('field.createdAt')
 }
 
 /**

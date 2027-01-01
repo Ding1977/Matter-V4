@@ -12,6 +12,7 @@ import type {
   Item,
   ItemQuery,
   ItemStatus,
+  ListPropertyId,
   MatterViewKind,
   MatterViewState,
   OrderKey,
@@ -44,8 +45,25 @@ export const STATUS_GROUP_ORDER: readonly ItemStatus[] = ITEM_STATUSES
 /** Built-in table and property paths in display order. */
 export const BUILTIN_FIELD_PATHS: readonly string[] = ['title', 'status', 'id', 'updatedAt']
 
+/** List row metadata ids in fixed display order. */
+export const LIST_PROPERTY_ORDER: readonly ListPropertyId[] = [
+  'assignee',
+  'schedule',
+  'progress',
+  'updatedAt',
+  'createdAt',
+]
+
+/** Default visible list row metadata ids. */
+export const DEFAULT_LIST_PROPERTIES: readonly ListPropertyId[] = [
+  'assignee',
+  'schedule',
+  'progress',
+  'updatedAt',
+]
+
 /** localStorage key for the persisted client view state. */
-export const MATTER_VIEW_STATE_STORAGE_KEY = 'matter.view.v1'
+export const MATTER_VIEW_STATE_STORAGE_KEY = 'matter.view.v2'
 
 /** Default visible properties before any local state is loaded. */
 export const DEFAULT_VIEW_PROPERTIES: readonly string[] = [...BUILTIN_FIELD_PATHS]
@@ -118,6 +136,23 @@ function parseProperties(value: unknown): string[] | undefined {
   return value.filter((entry): entry is string => typeof entry === 'string')
 }
 
+function parseListProperties(value: unknown): ListPropertyId[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const result: ListPropertyId[] = []
+  for (const entry of value) {
+    if (typeof entry !== 'string') continue
+    if (!(LIST_PROPERTY_ORDER as readonly string[]).includes(entry)) continue
+    const id = entry as ListPropertyId
+    if (!result.includes(id)) result.push(id)
+  }
+  return result
+}
+
+function parseCollapsedGroups(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return value.filter((entry): entry is string => typeof entry === 'string')
+}
+
 /**
  * Create a fresh default view state: list view grouped by status, sorted by
  * newest first, no filter or search, all built-in properties visible.
@@ -130,6 +165,9 @@ export function createDefaultViewState(): MatterViewState {
     filter: { logic: 'and', conditions: [] },
     query: '',
     properties: [...DEFAULT_VIEW_PROPERTIES],
+    listProperties: [...DEFAULT_LIST_PROPERTIES],
+    showEmptyGroups: false,
+    collapsedGroups: [],
     compact: false,
   }
 }
@@ -158,8 +196,24 @@ export function parseViewState(raw: string | null): MatterViewState {
   const filter = parseFilter(parsed.filter, fallback.filter)
   const query = typeof parsed.query === 'string' ? parsed.query : fallback.query
   const properties = parseProperties(parsed.properties) ?? fallback.properties
+  const listProperties = parseListProperties(parsed.listProperties) ?? fallback.listProperties
+  const showEmptyGroups = typeof parsed.showEmptyGroups === 'boolean'
+    ? parsed.showEmptyGroups
+    : fallback.showEmptyGroups
+  const collapsedGroups = parseCollapsedGroups(parsed.collapsedGroups) ?? fallback.collapsedGroups
   const compact = typeof parsed.compact === 'boolean' ? parsed.compact : fallback.compact
-  return { view, groupBy, sort, filter, query, properties, compact }
+  return {
+    view,
+    groupBy,
+    sort,
+    filter,
+    query,
+    properties,
+    listProperties,
+    showEmptyGroups,
+    collapsedGroups,
+    compact,
+  }
 }
 
 /**
@@ -217,6 +271,52 @@ export function setSearchQuery(state: MatterViewState, query: string): MatterVie
 /** Toggle compact row density. */
 export function setCompact(state: MatterViewState, compact: boolean): MatterViewState {
   return { ...state, compact }
+}
+
+/** Show or hide one list row metadata id. */
+export function toggleListProperty(state: MatterViewState, id: ListPropertyId): MatterViewState {
+  const next = state.listProperties.includes(id)
+    ? state.listProperties.filter(entry => entry !== id)
+    : [...state.listProperties, id]
+  const selected = new Set(next)
+  return { ...state, listProperties: LIST_PROPERTY_ORDER.filter(entry => selected.has(entry)) }
+}
+
+/** Replace visible list row metadata ids, keeping known ids in fixed order. */
+export function setListProperties(
+  state: MatterViewState,
+  listProperties: readonly ListPropertyId[],
+): MatterViewState {
+  const selected = new Set(listProperties)
+  return { ...state, listProperties: LIST_PROPERTY_ORDER.filter(id => selected.has(id)) }
+}
+
+/** Show or hide empty status and enum groups. */
+export function setShowEmptyGroups(state: MatterViewState, showEmptyGroups: boolean): MatterViewState {
+  return { ...state, showEmptyGroups }
+}
+
+/** Build the persisted collapse key for one group. */
+export function collapsedGroupKey(groupBy: ViewGroupBy, key: string): string {
+  return `${groupBy}:${key}`
+}
+
+/** Toggle one collapsed group under the current grouping namespace. */
+export function toggleCollapsedGroup(state: MatterViewState, key: string): MatterViewState {
+  return toggleCollapsedGroupKey(state, state.groupBy, key)
+}
+
+/** Toggle one collapsed group under an explicit grouping namespace. */
+export function toggleCollapsedGroupKey(
+  state: MatterViewState,
+  groupBy: ViewGroupBy,
+  key: string,
+): MatterViewState {
+  const fullKey = collapsedGroupKey(groupBy, key)
+  if (state.collapsedGroups.includes(fullKey)) {
+    return { ...state, collapsedGroups: state.collapsedGroups.filter(entry => entry !== fullKey) }
+  }
+  return { ...state, collapsedGroups: [...state.collapsedGroups, fullKey] }
 }
 
 /** Replace visible property paths. */
@@ -287,6 +387,9 @@ export function resetDisplay(state: MatterViewState): MatterViewState {
     groupBy: defaults.groupBy,
     sort: defaults.sort,
     properties: defaults.properties,
+    listProperties: defaults.listProperties,
+    showEmptyGroups: defaults.showEmptyGroups,
+    collapsedGroups: defaults.collapsedGroups,
     compact: defaults.compact,
   }
 }
@@ -310,6 +413,7 @@ export function toItemQuery(state: MatterViewState, options: ViewStateQueryOptio
   return {
     ...where,
     orderBy: [state.sort],
+    include: ['progress'],
     ...(options.cursor === undefined ? {} : { cursor: options.cursor }),
     ...(options.limit === undefined ? {} : { limit: options.limit }),
   }
@@ -368,11 +472,15 @@ function matchesPredicate(actual: unknown, op: PredicateOp, expected: unknown): 
   return false
 }
 
+/** Evaluate one field predicate against an Item. */
+export function matchesFieldPredicate(item: Item, condition: FieldPredicate): boolean {
+  return matchesPredicate(readItemField(item, condition.path), condition.op, condition.value)
+}
+
 /** Evaluate one ViewFilter against an Item; empty conditions always match. */
 export function matchesFilter(item: Item, filter: ViewFilter): boolean {
   if (filter.conditions.length === 0) return true
-  const evaluate = (condition: FieldPredicate): boolean =>
-    matchesPredicate(readItemField(item, condition.path), condition.op, condition.value)
+  const evaluate = (condition: FieldPredicate): boolean => matchesFieldPredicate(item, condition)
   return filter.logic === 'or'
     ? filter.conditions.some(evaluate)
     : filter.conditions.every(evaluate)

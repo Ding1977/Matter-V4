@@ -17,7 +17,7 @@ import type {
   MatterViewKind,
   MatterViewState,
 } from '../../contract/index.ts'
-import { DEFAULT_VIEW_PROPERTIES, toMatterItemViewQuery } from '../../domain/index.ts'
+import { createDefaultViewState, toMatterItemViewQuery } from '../../domain/index.ts'
 import { createTranslator, type Translate } from '../locale.ts'
 import { BoardView } from './BoardView.tsx'
 import { CalendarView } from './CalendarView.tsx'
@@ -101,13 +101,10 @@ export function EmbeddedItemView({
   }, [client, queryKey, reloadToken])
 
   const viewState = useMemo<MatterViewState>(() => ({
+    ...createDefaultViewState(),
     view: props.view,
     groupBy: props.groupBy,
     sort: props.sort,
-    filter: { logic: 'and', conditions: [] },
-    query: '',
-    properties: [...DEFAULT_VIEW_PROPERTIES],
-    compact: false,
   }), [props.view, props.groupBy, props.sort])
 
   const noopOpen = (): void => {}
