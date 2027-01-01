@@ -14,7 +14,7 @@
 | 日期 | 2027-01-01 |
 | 代码基线 | `main`（2027-01-01，M6 WP6 后）；`@matter/item` 为四态内核（`open / in_progress / done / canceled`）；`@matter/ui-matter` 有七视图原型，列表行为 44/32px、按状态分组、本地折叠、三列（状态点 / 编号 / 标题 + 状态文字 / 更新时间） |
 | v3 参照 | `~/projects/matter-v3/packages/storage/vocab/src/index.ts`（`ISSUE_STATUSES` 七态）；`packages/pm/issue/src/index.ts`（状态写入与 close gate）；`packages/client/ui-matter/src/client/templates/list-template.{tsx,module.css}`（列表模板）；`views/WorkspaceView.tsx`、`ListToolbar.tsx`、`DisplayPanel.tsx`、`FilterBuilder.tsx`、`IssueCreateDialog.tsx`、`icons.tsx`、`locale.ts` |
-| 用户决定 | 选项 A：状态模型改回 v3 七态；本轮只做列表视图，做真、做好，不再铺其余视图与插件界面 |
+| 拍板口径 | 状态模型回到 v3 七态；本轮只做列表视图，做到可交付、真实交互，不再铺其余视图与插件界面 |
 | 视觉口径 | 90% 对齐 v3（几何、字号、颜色语义、分组与行结构）+ 10% 融合 DSH / opencode v2（DSH token、`ui-primitives` 控件、焦点环、菜单与弹窗材质） |
 
 ## 2. 结论摘要
@@ -142,7 +142,7 @@ M7 只做两件事：第一，把 `@matter/item` 的 `ItemStatus` 从四态改�
 | 1 | 「新建条目」点击直接 `create({ title: '新建条目' })`，固定标题、无输入 | 新建对话框：输入标题 + 选状态，真实 `create` |
 | 2 | 行只有状态点 + 编号 + 标题 + 状态文字 + 「更新于 01-01」 | 行前导状态字形 + 编号 56px + 标题；行尾负责人 / 排期 / 进度 / 更新时间 / 创建时间可选 |
 | 3 | 列表行不可改状态、不可改标题，只能点行进详情 | 行内状态菜单（合法目标）+ 行内改标题（双击 / F2），都走 `update` |
-| 4 | 分组可折叠（`ListView` 本地 `useState`，任务描述里的「不能折叠」与代码不符），但刷新即丢、无 `aria-expanded` 持久化 | 折叠进 `MatterViewState.collapsedGroups` 持久化；键带 `groupBy` 前缀 |
+| 4 | 分组可折叠（`ListView` 本地 `useState`），但刷新即丢、折叠键不带 `groupBy` 命名空间 | 折叠进 `MatterViewState.collapsedGroups` 持久化；键带 `groupBy` 前缀 |
 | 5 | 四态分组 `open / in_progress / done / canceled` | 七态分组与顺序，空组开关 |
 | 6 | 没有属性列 / 显示属性开关只有表格列集合 | `listProperties`：负责人 / 排期 / 进度 / 更新时间 / 创建时间 |
 | 7 | 状态颜色只用 `StateDot`；`open` 与 `canceled` 同色、无形状区分 | v3 七态字形 + 七色映射 |
@@ -471,7 +471,7 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 
 本节非权威。2027-01-01 只读调研：v3 源码 `~/projects/matter-v3/packages/storage/vocab/src/index.ts`、`packages/pm/issue/src/index.ts`、`packages/pm/project/src/{milestones,updates}.ts`、`packages/client/ui-matter/src/client/`（`templates/list-template.{tsx,module.css}`、`views/{WorkspaceView,ListToolbar,DisplayPanel,FilterPanel,FilterBuilder,IssueCreateDialog,ContextMenu,icons}.tsx`、`workspace.module.css`、`toolbar.module.css`、`panels.module.css`、`cells.module.css`、`locale.ts`）；v4 现行代码 `packages/item/item`、`packages/bot/bot`、`packages/external/external`、`packages/client/ui-matter`、隔离宿主 `.playwright-mcp/web-host/`。
 
-Linear 调研来源（官方文档，2027-01-01 抓取；本会话 websearch 返回 HTTP 402，改为直接抓取官方文档页）：
+Linear 调研来源（官方文档，2027-01-01 抓取；调研时 websearch 不可用（HTTP 402），改为直接抓取官方文档页）：
 
 - 状态与工作流：https://linear.app/docs/issue-property#issue-status （默认 `Backlog > Todo > In Progress > Done > Canceled`、保留 `Duplicate`、`Triage`、类别固定顺序）
 - 显示选项：https://linear.app/docs/display-options （分组、排序、显示空分组、显示属性、子项、`Shift V` / `Cmd·Ctrl B`）
