@@ -1,6 +1,6 @@
 {
   "phase": "M4-WP3",
-  "startedAt": "2027-01-01T03:16:55.773Z",
+  "startedAt": "2027-01-01T03:58:19.965Z",
   "ok": true,
   "environment": {
     "node": "v24.13.1",
@@ -13,8 +13,8 @@
     "dshVersion": "0.4.0-rc.1",
     "profilePath": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/dsh-home/profiles/m2a",
     "scriptedLlmDir": "/Users/dylan/projects/matter-v4/default-workspace/verification/M4/scripted-llm-plugin",
-    "port": 60888,
-    "startupMs": 830,
+    "port": 63698,
+    "startupMs": 1294,
     "connectStatus": 302,
     "setCookieCount": 1,
     "hostAliveAtEnd": true,
@@ -45,8 +45,8 @@
       "preset": "default",
       "provider": "matter-scripted",
       "model": "scripted",
-      "createdAt": 1798773416764,
-      "updatedAt": 1798773416764
+      "createdAt": 1798775901463,
+      "updatedAt": 1798775901463
     },
     "b": {
       "id": "BOT-2",
@@ -56,8 +56,8 @@
       "preset": "default",
       "provider": "matter-scripted",
       "model": "scripted",
-      "createdAt": 1798773417158,
-      "updatedAt": 1798773417158
+      "createdAt": 1798775905011,
+      "updatedAt": 1798775905011
     }
   },
   "scenarios": {
@@ -69,8 +69,8 @@
         "title": "M4 scenario A: bot completes an Item",
         "status": "open",
         "rev": 2,
-        "createdAt": 1798773416768,
-        "updatedAt": 1798773416770,
+        "createdAt": 1798775901467,
+        "updatedAt": 1798775901469,
         "parentId": null,
         "capabilities": [
           "assignment"
@@ -90,8 +90,8 @@
         "maxAttempts": 2,
         "instructions": "Complete the scenario A verification task.",
         "evidence": [],
-        "createdAt": 1798773416772,
-        "updatedAt": 1798773416772
+        "createdAt": 1798775901471,
+        "updatedAt": 1798775901471
       },
       "run": {
         "id": "RUN-1",
@@ -108,8 +108,8 @@
             "value": "matter-RUN-1-1"
           }
         ],
-        "createdAt": 1798773416772,
-        "updatedAt": 1798773416835,
+        "createdAt": 1798775901471,
+        "updatedAt": 1798775903058,
         "sessionId": "matter-RUN-1-1",
         "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary."
       },
@@ -118,8 +118,8 @@
         "title": "M4 scenario A: bot completes an Item",
         "status": "done",
         "rev": 4,
-        "createdAt": 1798773416768,
-        "updatedAt": 1798773416835,
+        "createdAt": 1798775901467,
+        "updatedAt": 1798775903058,
         "parentId": null,
         "capabilities": [
           "assignment"
@@ -141,14 +141,14 @@
               "title": "M4 scenario A: bot completes an Item",
               "status": "open",
               "rev": 1,
-              "createdAt": 1798773416768,
-              "updatedAt": 1798773416768,
+              "createdAt": 1798775901467,
+              "updatedAt": 1798775901467,
               "parentId": null,
               "capabilities": [],
               "fields": {}
             },
             "actor": "user:owner",
-            "at": 1798773416768
+            "at": 1798775901467
           }
         },
         {
@@ -159,7 +159,7 @@
             "itemId": "ITM-1",
             "capabilityId": "assignment",
             "actor": "user:owner",
-            "at": 1798773416770
+            "at": 1798775901469
           }
         },
         {
@@ -172,8 +172,8 @@
               "title": "M4 scenario A: bot completes an Item",
               "status": "in_progress",
               "rev": 3,
-              "createdAt": 1798773416768,
-              "updatedAt": 1798773416772,
+              "createdAt": 1798775901467,
+              "updatedAt": 1798775901471,
               "parentId": null,
               "capabilities": [
                 "assignment"
@@ -188,7 +188,7 @@
               "status"
             ],
             "actor": "bot:BOT-1",
-            "at": 1798773416772
+            "at": 1798775901471
           }
         },
         {
@@ -201,8 +201,8 @@
               "title": "M4 scenario A: bot completes an Item",
               "status": "done",
               "rev": 4,
-              "createdAt": 1798773416768,
-              "updatedAt": 1798773416835,
+              "createdAt": 1798775901467,
+              "updatedAt": 1798775903058,
               "parentId": null,
               "capabilities": [
                 "assignment"
@@ -217,7 +217,7 @@
               "status"
             ],
             "actor": "bot:BOT-1",
-            "at": 1798773416835
+            "at": 1798775903058
           }
         }
       ],
@@ -229,7 +229,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "user:owner",
-            "at": 1798773416772,
+            "at": 1798775901471,
             "attempt": 1
           },
           "seq": 2
@@ -241,7 +241,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773416772,
+            "at": 1798775901471,
             "attempt": 1,
             "sessionId": "matter-RUN-1-1"
           },
@@ -254,7 +254,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773416835,
+            "at": 1798775903058,
             "attempt": 1,
             "sessionId": "matter-RUN-1-1",
             "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
@@ -289,26 +289,26 @@
           "session/title",
           "session/title-llm-request",
           "assistant/message",
-          "session/title",
           "step/end",
-          "turn/end"
+          "turn/end",
+          "session/title"
         ],
         "userMessages": [
           {
             "seq": 8,
-            "time": 1798773416811,
+            "time": 1798775901514,
             "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-1\n标题：M4 scenario A: bot completes an Item\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario A verification task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
           },
           {
             "seq": 9,
-            "time": 1798773416812,
+            "time": 1798775901514,
             "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
           }
         ],
         "assistantMessages": [
           {
             "seq": 14,
-            "time": 1798773416827,
+            "time": 1798775903034,
             "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
             "provider": "matter-scripted",
             "model": "scripted"
@@ -317,7 +317,7 @@
         "assistantAttempts": [],
         "turnEnds": [
           {
-            "seq": 17,
+            "seq": 16,
             "reason": "completed",
             "error": null
           }
@@ -325,7 +325,7 @@
         "persistedFiles": [
           {
             "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-1-1/session.v4.jsonl.zstd",
-            "bytes": 13987
+            "bytes": 14142
           }
         ]
       }
@@ -341,8 +341,8 @@
         "maxAttempts": 2,
         "instructions": "Complete this task [m4:fail-once]",
         "evidence": [],
-        "createdAt": 1798773416913,
-        "updatedAt": 1798773416913
+        "createdAt": 1798775903129,
+        "updatedAt": 1798775903129
       },
       "run": {
         "id": "RUN-2",
@@ -359,8 +359,8 @@
             "value": "matter-RUN-2-2"
           }
         ],
-        "createdAt": 1798773416913,
-        "updatedAt": 1798773417004,
+        "createdAt": 1798775903129,
+        "updatedAt": 1798775904740,
         "sessionId": "matter-RUN-2-2",
         "error": {
           "code": "worker/failed",
@@ -373,8 +373,8 @@
         "title": "M4 scenario B: retry after one failure",
         "status": "done",
         "rev": 4,
-        "createdAt": 1798773416911,
-        "updatedAt": 1798773417004,
+        "createdAt": 1798775903126,
+        "updatedAt": 1798775904740,
         "parentId": null,
         "capabilities": [
           "assignment"
@@ -396,14 +396,14 @@
               "title": "M4 scenario B: retry after one failure",
               "status": "open",
               "rev": 1,
-              "createdAt": 1798773416911,
-              "updatedAt": 1798773416911,
+              "createdAt": 1798775903126,
+              "updatedAt": 1798775903126,
               "parentId": null,
               "capabilities": [],
               "fields": {}
             },
             "actor": "user:owner",
-            "at": 1798773416911
+            "at": 1798775903126
           }
         },
         {
@@ -414,7 +414,7 @@
             "itemId": "ITM-2",
             "capabilityId": "assignment",
             "actor": "user:owner",
-            "at": 1798773416912
+            "at": 1798775903127
           }
         },
         {
@@ -427,8 +427,8 @@
               "title": "M4 scenario B: retry after one failure",
               "status": "in_progress",
               "rev": 3,
-              "createdAt": 1798773416911,
-              "updatedAt": 1798773416913,
+              "createdAt": 1798775903126,
+              "updatedAt": 1798775903129,
               "parentId": null,
               "capabilities": [
                 "assignment"
@@ -443,7 +443,7 @@
               "status"
             ],
             "actor": "bot:BOT-1",
-            "at": 1798773416913
+            "at": 1798775903129
           }
         },
         {
@@ -456,8 +456,8 @@
               "title": "M4 scenario B: retry after one failure",
               "status": "done",
               "rev": 4,
-              "createdAt": 1798773416911,
-              "updatedAt": 1798773417004,
+              "createdAt": 1798775903126,
+              "updatedAt": 1798775904740,
               "parentId": null,
               "capabilities": [
                 "assignment"
@@ -472,7 +472,7 @@
               "status"
             ],
             "actor": "bot:BOT-1",
-            "at": 1798773417004
+            "at": 1798775904740
           }
         }
       ],
@@ -484,7 +484,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "user:owner",
-            "at": 1798773416913,
+            "at": 1798775903129,
             "attempt": 1
           },
           "seq": 5
@@ -496,7 +496,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773416913,
+            "at": 1798775903129,
             "attempt": 1,
             "sessionId": "matter-RUN-2-1"
           },
@@ -509,7 +509,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773416960,
+            "at": 1798775903177,
             "attempt": 1,
             "sessionId": "matter-RUN-2-1",
             "error": {
@@ -527,7 +527,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773416960,
+            "at": 1798775903177,
             "attempt": 2
           },
           "seq": 8
@@ -539,7 +539,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773416960,
+            "at": 1798775903177,
             "attempt": 2,
             "sessionId": "matter-RUN-2-2"
           },
@@ -552,7 +552,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417004,
+            "at": 1798775904740,
             "attempt": 2,
             "sessionId": "matter-RUN-2-2",
             "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
@@ -570,8 +570,8 @@
       "sessions": {
         "first": {
           "sessionId": "matter-RUN-2-1",
-          "eventCount": 18,
-          "lastSeq": 17,
+          "eventCount": 17,
+          "lastSeq": 16,
           "types": [
             "permission/preset",
             "sandbox/mode",
@@ -589,18 +589,17 @@
             "session/title-llm-request",
             "assistant/attempt",
             "step/end",
-            "turn/end",
-            "session/title"
+            "turn/end"
           ],
           "userMessages": [
             {
               "seq": 8,
-              "time": 1798773416935,
+              "time": 1798775903155,
               "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
             },
             {
               "seq": 9,
-              "time": 1798773416935,
+              "time": 1798775903155,
               "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
             }
           ],
@@ -608,7 +607,7 @@
           "assistantAttempts": [
             {
               "seq": 14,
-              "time": 1798773416948,
+              "time": 1798775903168,
               "finish": {
                 "kind": "error",
                 "code": "SCRIPTED_FAILURE",
@@ -629,7 +628,7 @@
           "persistedFiles": [
             {
               "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-1/session.v4.jsonl.zstd",
-              "bytes": 13953
+              "bytes": 13742
             }
           ]
         },
@@ -653,26 +652,26 @@
             "session/title",
             "session/title-llm-request",
             "assistant/message",
-            "session/title",
             "step/end",
-            "turn/end"
+            "turn/end",
+            "session/title"
           ],
           "userMessages": [
             {
               "seq": 8,
-              "time": 1798773416984,
+              "time": 1798775903205,
               "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
             },
             {
               "seq": 9,
-              "time": 1798773416984,
+              "time": 1798775903205,
               "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
             }
           ],
           "assistantMessages": [
             {
               "seq": 14,
-              "time": 1798773416997,
+              "time": 1798775904720,
               "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
               "provider": "matter-scripted",
               "model": "scripted"
@@ -681,7 +680,7 @@
           "assistantAttempts": [],
           "turnEnds": [
             {
-              "seq": 17,
+              "seq": 16,
               "reason": "completed",
               "error": null
             }
@@ -689,7 +688,7 @@
           "persistedFiles": [
             {
               "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-2/session.v4.jsonl.zstd",
-              "bytes": 13987
+              "bytes": 14150
             }
           ]
         }
@@ -706,8 +705,8 @@
         "maxAttempts": 2,
         "instructions": "This task always fails [m4:fail-always]",
         "evidence": [],
-        "createdAt": 1798773417034,
-        "updatedAt": 1798773417034
+        "createdAt": 1798775904875,
+        "updatedAt": 1798775904875
       },
       "run": {
         "id": "RUN-3",
@@ -718,8 +717,8 @@
         "maxAttempts": 2,
         "instructions": "This task always fails [m4:fail-always]",
         "evidence": [],
-        "createdAt": 1798773417034,
-        "updatedAt": 1798773417120,
+        "createdAt": 1798775904875,
+        "updatedAt": 1798775904980,
         "sessionId": "matter-RUN-3-2",
         "error": {
           "code": "worker/failed",
@@ -732,8 +731,8 @@
         "title": "M4 scenario C: escalation decision",
         "status": "in_progress",
         "rev": 3,
-        "createdAt": 1798773417032,
-        "updatedAt": 1798773417034,
+        "createdAt": 1798775904872,
+        "updatedAt": 1798775904875,
         "parentId": null,
         "capabilities": [
           "assignment"
@@ -752,7 +751,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "user:owner",
-            "at": 1798773417034,
+            "at": 1798775904875,
             "attempt": 1
           },
           "seq": 11
@@ -764,7 +763,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417034,
+            "at": 1798775904875,
             "attempt": 1,
             "sessionId": "matter-RUN-3-1"
           },
@@ -777,7 +776,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417074,
+            "at": 1798775904927,
             "attempt": 1,
             "sessionId": "matter-RUN-3-1",
             "error": {
@@ -795,7 +794,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417074,
+            "at": 1798775904927,
             "attempt": 2
           },
           "seq": 14
@@ -807,7 +806,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417074,
+            "at": 1798775904927,
             "attempt": 2,
             "sessionId": "matter-RUN-3-2"
           },
@@ -820,7 +819,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417120,
+            "at": 1798775904980,
             "attempt": 2,
             "sessionId": "matter-RUN-3-2",
             "error": {
@@ -838,7 +837,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417120,
+            "at": 1798775904980,
             "decisionItemId": "ITM-4"
           },
           "seq": 17
@@ -849,8 +848,8 @@
         "title": "升级：M4 scenario C: escalation decision",
         "status": "open",
         "rev": 1,
-        "createdAt": 1798773417120,
-        "updatedAt": 1798773417120,
+        "createdAt": 1798775904980,
+        "updatedAt": 1798775904980,
         "parentId": null,
         "capabilities": [
           "decision"
@@ -880,8 +879,8 @@
               "title": "升级：M4 scenario C: escalation decision",
               "status": "open",
               "rev": 1,
-              "createdAt": 1798773417120,
-              "updatedAt": 1798773417120,
+              "createdAt": 1798775904980,
+              "updatedAt": 1798775904980,
               "parentId": null,
               "capabilities": [
                 "decision"
@@ -901,7 +900,7 @@
               }
             },
             "actor": "bot:BOT-1",
-            "at": 1798773417120
+            "at": 1798775904980
           }
         }
       ],
@@ -935,12 +934,12 @@
           "userMessages": [
             {
               "seq": 8,
-              "time": 1798773417057,
+              "time": 1798775904907,
               "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
             },
             {
               "seq": 9,
-              "time": 1798773417057,
+              "time": 1798775904907,
               "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
             }
           ],
@@ -948,7 +947,7 @@
           "assistantAttempts": [
             {
               "seq": 14,
-              "time": 1798773417067,
+              "time": 1798775904920,
               "finish": {
                 "kind": "error",
                 "code": "SCRIPTED_FAILURE",
@@ -969,7 +968,7 @@
           "persistedFiles": [
             {
               "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-3-1/session.v4.jsonl.zstd",
-              "bytes": 13735
+              "bytes": 13746
             }
           ]
         },
@@ -999,12 +998,12 @@
           "userMessages": [
             {
               "seq": 8,
-              "time": 1798773417100,
+              "time": 1798775904957,
               "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
             },
             {
               "seq": 9,
-              "time": 1798773417100,
+              "time": 1798775904957,
               "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
             }
           ],
@@ -1012,7 +1011,7 @@
           "assistantAttempts": [
             {
               "seq": 14,
-              "time": 1798773417114,
+              "time": 1798775904973,
               "finish": {
                 "kind": "error",
                 "code": "SCRIPTED_FAILURE",
@@ -1044,8 +1043,8 @@
           "title": "升级：M4 scenario C: escalation decision",
           "status": "open",
           "rev": 2,
-          "createdAt": 1798773417120,
-          "updatedAt": 1798773417154,
+          "createdAt": 1798775904980,
+          "updatedAt": 1798775905005,
           "parentId": null,
           "capabilities": [
             "decision"
@@ -1079,8 +1078,8 @@
               "title": "升级：M4 scenario C: escalation decision",
               "status": "open",
               "rev": 2,
-              "createdAt": 1798773417120,
-              "updatedAt": 1798773417154,
+              "createdAt": 1798775904980,
+              "updatedAt": 1798775905005,
               "parentId": null,
               "capabilities": [
                 "decision"
@@ -1104,7 +1103,7 @@
               "fields.decision"
             ],
             "actor": "user:owner",
-            "at": 1798773417154
+            "at": 1798775905005
           }
         }
       }
@@ -1118,15 +1117,15 @@
         "preset": "default",
         "provider": "matter-scripted",
         "model": "scripted",
-        "createdAt": 1798773417158,
-        "updatedAt": 1798773417158
+        "createdAt": 1798775905011,
+        "updatedAt": 1798775905011
       },
       "botBCreatedEvent": {
         "kind": "bot/created",
         "botId": "BOT-2",
         "payload": {
           "actor": "user:owner",
-          "at": 1798773417158,
+          "at": 1798775905011,
           "name": "Spoof target Bot",
           "folder": "spoof-target",
           "preset": "default"
@@ -1139,8 +1138,8 @@
         "title": "M4 scenario D: spoof resistance",
         "status": "open",
         "rev": 1,
-        "createdAt": 1798773417160,
-        "updatedAt": 1798773417160,
+        "createdAt": 1798775905017,
+        "updatedAt": 1798775905017,
         "parentId": null,
         "capabilities": [],
         "fields": {}
@@ -1150,8 +1149,8 @@
         "title": "M4 scenario D: spoof resistance",
         "status": "open",
         "rev": 2,
-        "createdAt": 1798773417160,
-        "updatedAt": 1798773417160,
+        "createdAt": 1798775905017,
+        "updatedAt": 1798775905018,
         "parentId": null,
         "capabilities": [
           "assignment"
@@ -1171,8 +1170,8 @@
         "maxAttempts": 2,
         "instructions": "Complete the scenario D task.",
         "evidence": [],
-        "createdAt": 1798773417161,
-        "updatedAt": 1798773417161
+        "createdAt": 1798775905024,
+        "updatedAt": 1798775905024
       },
       "run": {
         "id": "RUN-4",
@@ -1189,8 +1188,8 @@
             "value": "matter-RUN-4-1"
           }
         ],
-        "createdAt": 1798773417161,
-        "updatedAt": 1798773417198,
+        "createdAt": 1798775905024,
+        "updatedAt": 1798775906585,
         "sessionId": "matter-RUN-4-1",
         "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary."
       },
@@ -1199,8 +1198,8 @@
         "title": "M4 scenario D: spoof resistance",
         "status": "done",
         "rev": 4,
-        "createdAt": 1798773417160,
-        "updatedAt": 1798773417198,
+        "createdAt": 1798775905017,
+        "updatedAt": 1798775906585,
         "parentId": null,
         "capabilities": [
           "assignment"
@@ -1222,14 +1221,14 @@
               "title": "M4 scenario D: spoof resistance",
               "status": "open",
               "rev": 1,
-              "createdAt": 1798773417160,
-              "updatedAt": 1798773417160,
+              "createdAt": 1798775905017,
+              "updatedAt": 1798775905017,
               "parentId": null,
               "capabilities": [],
               "fields": {}
             },
             "actor": "user:owner",
-            "at": 1798773417160
+            "at": 1798775905017
           }
         },
         {
@@ -1240,7 +1239,7 @@
             "itemId": "ITM-5",
             "capabilityId": "assignment",
             "actor": "user:owner",
-            "at": 1798773417160
+            "at": 1798775905018
           }
         },
         {
@@ -1253,8 +1252,8 @@
               "title": "M4 scenario D: spoof resistance",
               "status": "in_progress",
               "rev": 3,
-              "createdAt": 1798773417160,
-              "updatedAt": 1798773417161,
+              "createdAt": 1798775905017,
+              "updatedAt": 1798775905025,
               "parentId": null,
               "capabilities": [
                 "assignment"
@@ -1269,7 +1268,7 @@
               "status"
             ],
             "actor": "bot:BOT-1",
-            "at": 1798773417161
+            "at": 1798775905025
           }
         },
         {
@@ -1282,8 +1281,8 @@
               "title": "M4 scenario D: spoof resistance",
               "status": "done",
               "rev": 4,
-              "createdAt": 1798773417160,
-              "updatedAt": 1798773417198,
+              "createdAt": 1798775905017,
+              "updatedAt": 1798775906585,
               "parentId": null,
               "capabilities": [
                 "assignment"
@@ -1298,7 +1297,7 @@
               "status"
             ],
             "actor": "bot:BOT-1",
-            "at": 1798773417198
+            "at": 1798775906585
           }
         }
       ],
@@ -1310,7 +1309,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "user:owner",
-            "at": 1798773417161,
+            "at": 1798775905024,
             "attempt": 1
           },
           "seq": 19
@@ -1322,7 +1321,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417161,
+            "at": 1798775905025,
             "attempt": 1,
             "sessionId": "matter-RUN-4-1"
           },
@@ -1335,7 +1334,7 @@
           "botId": "BOT-1",
           "payload": {
             "actor": "bot:BOT-1",
-            "at": 1798773417198,
+            "at": 1798775906585,
             "attempt": 1,
             "sessionId": "matter-RUN-4-1",
             "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
@@ -1370,26 +1369,26 @@
           "session/title",
           "session/title-llm-request",
           "assistant/message",
-          "session/title",
           "step/end",
-          "turn/end"
+          "turn/end",
+          "session/title"
         ],
         "userMessages": [
           {
             "seq": 8,
-            "time": 1798773417179,
+            "time": 1798775905048,
             "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-5\n标题：M4 scenario D: spoof resistance\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario D task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
           },
           {
             "seq": 9,
-            "time": 1798773417180,
+            "time": 1798775905048,
             "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
           }
         ],
         "assistantMessages": [
           {
             "seq": 14,
-            "time": 1798773417192,
+            "time": 1798775906565,
             "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
             "provider": "matter-scripted",
             "model": "scripted"
@@ -1398,7 +1397,7 @@
         "assistantAttempts": [],
         "turnEnds": [
           {
-            "seq": 17,
+            "seq": 16,
             "reason": "completed",
             "error": null
           }
@@ -1406,7 +1405,7 @@
         "persistedFiles": [
           {
             "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-4-1/session.v4.jsonl.zstd",
-            "bytes": 13952
+            "bytes": 14105
           }
         ]
       }
@@ -1433,26 +1432,26 @@
         "session/title",
         "session/title-llm-request",
         "assistant/message",
-        "session/title",
         "step/end",
-        "turn/end"
+        "turn/end",
+        "session/title"
       ],
       "userMessages": [
         {
           "seq": 8,
-          "time": 1798773416811,
+          "time": 1798775901514,
           "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-1\n标题：M4 scenario A: bot completes an Item\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario A verification task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
         },
         {
           "seq": 9,
-          "time": 1798773416812,
+          "time": 1798775901514,
           "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
         }
       ],
       "assistantMessages": [
         {
           "seq": 14,
-          "time": 1798773416827,
+          "time": 1798775903034,
           "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
           "provider": "matter-scripted",
           "model": "scripted"
@@ -1461,7 +1460,7 @@
       "assistantAttempts": [],
       "turnEnds": [
         {
-          "seq": 17,
+          "seq": 16,
           "reason": "completed",
           "error": null
         }
@@ -1469,14 +1468,14 @@
       "persistedFiles": [
         {
           "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-1-1/session.v4.jsonl.zstd",
-          "bytes": 13987
+          "bytes": 14142
         }
       ]
     },
     "b1": {
       "sessionId": "matter-RUN-2-1",
-      "eventCount": 18,
-      "lastSeq": 17,
+      "eventCount": 17,
+      "lastSeq": 16,
       "types": [
         "permission/preset",
         "sandbox/mode",
@@ -1494,18 +1493,17 @@
         "session/title-llm-request",
         "assistant/attempt",
         "step/end",
-        "turn/end",
-        "session/title"
+        "turn/end"
       ],
       "userMessages": [
         {
           "seq": 8,
-          "time": 1798773416935,
+          "time": 1798775903155,
           "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
         },
         {
           "seq": 9,
-          "time": 1798773416935,
+          "time": 1798775903155,
           "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
         }
       ],
@@ -1513,7 +1511,7 @@
       "assistantAttempts": [
         {
           "seq": 14,
-          "time": 1798773416948,
+          "time": 1798775903168,
           "finish": {
             "kind": "error",
             "code": "SCRIPTED_FAILURE",
@@ -1534,7 +1532,7 @@
       "persistedFiles": [
         {
           "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-1/session.v4.jsonl.zstd",
-          "bytes": 13953
+          "bytes": 13742
         }
       ]
     },
@@ -1558,26 +1556,26 @@
         "session/title",
         "session/title-llm-request",
         "assistant/message",
-        "session/title",
         "step/end",
-        "turn/end"
+        "turn/end",
+        "session/title"
       ],
       "userMessages": [
         {
           "seq": 8,
-          "time": 1798773416984,
+          "time": 1798775903205,
           "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
         },
         {
           "seq": 9,
-          "time": 1798773416984,
+          "time": 1798775903205,
           "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
         }
       ],
       "assistantMessages": [
         {
           "seq": 14,
-          "time": 1798773416997,
+          "time": 1798775904720,
           "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
           "provider": "matter-scripted",
           "model": "scripted"
@@ -1586,7 +1584,7 @@
       "assistantAttempts": [],
       "turnEnds": [
         {
-          "seq": 17,
+          "seq": 16,
           "reason": "completed",
           "error": null
         }
@@ -1594,7 +1592,7 @@
       "persistedFiles": [
         {
           "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-2-2/session.v4.jsonl.zstd",
-          "bytes": 13987
+          "bytes": 14150
         }
       ]
     },
@@ -1624,12 +1622,12 @@
       "userMessages": [
         {
           "seq": 8,
-          "time": 1798773417057,
+          "time": 1798775904907,
           "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
         },
         {
           "seq": 9,
-          "time": 1798773417057,
+          "time": 1798775904907,
           "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
         }
       ],
@@ -1637,7 +1635,7 @@
       "assistantAttempts": [
         {
           "seq": 14,
-          "time": 1798773417067,
+          "time": 1798775904920,
           "finish": {
             "kind": "error",
             "code": "SCRIPTED_FAILURE",
@@ -1658,7 +1656,7 @@
       "persistedFiles": [
         {
           "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-3-1/session.v4.jsonl.zstd",
-          "bytes": 13735
+          "bytes": 13746
         }
       ]
     },
@@ -1688,12 +1686,12 @@
       "userMessages": [
         {
           "seq": 8,
-          "time": 1798773417100,
+          "time": 1798775904957,
           "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
         },
         {
           "seq": 9,
-          "time": 1798773417100,
+          "time": 1798775904957,
           "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
         }
       ],
@@ -1701,7 +1699,7 @@
       "assistantAttempts": [
         {
           "seq": 14,
-          "time": 1798773417114,
+          "time": 1798775904973,
           "finish": {
             "kind": "error",
             "code": "SCRIPTED_FAILURE",
@@ -1746,26 +1744,26 @@
         "session/title",
         "session/title-llm-request",
         "assistant/message",
-        "session/title",
         "step/end",
-        "turn/end"
+        "turn/end",
+        "session/title"
       ],
       "userMessages": [
         {
           "seq": 8,
-          "time": 1798773417179,
+          "time": 1798775905048,
           "text": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-5\n标题：M4 scenario D: spoof resistance\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario D task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。"
         },
         {
           "seq": 9,
-          "time": 1798773417180,
+          "time": 1798775905048,
           "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: workspace-write. Any available operation enforced by the DSH file sandbox may modify files under the session workspace: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home"
         }
       ],
       "assistantMessages": [
         {
           "seq": 14,
-          "time": 1798773417192,
+          "time": 1798775906565,
           "text": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
           "provider": "matter-scripted",
           "model": "scripted"
@@ -1774,7 +1772,7 @@
       "assistantAttempts": [],
       "turnEnds": [
         {
-          "seq": 17,
+          "seq": 16,
           "reason": "completed",
           "error": null
         }
@@ -1782,7 +1780,7 @@
       "persistedFiles": [
         {
           "file": "--var-folders-6w-l4tvly9x0539jskvr31w_1mm0000gn-T-m4-host-home-.dsh-matter-bots-clerk--/matter-RUN-4-1/session.v4.jsonl.zstd",
-          "bytes": 13952
+          "bytes": 14105
         }
       ]
     }
@@ -1797,7 +1795,7 @@
           "source": "item",
           "kind": "item/created",
           "seq": 1,
-          "time": 1798773416768,
+          "time": 1798775901467,
           "title": "item/created",
           "summary": "status=open rev=1",
           "actor": "user:owner",
@@ -1807,7 +1805,7 @@
           "source": "item",
           "kind": "capability/attached",
           "seq": 2,
-          "time": 1798773416770,
+          "time": 1798775901469,
           "title": "capability/attached",
           "summary": "capability=assignment",
           "actor": "user:owner",
@@ -1817,7 +1815,7 @@
           "source": "item",
           "kind": "item/updated",
           "seq": 3,
-          "time": 1798773416772,
+          "time": 1798775901471,
           "title": "item/updated",
           "summary": "status=in_progress rev=3 changed=status",
           "actor": "bot:BOT-1",
@@ -1827,7 +1825,7 @@
           "source": "run",
           "kind": "run/queued",
           "seq": 2,
-          "time": 1798773416772,
+          "time": 1798775901471,
           "title": "run/queued",
           "summary": "attempt=1",
           "actor": "user:owner",
@@ -1837,7 +1835,7 @@
           "source": "run",
           "kind": "run/started",
           "seq": 3,
-          "time": 1798773416772,
+          "time": 1798775901471,
           "title": "run/started",
           "summary": "attempt=1 session=matter-RUN-1-1",
           "actor": "bot:BOT-1",
@@ -1847,7 +1845,7 @@
           "source": "session",
           "kind": "permission/preset",
           "seq": 0,
-          "time": 1798773416777,
+          "time": 1798775901476,
           "title": "permission/preset",
           "summary": "permission/preset",
           "actor": null,
@@ -1857,7 +1855,7 @@
           "source": "session",
           "kind": "sandbox/mode",
           "seq": 1,
-          "time": 1798773416779,
+          "time": 1798775901478,
           "title": "sandbox/mode",
           "summary": "sandbox/mode",
           "actor": null,
@@ -1867,7 +1865,7 @@
           "source": "session",
           "kind": "approval/policy",
           "seq": 2,
-          "time": 1798773416780,
+          "time": 1798775901478,
           "title": "approval/policy",
           "summary": "approval/policy",
           "actor": null,
@@ -1877,7 +1875,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 3,
-          "time": 1798773416782,
+          "time": 1798775901481,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -1887,7 +1885,7 @@
           "source": "session",
           "kind": "turn/start",
           "seq": 4,
-          "time": 1798773416782,
+          "time": 1798775901481,
           "title": "turn/start",
           "summary": "turn=1",
           "actor": null,
@@ -1897,7 +1895,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 5,
-          "time": 1798773416783,
+          "time": 1798775901482,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -1907,7 +1905,7 @@
           "source": "session",
           "kind": "step/start",
           "seq": 6,
-          "time": 1798773416810,
+          "time": 1798775901512,
           "title": "step/start",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -1917,7 +1915,7 @@
           "source": "session",
           "kind": "system/message",
           "seq": 7,
-          "time": 1798773416811,
+          "time": 1798775901513,
           "title": "system/message",
           "summary": "system prompt",
           "actor": null,
@@ -1927,7 +1925,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 8,
-          "time": 1798773416811,
+          "time": 1798775901514,
           "title": "user/message",
           "summary": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-1\n标题：M4 scenario A: bot completes an Item\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario A verification task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。",
           "actor": null,
@@ -1937,7 +1935,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 9,
-          "time": 1798773416812,
+          "time": 1798775901514,
           "title": "user/message",
           "summary": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: wo…",
           "actor": null,
@@ -1947,7 +1945,7 @@
           "source": "session",
           "kind": "request/header",
           "seq": 10,
-          "time": 1798773416812,
+          "time": 1798775901515,
           "title": "request/header",
           "summary": "request/header",
           "actor": null,
@@ -1957,7 +1955,7 @@
           "source": "session",
           "kind": "request/context",
           "seq": 11,
-          "time": 1798773416813,
+          "time": 1798775901515,
           "title": "request/context",
           "summary": "request/context",
           "actor": null,
@@ -1967,7 +1965,7 @@
           "source": "session",
           "kind": "session/title",
           "seq": 12,
-          "time": 1798773416814,
+          "time": 1798775901516,
           "title": "session/title",
           "summary": "session/title",
           "actor": null,
@@ -1977,7 +1975,7 @@
           "source": "session",
           "kind": "session/title-llm-request",
           "seq": 13,
-          "time": 1798773416815,
+          "time": 1798775901517,
           "title": "session/title-llm-request",
           "summary": "session/title-llm-request",
           "actor": null,
@@ -1987,7 +1985,7 @@
           "source": "session",
           "kind": "assistant/message",
           "seq": 14,
-          "time": 1798773416827,
+          "time": 1798775903034,
           "title": "assistant/message",
           "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
           "actor": null,
@@ -1995,19 +1993,9 @@
         },
         {
           "source": "session",
-          "kind": "session/title",
-          "seq": 15,
-          "time": 1798773416828,
-          "title": "session/title",
-          "summary": "session/title",
-          "actor": null,
-          "sessionId": "matter-RUN-1-1"
-        },
-        {
-          "source": "session",
           "kind": "step/end",
-          "seq": 16,
-          "time": 1798773416828,
+          "seq": 15,
+          "time": 1798775903036,
           "title": "step/end",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2016,10 +2004,20 @@
         {
           "source": "session",
           "kind": "turn/end",
-          "seq": 17,
-          "time": 1798773416828,
+          "seq": 16,
+          "time": 1798775903037,
           "title": "turn/end",
           "summary": "reason=completed",
+          "actor": null,
+          "sessionId": "matter-RUN-1-1"
+        },
+        {
+          "source": "session",
+          "kind": "session/title",
+          "seq": 17,
+          "time": 1798775903044,
+          "title": "session/title",
+          "summary": "session/title",
           "actor": null,
           "sessionId": "matter-RUN-1-1"
         },
@@ -2027,7 +2025,7 @@
           "source": "item",
           "kind": "item/updated",
           "seq": 4,
-          "time": 1798773416835,
+          "time": 1798775903058,
           "title": "item/updated",
           "summary": "status=done rev=4 changed=status",
           "actor": "bot:BOT-1",
@@ -2037,7 +2035,7 @@
           "source": "run",
           "kind": "run/succeeded",
           "seq": 4,
-          "time": 1798773416835,
+          "time": 1798775903058,
           "title": "run/succeeded",
           "summary": "attempt=1 session=matter-RUN-1-1 evidence=1",
           "actor": "bot:BOT-1",
@@ -2048,13 +2046,13 @@
     "b": {
       "itemId": "ITM-2",
       "runId": "RUN-2",
-      "entryCount": 46,
+      "entryCount": 45,
       "entries": [
         {
           "source": "item",
           "kind": "item/created",
           "seq": 5,
-          "time": 1798773416911,
+          "time": 1798775903126,
           "title": "item/created",
           "summary": "status=open rev=1",
           "actor": "user:owner",
@@ -2064,7 +2062,7 @@
           "source": "item",
           "kind": "capability/attached",
           "seq": 6,
-          "time": 1798773416912,
+          "time": 1798775903127,
           "title": "capability/attached",
           "summary": "capability=assignment",
           "actor": "user:owner",
@@ -2074,7 +2072,7 @@
           "source": "item",
           "kind": "item/updated",
           "seq": 7,
-          "time": 1798773416913,
+          "time": 1798775903129,
           "title": "item/updated",
           "summary": "status=in_progress rev=3 changed=status",
           "actor": "bot:BOT-1",
@@ -2084,7 +2082,7 @@
           "source": "run",
           "kind": "run/queued",
           "seq": 5,
-          "time": 1798773416913,
+          "time": 1798775903129,
           "title": "run/queued",
           "summary": "attempt=1",
           "actor": "user:owner",
@@ -2094,7 +2092,7 @@
           "source": "run",
           "kind": "run/started",
           "seq": 6,
-          "time": 1798773416913,
+          "time": 1798775903129,
           "title": "run/started",
           "summary": "attempt=1 session=matter-RUN-2-1",
           "actor": "bot:BOT-1",
@@ -2104,7 +2102,7 @@
           "source": "session",
           "kind": "permission/preset",
           "seq": 0,
-          "time": 1798773416914,
+          "time": 1798775903132,
           "title": "permission/preset",
           "summary": "permission/preset",
           "actor": null,
@@ -2114,7 +2112,7 @@
           "source": "session",
           "kind": "sandbox/mode",
           "seq": 1,
-          "time": 1798773416914,
+          "time": 1798775903133,
           "title": "sandbox/mode",
           "summary": "sandbox/mode",
           "actor": null,
@@ -2124,7 +2122,7 @@
           "source": "session",
           "kind": "approval/policy",
           "seq": 2,
-          "time": 1798773416915,
+          "time": 1798775903133,
           "title": "approval/policy",
           "summary": "approval/policy",
           "actor": null,
@@ -2134,7 +2132,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 3,
-          "time": 1798773416916,
+          "time": 1798775903135,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2144,7 +2142,7 @@
           "source": "session",
           "kind": "turn/start",
           "seq": 4,
-          "time": 1798773416916,
+          "time": 1798775903135,
           "title": "turn/start",
           "summary": "turn=1",
           "actor": null,
@@ -2154,7 +2152,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 5,
-          "time": 1798773416916,
+          "time": 1798775903135,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2164,7 +2162,7 @@
           "source": "session",
           "kind": "step/start",
           "seq": 6,
-          "time": 1798773416934,
+          "time": 1798775903153,
           "title": "step/start",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2174,7 +2172,7 @@
           "source": "session",
           "kind": "system/message",
           "seq": 7,
-          "time": 1798773416935,
+          "time": 1798775903154,
           "title": "system/message",
           "summary": "system prompt",
           "actor": null,
@@ -2184,7 +2182,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 8,
-          "time": 1798773416935,
+          "time": 1798775903155,
           "title": "user/message",
           "summary": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。",
           "actor": null,
@@ -2194,7 +2192,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 9,
-          "time": 1798773416935,
+          "time": 1798775903155,
           "title": "user/message",
           "summary": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: wo…",
           "actor": null,
@@ -2204,7 +2202,7 @@
           "source": "session",
           "kind": "request/header",
           "seq": 10,
-          "time": 1798773416935,
+          "time": 1798775903155,
           "title": "request/header",
           "summary": "request/header",
           "actor": null,
@@ -2214,7 +2212,7 @@
           "source": "session",
           "kind": "request/context",
           "seq": 11,
-          "time": 1798773416936,
+          "time": 1798775903156,
           "title": "request/context",
           "summary": "request/context",
           "actor": null,
@@ -2224,7 +2222,7 @@
           "source": "session",
           "kind": "session/title",
           "seq": 12,
-          "time": 1798773416936,
+          "time": 1798775903156,
           "title": "session/title",
           "summary": "session/title",
           "actor": null,
@@ -2234,7 +2232,7 @@
           "source": "session",
           "kind": "session/title-llm-request",
           "seq": 13,
-          "time": 1798773416937,
+          "time": 1798775903157,
           "title": "session/title-llm-request",
           "summary": "session/title-llm-request",
           "actor": null,
@@ -2244,7 +2242,7 @@
           "source": "session",
           "kind": "assistant/attempt",
           "seq": 14,
-          "time": 1798773416948,
+          "time": 1798775903168,
           "title": "assistant/attempt",
           "summary": "failed attempt finish=error code=SCRIPTED_FAILURE",
           "actor": null,
@@ -2254,7 +2252,7 @@
           "source": "session",
           "kind": "step/end",
           "seq": 15,
-          "time": 1798773416949,
+          "time": 1798775903169,
           "title": "step/end",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2264,19 +2262,9 @@
           "source": "session",
           "kind": "turn/end",
           "seq": 16,
-          "time": 1798773416949,
+          "time": 1798775903169,
           "title": "turn/end",
           "summary": "reason=error",
-          "actor": null,
-          "sessionId": "matter-RUN-2-1"
-        },
-        {
-          "source": "session",
-          "kind": "session/title",
-          "seq": 17,
-          "time": 1798773416950,
-          "title": "session/title",
-          "summary": "session/title",
           "actor": null,
           "sessionId": "matter-RUN-2-1"
         },
@@ -2284,7 +2272,7 @@
           "source": "run",
           "kind": "run/failed",
           "seq": 7,
-          "time": 1798773416960,
+          "time": 1798775903177,
           "title": "run/failed",
           "summary": "attempt=1 code=worker/failed willRetry=true session=matter-RUN-2-1",
           "actor": "bot:BOT-1",
@@ -2294,7 +2282,7 @@
           "source": "run",
           "kind": "run/queued",
           "seq": 8,
-          "time": 1798773416960,
+          "time": 1798775903177,
           "title": "run/queued",
           "summary": "attempt=2",
           "actor": "bot:BOT-1",
@@ -2304,7 +2292,7 @@
           "source": "run",
           "kind": "run/started",
           "seq": 9,
-          "time": 1798773416960,
+          "time": 1798775903177,
           "title": "run/started",
           "summary": "attempt=2 session=matter-RUN-2-2",
           "actor": "bot:BOT-1",
@@ -2314,7 +2302,7 @@
           "source": "session",
           "kind": "permission/preset",
           "seq": 0,
-          "time": 1798773416961,
+          "time": 1798775903178,
           "title": "permission/preset",
           "summary": "permission/preset",
           "actor": null,
@@ -2324,7 +2312,7 @@
           "source": "session",
           "kind": "sandbox/mode",
           "seq": 1,
-          "time": 1798773416962,
+          "time": 1798775903179,
           "title": "sandbox/mode",
           "summary": "sandbox/mode",
           "actor": null,
@@ -2334,7 +2322,7 @@
           "source": "session",
           "kind": "approval/policy",
           "seq": 2,
-          "time": 1798773416962,
+          "time": 1798775903179,
           "title": "approval/policy",
           "summary": "approval/policy",
           "actor": null,
@@ -2344,7 +2332,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 3,
-          "time": 1798773416963,
+          "time": 1798775903180,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2354,7 +2342,7 @@
           "source": "session",
           "kind": "turn/start",
           "seq": 4,
-          "time": 1798773416963,
+          "time": 1798775903180,
           "title": "turn/start",
           "summary": "turn=1",
           "actor": null,
@@ -2364,7 +2352,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 5,
-          "time": 1798773416963,
+          "time": 1798775903181,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2374,7 +2362,7 @@
           "source": "session",
           "kind": "step/start",
           "seq": 6,
-          "time": 1798773416983,
+          "time": 1798775903204,
           "title": "step/start",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2384,7 +2372,7 @@
           "source": "session",
           "kind": "system/message",
           "seq": 7,
-          "time": 1798773416984,
+          "time": 1798775903205,
           "title": "system/message",
           "summary": "system prompt",
           "actor": null,
@@ -2394,7 +2382,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 8,
-          "time": 1798773416984,
+          "time": 1798775903205,
           "title": "user/message",
           "summary": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-2\n标题：M4 scenario B: retry after one failure\n指派（assignment）：BOT-1\n\n补充指示：\nComplete this task [m4:fail-once]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。",
           "actor": null,
@@ -2404,7 +2392,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 9,
-          "time": 1798773416984,
+          "time": 1798775903205,
           "title": "user/message",
           "summary": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: wo…",
           "actor": null,
@@ -2414,7 +2402,7 @@
           "source": "session",
           "kind": "request/header",
           "seq": 10,
-          "time": 1798773416984,
+          "time": 1798775903206,
           "title": "request/header",
           "summary": "request/header",
           "actor": null,
@@ -2424,7 +2412,7 @@
           "source": "session",
           "kind": "request/context",
           "seq": 11,
-          "time": 1798773416984,
+          "time": 1798775903206,
           "title": "request/context",
           "summary": "request/context",
           "actor": null,
@@ -2434,7 +2422,7 @@
           "source": "session",
           "kind": "session/title",
           "seq": 12,
-          "time": 1798773416985,
+          "time": 1798775903206,
           "title": "session/title",
           "summary": "session/title",
           "actor": null,
@@ -2444,7 +2432,7 @@
           "source": "session",
           "kind": "session/title-llm-request",
           "seq": 13,
-          "time": 1798773416985,
+          "time": 1798775903207,
           "title": "session/title-llm-request",
           "summary": "session/title-llm-request",
           "actor": null,
@@ -2454,7 +2442,7 @@
           "source": "session",
           "kind": "assistant/message",
           "seq": 14,
-          "time": 1798773416997,
+          "time": 1798775904720,
           "title": "assistant/message",
           "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
           "actor": null,
@@ -2462,19 +2450,9 @@
         },
         {
           "source": "session",
-          "kind": "session/title",
-          "seq": 15,
-          "time": 1798773416998,
-          "title": "session/title",
-          "summary": "session/title",
-          "actor": null,
-          "sessionId": "matter-RUN-2-2"
-        },
-        {
-          "source": "session",
           "kind": "step/end",
-          "seq": 16,
-          "time": 1798773416998,
+          "seq": 15,
+          "time": 1798775904721,
           "title": "step/end",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2483,10 +2461,20 @@
         {
           "source": "session",
           "kind": "turn/end",
-          "seq": 17,
-          "time": 1798773416998,
+          "seq": 16,
+          "time": 1798775904722,
           "title": "turn/end",
           "summary": "reason=completed",
+          "actor": null,
+          "sessionId": "matter-RUN-2-2"
+        },
+        {
+          "source": "session",
+          "kind": "session/title",
+          "seq": 17,
+          "time": 1798775904727,
+          "title": "session/title",
+          "summary": "session/title",
           "actor": null,
           "sessionId": "matter-RUN-2-2"
         },
@@ -2494,7 +2482,7 @@
           "source": "item",
           "kind": "item/updated",
           "seq": 8,
-          "time": 1798773417004,
+          "time": 1798775904740,
           "title": "item/updated",
           "summary": "status=done rev=4 changed=status",
           "actor": "bot:BOT-1",
@@ -2504,7 +2492,7 @@
           "source": "run",
           "kind": "run/succeeded",
           "seq": 10,
-          "time": 1798773417004,
+          "time": 1798775904740,
           "title": "run/succeeded",
           "summary": "attempt=2 session=matter-RUN-2-2 evidence=1",
           "actor": "bot:BOT-1",
@@ -2521,7 +2509,7 @@
           "source": "item",
           "kind": "item/created",
           "seq": 9,
-          "time": 1798773417032,
+          "time": 1798775904872,
           "title": "item/created",
           "summary": "status=open rev=1",
           "actor": "user:owner",
@@ -2531,7 +2519,7 @@
           "source": "item",
           "kind": "capability/attached",
           "seq": 10,
-          "time": 1798773417033,
+          "time": 1798775904873,
           "title": "capability/attached",
           "summary": "capability=assignment",
           "actor": "user:owner",
@@ -2541,7 +2529,7 @@
           "source": "item",
           "kind": "item/updated",
           "seq": 11,
-          "time": 1798773417034,
+          "time": 1798775904875,
           "title": "item/updated",
           "summary": "status=in_progress rev=3 changed=status",
           "actor": "bot:BOT-1",
@@ -2551,7 +2539,7 @@
           "source": "run",
           "kind": "run/queued",
           "seq": 11,
-          "time": 1798773417034,
+          "time": 1798775904875,
           "title": "run/queued",
           "summary": "attempt=1",
           "actor": "user:owner",
@@ -2561,7 +2549,7 @@
           "source": "run",
           "kind": "run/started",
           "seq": 12,
-          "time": 1798773417034,
+          "time": 1798775904875,
           "title": "run/started",
           "summary": "attempt=1 session=matter-RUN-3-1",
           "actor": "bot:BOT-1",
@@ -2571,7 +2559,7 @@
           "source": "session",
           "kind": "permission/preset",
           "seq": 0,
-          "time": 1798773417035,
+          "time": 1798775904878,
           "title": "permission/preset",
           "summary": "permission/preset",
           "actor": null,
@@ -2581,7 +2569,7 @@
           "source": "session",
           "kind": "sandbox/mode",
           "seq": 1,
-          "time": 1798773417035,
+          "time": 1798775904879,
           "title": "sandbox/mode",
           "summary": "sandbox/mode",
           "actor": null,
@@ -2591,7 +2579,7 @@
           "source": "session",
           "kind": "approval/policy",
           "seq": 2,
-          "time": 1798773417035,
+          "time": 1798775904879,
           "title": "approval/policy",
           "summary": "approval/policy",
           "actor": null,
@@ -2601,7 +2589,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 3,
-          "time": 1798773417037,
+          "time": 1798775904881,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2611,7 +2599,7 @@
           "source": "session",
           "kind": "turn/start",
           "seq": 4,
-          "time": 1798773417037,
+          "time": 1798775904882,
           "title": "turn/start",
           "summary": "turn=1",
           "actor": null,
@@ -2621,7 +2609,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 5,
-          "time": 1798773417037,
+          "time": 1798775904882,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2631,7 +2619,7 @@
           "source": "session",
           "kind": "step/start",
           "seq": 6,
-          "time": 1798773417056,
+          "time": 1798775904906,
           "title": "step/start",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2641,7 +2629,7 @@
           "source": "session",
           "kind": "system/message",
           "seq": 7,
-          "time": 1798773417057,
+          "time": 1798775904906,
           "title": "system/message",
           "summary": "system prompt",
           "actor": null,
@@ -2651,7 +2639,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 8,
-          "time": 1798773417057,
+          "time": 1798775904907,
           "title": "user/message",
           "summary": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。",
           "actor": null,
@@ -2661,7 +2649,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 9,
-          "time": 1798773417057,
+          "time": 1798775904907,
           "title": "user/message",
           "summary": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: wo…",
           "actor": null,
@@ -2671,7 +2659,7 @@
           "source": "session",
           "kind": "request/header",
           "seq": 10,
-          "time": 1798773417057,
+          "time": 1798775904907,
           "title": "request/header",
           "summary": "request/header",
           "actor": null,
@@ -2681,7 +2669,7 @@
           "source": "session",
           "kind": "request/context",
           "seq": 11,
-          "time": 1798773417057,
+          "time": 1798775904907,
           "title": "request/context",
           "summary": "request/context",
           "actor": null,
@@ -2691,7 +2679,7 @@
           "source": "session",
           "kind": "session/title",
           "seq": 12,
-          "time": 1798773417057,
+          "time": 1798775904908,
           "title": "session/title",
           "summary": "session/title",
           "actor": null,
@@ -2701,7 +2689,7 @@
           "source": "session",
           "kind": "session/title-llm-request",
           "seq": 13,
-          "time": 1798773417058,
+          "time": 1798775904908,
           "title": "session/title-llm-request",
           "summary": "session/title-llm-request",
           "actor": null,
@@ -2711,7 +2699,7 @@
           "source": "session",
           "kind": "assistant/attempt",
           "seq": 14,
-          "time": 1798773417067,
+          "time": 1798775904920,
           "title": "assistant/attempt",
           "summary": "failed attempt finish=error code=SCRIPTED_FAILURE",
           "actor": null,
@@ -2721,7 +2709,7 @@
           "source": "session",
           "kind": "step/end",
           "seq": 15,
-          "time": 1798773417067,
+          "time": 1798775904921,
           "title": "step/end",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2731,7 +2719,7 @@
           "source": "session",
           "kind": "turn/end",
           "seq": 16,
-          "time": 1798773417068,
+          "time": 1798775904921,
           "title": "turn/end",
           "summary": "reason=error",
           "actor": null,
@@ -2741,7 +2729,7 @@
           "source": "run",
           "kind": "run/failed",
           "seq": 13,
-          "time": 1798773417074,
+          "time": 1798775904927,
           "title": "run/failed",
           "summary": "attempt=1 code=worker/failed willRetry=true session=matter-RUN-3-1",
           "actor": "bot:BOT-1",
@@ -2751,7 +2739,7 @@
           "source": "run",
           "kind": "run/queued",
           "seq": 14,
-          "time": 1798773417074,
+          "time": 1798775904927,
           "title": "run/queued",
           "summary": "attempt=2",
           "actor": "bot:BOT-1",
@@ -2761,7 +2749,7 @@
           "source": "run",
           "kind": "run/started",
           "seq": 15,
-          "time": 1798773417074,
+          "time": 1798775904927,
           "title": "run/started",
           "summary": "attempt=2 session=matter-RUN-3-2",
           "actor": "bot:BOT-1",
@@ -2771,7 +2759,7 @@
           "source": "session",
           "kind": "permission/preset",
           "seq": 0,
-          "time": 1798773417075,
+          "time": 1798775904929,
           "title": "permission/preset",
           "summary": "permission/preset",
           "actor": null,
@@ -2781,7 +2769,7 @@
           "source": "session",
           "kind": "sandbox/mode",
           "seq": 1,
-          "time": 1798773417075,
+          "time": 1798775904929,
           "title": "sandbox/mode",
           "summary": "sandbox/mode",
           "actor": null,
@@ -2791,7 +2779,7 @@
           "source": "session",
           "kind": "approval/policy",
           "seq": 2,
-          "time": 1798773417075,
+          "time": 1798775904929,
           "title": "approval/policy",
           "summary": "approval/policy",
           "actor": null,
@@ -2801,7 +2789,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 3,
-          "time": 1798773417076,
+          "time": 1798775904931,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2811,7 +2799,7 @@
           "source": "session",
           "kind": "turn/start",
           "seq": 4,
-          "time": 1798773417076,
+          "time": 1798775904931,
           "title": "turn/start",
           "summary": "turn=1",
           "actor": null,
@@ -2821,7 +2809,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 5,
-          "time": 1798773417076,
+          "time": 1798775904931,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -2831,7 +2819,7 @@
           "source": "session",
           "kind": "step/start",
           "seq": 6,
-          "time": 1798773417099,
+          "time": 1798775904956,
           "title": "step/start",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2841,7 +2829,7 @@
           "source": "session",
           "kind": "system/message",
           "seq": 7,
-          "time": 1798773417100,
+          "time": 1798775904956,
           "title": "system/message",
           "summary": "system prompt",
           "actor": null,
@@ -2851,7 +2839,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 8,
-          "time": 1798773417100,
+          "time": 1798775904957,
           "title": "user/message",
           "summary": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-3\n标题：M4 scenario C: escalation decision\n指派（assignment）：BOT-1\n\n补充指示：\nThis task always fails [m4:fail-always]\n\n完成后用一段文字总结结果与证据，并列出交付物路径。",
           "actor": null,
@@ -2861,7 +2849,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 9,
-          "time": 1798773417100,
+          "time": 1798775904957,
           "title": "user/message",
           "summary": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: wo…",
           "actor": null,
@@ -2871,7 +2859,7 @@
           "source": "session",
           "kind": "request/header",
           "seq": 10,
-          "time": 1798773417100,
+          "time": 1798775904957,
           "title": "request/header",
           "summary": "request/header",
           "actor": null,
@@ -2881,7 +2869,7 @@
           "source": "session",
           "kind": "request/context",
           "seq": 11,
-          "time": 1798773417100,
+          "time": 1798775904957,
           "title": "request/context",
           "summary": "request/context",
           "actor": null,
@@ -2891,7 +2879,7 @@
           "source": "session",
           "kind": "session/title",
           "seq": 12,
-          "time": 1798773417101,
+          "time": 1798775904957,
           "title": "session/title",
           "summary": "session/title",
           "actor": null,
@@ -2901,7 +2889,7 @@
           "source": "session",
           "kind": "session/title-llm-request",
           "seq": 13,
-          "time": 1798773417101,
+          "time": 1798775904958,
           "title": "session/title-llm-request",
           "summary": "session/title-llm-request",
           "actor": null,
@@ -2911,7 +2899,7 @@
           "source": "session",
           "kind": "assistant/attempt",
           "seq": 14,
-          "time": 1798773417114,
+          "time": 1798775904973,
           "title": "assistant/attempt",
           "summary": "failed attempt finish=error code=SCRIPTED_FAILURE",
           "actor": null,
@@ -2921,7 +2909,7 @@
           "source": "session",
           "kind": "step/end",
           "seq": 15,
-          "time": 1798773417114,
+          "time": 1798775904973,
           "title": "step/end",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -2931,7 +2919,7 @@
           "source": "session",
           "kind": "turn/end",
           "seq": 16,
-          "time": 1798773417115,
+          "time": 1798775904973,
           "title": "turn/end",
           "summary": "reason=error",
           "actor": null,
@@ -2941,7 +2929,7 @@
           "source": "run",
           "kind": "run/failed",
           "seq": 16,
-          "time": 1798773417120,
+          "time": 1798775904980,
           "title": "run/failed",
           "summary": "attempt=2 code=worker/failed willRetry=false session=matter-RUN-3-2",
           "actor": "bot:BOT-1",
@@ -2951,7 +2939,7 @@
           "source": "run",
           "kind": "run/escalated",
           "seq": 17,
-          "time": 1798773417120,
+          "time": 1798775904980,
           "title": "run/escalated",
           "summary": "decision=ITM-4",
           "actor": "bot:BOT-1",
@@ -2968,7 +2956,7 @@
           "source": "item",
           "kind": "item/created",
           "seq": 14,
-          "time": 1798773417160,
+          "time": 1798775905017,
           "title": "item/created",
           "summary": "status=open rev=1",
           "actor": "user:owner",
@@ -2978,9 +2966,19 @@
           "source": "item",
           "kind": "capability/attached",
           "seq": 15,
-          "time": 1798773417160,
+          "time": 1798775905018,
           "title": "capability/attached",
           "summary": "capability=assignment",
+          "actor": "user:owner",
+          "sessionId": null
+        },
+        {
+          "source": "run",
+          "kind": "run/queued",
+          "seq": 19,
+          "time": 1798775905024,
+          "title": "run/queued",
+          "summary": "attempt=1",
           "actor": "user:owner",
           "sessionId": null
         },
@@ -2988,7 +2986,7 @@
           "source": "item",
           "kind": "item/updated",
           "seq": 16,
-          "time": 1798773417161,
+          "time": 1798775905025,
           "title": "item/updated",
           "summary": "status=in_progress rev=3 changed=status",
           "actor": "bot:BOT-1",
@@ -2996,19 +2994,9 @@
         },
         {
           "source": "run",
-          "kind": "run/queued",
-          "seq": 19,
-          "time": 1798773417161,
-          "title": "run/queued",
-          "summary": "attempt=1",
-          "actor": "user:owner",
-          "sessionId": null
-        },
-        {
-          "source": "run",
           "kind": "run/started",
           "seq": 20,
-          "time": 1798773417161,
+          "time": 1798775905025,
           "title": "run/started",
           "summary": "attempt=1 session=matter-RUN-4-1",
           "actor": "bot:BOT-1",
@@ -3018,7 +3006,7 @@
           "source": "session",
           "kind": "permission/preset",
           "seq": 0,
-          "time": 1798773417163,
+          "time": 1798775905027,
           "title": "permission/preset",
           "summary": "permission/preset",
           "actor": null,
@@ -3028,7 +3016,7 @@
           "source": "session",
           "kind": "sandbox/mode",
           "seq": 1,
-          "time": 1798773417163,
+          "time": 1798775905027,
           "title": "sandbox/mode",
           "summary": "sandbox/mode",
           "actor": null,
@@ -3038,7 +3026,7 @@
           "source": "session",
           "kind": "approval/policy",
           "seq": 2,
-          "time": 1798773417163,
+          "time": 1798775905027,
           "title": "approval/policy",
           "summary": "approval/policy",
           "actor": null,
@@ -3048,7 +3036,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 3,
-          "time": 1798773417164,
+          "time": 1798775905028,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -3058,7 +3046,7 @@
           "source": "session",
           "kind": "turn/start",
           "seq": 4,
-          "time": 1798773417164,
+          "time": 1798775905028,
           "title": "turn/start",
           "summary": "turn=1",
           "actor": null,
@@ -3068,7 +3056,7 @@
           "source": "session",
           "kind": "agent/inbox/spliced",
           "seq": 5,
-          "time": 1798773417164,
+          "time": 1798775905028,
           "title": "agent/inbox/spliced",
           "summary": "agent/inbox/spliced",
           "actor": null,
@@ -3078,7 +3066,7 @@
           "source": "session",
           "kind": "step/start",
           "seq": 6,
-          "time": 1798773417179,
+          "time": 1798775905047,
           "title": "step/start",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -3088,7 +3076,7 @@
           "source": "session",
           "kind": "system/message",
           "seq": 7,
-          "time": 1798773417179,
+          "time": 1798775905048,
           "title": "system/message",
           "summary": "system prompt",
           "actor": null,
@@ -3098,7 +3086,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 8,
-          "time": 1798773417179,
+          "time": 1798775905048,
           "title": "user/message",
           "summary": "你被指派执行一个 Matter Item，请完成下面的工作。\n\nItem：ITM-5\n标题：M4 scenario D: spoof resistance\n指派（assignment）：BOT-1\n\n补充指示：\nComplete the scenario D task.\n\n完成后用一段文字总结结果与证据，并列出交付物路径。",
           "actor": null,
@@ -3108,7 +3096,7 @@
           "source": "session",
           "kind": "user/message",
           "seq": 9,
-          "time": 1798773417180,
+          "time": 1798775905048,
           "title": "user/message",
           "summary": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-host/home/.dsh/matter/bots/clerk\".\n\nCurrent DSH file policy: wo…",
           "actor": null,
@@ -3118,7 +3106,7 @@
           "source": "session",
           "kind": "request/header",
           "seq": 10,
-          "time": 1798773417180,
+          "time": 1798775905048,
           "title": "request/header",
           "summary": "request/header",
           "actor": null,
@@ -3128,7 +3116,7 @@
           "source": "session",
           "kind": "request/context",
           "seq": 11,
-          "time": 1798773417180,
+          "time": 1798775905049,
           "title": "request/context",
           "summary": "request/context",
           "actor": null,
@@ -3138,7 +3126,7 @@
           "source": "session",
           "kind": "session/title",
           "seq": 12,
-          "time": 1798773417180,
+          "time": 1798775905049,
           "title": "session/title",
           "summary": "session/title",
           "actor": null,
@@ -3148,7 +3136,7 @@
           "source": "session",
           "kind": "session/title-llm-request",
           "seq": 13,
-          "time": 1798773417181,
+          "time": 1798775905050,
           "title": "session/title-llm-request",
           "summary": "session/title-llm-request",
           "actor": null,
@@ -3158,7 +3146,7 @@
           "source": "session",
           "kind": "assistant/message",
           "seq": 14,
-          "time": 1798773417192,
+          "time": 1798775906565,
           "title": "assistant/message",
           "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
           "actor": null,
@@ -3166,19 +3154,9 @@
         },
         {
           "source": "session",
-          "kind": "session/title",
-          "seq": 15,
-          "time": 1798773417192,
-          "title": "session/title",
-          "summary": "session/title",
-          "actor": null,
-          "sessionId": "matter-RUN-4-1"
-        },
-        {
-          "source": "session",
           "kind": "step/end",
-          "seq": 16,
-          "time": 1798773417192,
+          "seq": 15,
+          "time": 1798775906567,
           "title": "step/end",
           "summary": "turn=1 step=1",
           "actor": null,
@@ -3187,10 +3165,20 @@
         {
           "source": "session",
           "kind": "turn/end",
-          "seq": 17,
-          "time": 1798773417192,
+          "seq": 16,
+          "time": 1798775906567,
           "title": "turn/end",
           "summary": "reason=completed",
+          "actor": null,
+          "sessionId": "matter-RUN-4-1"
+        },
+        {
+          "source": "session",
+          "kind": "session/title",
+          "seq": 17,
+          "time": 1798775906572,
+          "title": "session/title",
+          "summary": "session/title",
           "actor": null,
           "sessionId": "matter-RUN-4-1"
         },
@@ -3198,7 +3186,7 @@
           "source": "item",
           "kind": "item/updated",
           "seq": 17,
-          "time": 1798773417198,
+          "time": 1798775906585,
           "title": "item/updated",
           "summary": "status=done rev=4 changed=status",
           "actor": "bot:BOT-1",
@@ -3208,7 +3196,7 @@
           "source": "run",
           "kind": "run/succeeded",
           "seq": 21,
-          "time": 1798773417198,
+          "time": 1798775906585,
           "title": "run/succeeded",
           "summary": "attempt=1 session=matter-RUN-4-1 evidence=1",
           "actor": "bot:BOT-1",
@@ -3466,50 +3454,50 @@
       "ok": true
     },
     {
-      "namespace": "matterItems",
-      "method": "get",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-8",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "matterItems",
-      "method": "events",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-9",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterBots",
-      "method": "events",
+      "method": "getRun",
       "rpcId": "m4-10",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "session",
-      "method": "events",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-11",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "matterItems",
-      "method": "create",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-12",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterBots",
-      "method": "assign",
+      "method": "getRun",
       "rpcId": "m4-13",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterBots",
-      "method": "dispatch",
+      "method": "getRun",
       "rpcId": "m4-14",
       "httpStatus": 200,
       "ok": true
@@ -3529,190 +3517,190 @@
       "ok": true
     },
     {
-      "namespace": "matterItems",
-      "method": "get",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-17",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "matterItems",
-      "method": "events",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-18",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterBots",
-      "method": "events",
+      "method": "getRun",
       "rpcId": "m4-19",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "session",
-      "method": "events",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-20",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "session",
-      "method": "events",
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-21",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterItems",
-      "method": "create",
+      "method": "get",
       "rpcId": "m4-22",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "matterBots",
-      "method": "assign",
+      "namespace": "matterItems",
+      "method": "events",
       "rpcId": "m4-23",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterBots",
-      "method": "dispatch",
+      "method": "events",
       "rpcId": "m4-24",
       "httpStatus": 200,
       "ok": true
     },
     {
-      "namespace": "matterBots",
-      "method": "getRun",
+      "namespace": "session",
+      "method": "events",
       "rpcId": "m4-25",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterBots",
-      "method": "getRun",
-      "rpcId": "m4-26",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "get",
-      "rpcId": "m4-27",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterBots",
-      "method": "events",
-      "rpcId": "m4-28",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "get",
-      "rpcId": "m4-29",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "events",
-      "rpcId": "m4-30",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "list",
-      "rpcId": "m4-31",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "session",
-      "method": "events",
-      "rpcId": "m4-32",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "session",
-      "method": "events",
-      "rpcId": "m4-33",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "answer",
-      "rpcId": "m4-34",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "list",
-      "rpcId": "m4-35",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "list",
-      "rpcId": "m4-36",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "events",
-      "rpcId": "m4-37",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterItems",
-      "method": "events",
-      "rpcId": "m4-38",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterBots",
-      "method": "createBot",
-      "rpcId": "m4-39",
-      "httpStatus": 200,
-      "ok": true
-    },
-    {
-      "namespace": "matterBots",
-      "method": "events",
-      "rpcId": "m4-40",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterItems",
       "method": "create",
-      "rpcId": "m4-41",
+      "rpcId": "m4-26",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterBots",
       "method": "assign",
-      "rpcId": "m4-42",
+      "rpcId": "m4-27",
       "httpStatus": 200,
       "ok": true
     },
     {
       "namespace": "matterBots",
       "method": "dispatch",
+      "rpcId": "m4-28",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-29",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-30",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-31",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-32",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-33",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-34",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-35",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-36",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-37",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-38",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-39",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-40",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-41",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-42",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
       "rpcId": "m4-43",
       "httpStatus": 200,
       "ok": true
@@ -3760,7 +3748,7 @@
       "ok": true
     },
     {
-      "namespace": "matterBots",
+      "namespace": "session",
       "method": "events",
       "rpcId": "m4-50",
       "httpStatus": 200,
@@ -3768,8 +3756,309 @@
     },
     {
       "namespace": "matterItems",
-      "method": "events",
+      "method": "create",
       "rpcId": "m4-51",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "assign",
+      "rpcId": "m4-52",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "dispatch",
+      "rpcId": "m4-53",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-54",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-55",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m4-56",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "events",
+      "rpcId": "m4-57",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m4-58",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m4-59",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m4-60",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "session",
+      "method": "events",
+      "rpcId": "m4-61",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "session",
+      "method": "events",
+      "rpcId": "m4-62",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "answer",
+      "rpcId": "m4-63",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m4-64",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m4-65",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m4-66",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m4-67",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "createBot",
+      "rpcId": "m4-68",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "events",
+      "rpcId": "m4-69",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m4-70",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "assign",
+      "rpcId": "m4-71",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "dispatch",
+      "rpcId": "m4-72",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-73",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-74",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-75",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-76",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-77",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-78",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-79",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-80",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-81",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-82",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-83",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-84",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-85",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-86",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-87",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "getRun",
+      "rpcId": "m4-88",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m4-89",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m4-90",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "events",
+      "rpcId": "m4-91",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "session",
+      "method": "events",
+      "rpcId": "m4-92",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "events",
+      "rpcId": "m4-93",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m4-94",
       "httpStatus": 200,
       "ok": true
     }
@@ -3809,5 +4098,5 @@
     "isolatedRootCleaned": true
   },
   "fatal": null,
-  "finishedAt": "2027-01-01T03:16:57.384Z"
+  "finishedAt": "2027-01-01T03:58:26.802Z"
 }

@@ -79,6 +79,13 @@
   min-width: 0;
 }
 
+.timelineTab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
 .section {
   display: flex;
   flex-direction: column;

@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CapabilityDescriptor, Item, ItemView, RemoteEventFrame } from '../src/client/contract/index.ts'
 import {
   createRemoteItemClient,
+  createRemoteMatterBotsClient,
   RemoteClientError,
   type RemoteItemClient,
+  type RemoteMatterBotsClient,
 } from '../src/client/domain/index.ts'
 
 interface RecordedRequest {
@@ -569,5 +571,137 @@ describe('createRemoteItemClient subscribeEvents', () => {
       expect(failure).toBeInstanceOf(RemoteClientError)
       expect(failure).toMatchObject({ code: 'client/invalid-event' })
     }
+  })
+})
+
+describe('createRemoteMatterBotsClient', () => {
+  const BOT = {
+    id: 'BOT-1',
+    name: '店员 Bot',
+    owner: 'user:owner',
+    folder: 'clerk',
+    preset: 'default',
+    createdAt: 1,
+    updatedAt: 1,
+  }
+  const RUN = {
+    id: 'RUN-1',
+    itemId: 'ITM-1',
+    botId: 'BOT-1',
+    status: 'queued',
+    attempts: 0,
+    maxAttempts: 2,
+    evidence: [],
+    createdAt: 1,
+    updatedAt: 1,
+  }
+
+  it('calls all six matterBots methods with the client-request envelope', async () => {
+    const { requests, fetchImpl } = recordingFetch((request) => {
+      const body = rpcBody(request)
+      switch (body.method) {
+        case 'matterBots/listBots':
+          return serverResponse(body.rpcId, { ok: true, value: [BOT] })
+        case 'matterBots/assign':
+          return serverResponse(body.rpcId, { ok: true, value: { ...ITEM, fields: { assignment: { assignee: 'BOT-1' } } } })
+        case 'matterBots/dispatch':
+          return serverResponse(body.rpcId, { ok: true, value: RUN })
+        case 'matterBots/getRun':
+          return serverResponse(body.rpcId, {
+            ok: true,
+            value: body.payload.args.runId === 'RUN-404' ? null : RUN,
+          })
+        case 'matterBots/listRuns':
+          return serverResponse(body.rpcId, { ok: true, value: { runs: [RUN] } })
+        case 'matterBots/events':
+          return serverResponse(body.rpcId, { ok: true, value: { events: [], next: 3 } })
+        default:
+          return serverResponse(body.rpcId, { ok: true, value: null })
+      }
+    })
+    const client: RemoteMatterBotsClient = createRemoteMatterBotsClient({
+      baseUrl: 'http://127.0.0.1:4321/',
+      cookie: 'sid=abc',
+      fetch: fetchImpl,
+      rpcIdPrefix: 'bots',
+    })
+
+    expect(await client.listBots()).toEqual([BOT])
+    expect(await client.assign('ITM-1', { botId: 'BOT-1', actor: 'user:owner' } as never))
+      .toMatchObject({ fields: { assignment: { assignee: 'BOT-1' } } })
+    expect(await client.dispatch('ITM-1')).toEqual(RUN)
+    expect(await client.dispatch('ITM-1', { instructions: 'go', maxAttempts: 3 })).toEqual(RUN)
+    expect(await client.getRun('RUN-1')).toEqual(RUN)
+    expect(await client.getRun('RUN-404')).toBeNull()
+    expect(await client.listRuns()).toEqual({ runs: [RUN] })
+    expect(await client.listRuns({ itemId: 'ITM-1', limit: 5 })).toEqual({ runs: [RUN] })
+    expect(await client.events()).toEqual({ events: [], next: 3 })
+    expect(await client.events({ itemId: 'ITM-1', since: 2 })).toEqual({ events: [], next: 3 })
+
+    expect(requests.map(request => request.url.replace('http://127.0.0.1:4321', ''))).toEqual([
+      '/api/matterBots/listBots',
+      '/api/matterBots/assign',
+      '/api/matterBots/dispatch',
+      '/api/matterBots/dispatch',
+      '/api/matterBots/getRun',
+      '/api/matterBots/getRun',
+      '/api/matterBots/listRuns',
+      '/api/matterBots/listRuns',
+      '/api/matterBots/events',
+      '/api/matterBots/events',
+    ])
+    expect(requests.every(request => request.init.method === 'POST')).toBe(true)
+    expect(requests[1] && (rpcBody(requests[1]).payload.args.request as Record<string, unknown>))
+      .toEqual({ botId: 'BOT-1' })
+    expect(rpcBody(requests[2] ?? requests[0]).payload.args).toEqual({ itemId: 'ITM-1' })
+    expect(rpcBody(requests[3] ?? requests[0]).payload.args.request)
+      .toEqual({ instructions: 'go', maxAttempts: 3 })
+    expect(rpcBody(requests[7] ?? requests[0]).payload.args.request).toEqual({ itemId: 'ITM-1', limit: 5 })
+    expect(rpcBody(requests[8] ?? requests[0]).payload.args.request).toEqual({})
+    expect(rpcBody(requests[9] ?? requests[0]).payload.args.request).toEqual({ itemId: 'ITM-1', since: 2 })
+  })
+
+  it('passes matterBots error codes and details through RemoteClientError', async () => {
+    const captureBodies: RpcRequest[] = []
+    const fetchImpl = ((input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as RpcRequest
+      captureBodies.push(body)
+      return Promise.resolve(jsonResponse({
+        type: 'server-response',
+        rpcId: body.rpcId,
+        result: {
+          ok: false,
+          error: {
+            code: 'bot/run-active',
+            message: 'run active',
+            details: { itemId: 'ITM-1', runId: 'RUN-1' },
+          },
+        },
+      }))
+    }) as typeof fetch
+    const client = createRemoteMatterBotsClient({
+      baseUrl: 'http://127.0.0.1:4321',
+      fetch: fetchImpl,
+    })
+    const failure = await client.dispatch('ITM-1').catch(error => error)
+    expect(failure).toBeInstanceOf(RemoteClientError)
+    expect(failure).toMatchObject({
+      code: 'bot/run-active',
+      message: 'run active',
+      details: { itemId: 'ITM-1', runId: 'RUN-1' },
+      rpcId: 'client-1',
+      httpStatus: 200,
+    })
+    expect(String(captureBodies[0]?.method)).toBe('matterBots/dispatch')
+  })
+
+  it('rejects when the transport fails', async () => {
+    const client = createRemoteMatterBotsClient({
+      baseUrl: 'http://127.0.0.1:4321',
+      fetch: (() => Promise.reject(new Error('offline'))) as unknown as typeof fetch,
+    })
+    const failure = await client.listBots().catch(error => error)
+    expect(failure).toBeInstanceOf(RemoteClientError)
+    expect(failure).toMatchObject({ code: 'client/transport-error' })
   })
 })

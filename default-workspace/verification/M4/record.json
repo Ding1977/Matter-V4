@@ -1,0 +1,725 @@
+{
+  "phase": "M4-WP4-browser",
+  "startedAt": "2027-01-01T04:15:42.860Z",
+  "ok": true,
+  "environment": {
+    "node": "v24.13.1",
+    "repo": "/Users/dylan/projects/matter-v4",
+    "root": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-browser-host",
+    "dshBin": "/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh",
+    "evidenceDir": "/Users/dylan/projects/matter-v4/default-workspace/verification/M4",
+    "workDir": "/Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "narrowViewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "chrome (Playwright channel=chrome, headless)",
+    "playwright": "1.59.1",
+    "dshVersion": "0.4.0-rc.1",
+    "port": 65288,
+    "startupMs": 1344,
+    "connectStatus": 302,
+    "setCookieCount": 1,
+    "hostAliveAtEnd": true,
+    "hostExitedEarly": false,
+    "hostStopped": true,
+    "hostLog": "dsh web: http://127.0.0.1:65288/?token=<redacted>\n(node:87085) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  "dumpConfig": {
+    "status": 0,
+    "itemControllerMounted": true,
+    "botControllerMounted": true,
+    "scriptedLlmMounted": true,
+    "uiMatterMounted": true,
+    "typertLoaderHasBotController": true,
+    "stderr": ""
+  },
+  "seed": {
+    "bots": [
+      {
+        "id": "BOT-1",
+        "name": "店员 Bot",
+        "folder": "clerk"
+      },
+      {
+        "id": "BOT-2",
+        "name": "调研 Bot",
+        "folder": "research"
+      }
+    ],
+    "items": [
+      {
+        "id": "ITM-1",
+        "title": "撰写上线方案"
+      },
+      {
+        "id": "ITM-2",
+        "title": "失败一次后重试"
+      },
+      {
+        "id": "ITM-3",
+        "title": "失败耗尽升级"
+      }
+    ]
+  },
+  "browser": {
+    "steps": [
+      {
+        "step": "screenshot",
+        "name": "00-bots-empty.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "01-item-unassigned.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "02-assignee-popover.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "03-run-running.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "04-run-succeeded.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "05-evidence-expanded.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "06-retry-running.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "07-retry-succeeded.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "08-escalated.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "09-escalation-decision.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "10-decision-answered.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "11-bots-with-runs.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "12-bots-narrow.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "13-activity-narrow.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "14-activity-dark.png"
+      }
+    ],
+    "consoleErrors": [],
+    "consoleWarnings": [
+      "[BlockNote] This page's viewport meta tag is missing \"interactive-widget=resizes-content\" in its content attribute. Add it to ensure proper mobile functionality, e.g. <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, interactive-widget=resizes-content\">. See https://www.blocknotejs.org/docs/getting-started#mobile-compatibility for more information"
+    ],
+    "pageErrors": [],
+    "externalRequests": [],
+    "apiCounts": {
+      "matterBots/listBots": 11,
+      "matterBots/listRuns": 11,
+      "matterItems/capabilities": 2,
+      "matterItems/list": 18,
+      "matterItems/get": 16,
+      "matterItems/events": 19,
+      "matterBots/events": 16,
+      "matterBots/assign": 3,
+      "matterBots/dispatch": 1,
+      "matterBots/getRun": 9,
+      "matterItems/answer": 1
+    },
+    "screencastFrames": 580
+  },
+  "runs": {
+    "success": {
+      "runId": "RUN-1",
+      "queuedShotStatus": "running",
+      "statusLog": [
+        "none",
+        "queued",
+        "running",
+        "succeeded"
+      ],
+      "state": {
+        "status": "succeeded",
+        "latest": "最近：RUN-1·会话 matter-RUN-1-1·已写回 1 条证据",
+        "headerStatus": "撰写上线方案已完成ITM-1 · 更新于 01-01 04:15编号ITM-1验收 0/2决策 待回答 0",
+        "entries": [
+          {
+            "kind": "item:item/created",
+            "actor": "user:owner",
+            "text": "04:15user:owneritem/created创建条目 撰写上线方案"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "user:owner",
+            "text": "04:15user:owneritem/updated指派给 店员 Bot"
+          },
+          {
+            "kind": "run:run/queued",
+            "actor": "user:owner",
+            "text": "04:15user:ownerrun/queued派活（RUN-1，最多 2 次）"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "bot:BOT-1",
+            "text": "04:15bot:BOT-1item/updated状态 → 进行中"
+          },
+          {
+            "kind": "run:run/started",
+            "actor": "bot:BOT-1",
+            "text": "04:15bot:BOT-1run/started第 1 次尝试 · 会话 matter-RUN-1-1"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "bot:BOT-1",
+            "text": "04:15bot:BOT-1item/updated状态 → 已完成"
+          },
+          {
+            "kind": "run:run/succeeded",
+            "actor": "bot:BOT-1",
+            "text": "04:15bot:BOT-1run/succeeded第 1 次成功 · 证据 1 条查看证据 (1)"
+          }
+        ],
+        "botTags": [
+          {
+            "text": "bot:BOT-1",
+            "tone": "info"
+          },
+          {
+            "text": "bot:BOT-1",
+            "tone": "info"
+          },
+          {
+            "text": "bot:BOT-1",
+            "tone": "info"
+          },
+          {
+            "text": "bot:BOT-1",
+            "tone": "info"
+          }
+        ],
+        "userActors": 3,
+        "evidenceToggle": "查看证据 (1)"
+      },
+      "run": {
+        "id": "RUN-1",
+        "itemId": "ITM-1",
+        "botId": "BOT-1",
+        "status": "succeeded",
+        "attempts": 1,
+        "maxAttempts": 2,
+        "evidence": [
+          {
+            "kind": "session",
+            "label": "会话记录",
+            "value": "matter-RUN-1-1"
+          }
+        ],
+        "createdAt": 1798776950951,
+        "updatedAt": 1798776952568,
+        "sessionId": "matter-RUN-1-1",
+        "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary."
+      },
+      "events": [
+        {
+          "kind": "run/queued",
+          "itemId": "ITM-1",
+          "runId": "RUN-1",
+          "botId": "BOT-1",
+          "payload": {
+            "actor": "user:owner",
+            "at": 1798776950951,
+            "attempt": 1
+          },
+          "seq": 3
+        },
+        {
+          "kind": "run/started",
+          "itemId": "ITM-1",
+          "runId": "RUN-1",
+          "botId": "BOT-1",
+          "payload": {
+            "actor": "bot:BOT-1",
+            "at": 1798776950952,
+            "attempt": 1,
+            "sessionId": "matter-RUN-1-1"
+          },
+          "seq": 4
+        },
+        {
+          "kind": "run/succeeded",
+          "itemId": "ITM-1",
+          "runId": "RUN-1",
+          "botId": "BOT-1",
+          "payload": {
+            "actor": "bot:BOT-1",
+            "at": 1798776952568,
+            "attempt": 1,
+            "sessionId": "matter-RUN-1-1",
+            "summary": "M4 scripted run complete: the bot finished the assigned Item and wrote back its verification summary.",
+            "evidence": [
+              {
+                "kind": "session",
+                "label": "会话记录",
+                "value": "matter-RUN-1-1"
+              }
+            ]
+          },
+          "seq": 5
+        }
+      ],
+      "getRunCalls": 3
+    },
+    "retry": {
+      "runId": "RUN-2",
+      "statusLog": [
+        "running",
+        "succeeded"
+      ],
+      "state": {
+        "status": "succeeded",
+        "statusText": "已完成第 2/2 次",
+        "latest": "最近：RUN-2·会话 matter-RUN-2-2·已写回 1 条证据",
+        "entries": [
+          {
+            "kind": "item:item/created",
+            "actor": "user:owner",
+            "session": null,
+            "text": "04:15user:owneritem/created创建条目 失败一次后重试"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "user:owner",
+            "session": null,
+            "text": "04:15user:owneritem/updated指派给 店员 Bot"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "bot:BOT-1",
+            "session": null,
+            "text": "04:15bot:BOT-1item/updated状态 → 进行中"
+          },
+          {
+            "kind": "run:run/queued",
+            "actor": "user:owner",
+            "session": null,
+            "text": "04:15user:ownerrun/queued派活（RUN-2，最多 2 次）"
+          },
+          {
+            "kind": "run:run/started",
+            "actor": "bot:BOT-1",
+            "session": "matter-RUN-2-1",
+            "text": "04:15bot:BOT-1run/started第 1 次尝试 · 会话 matter-RUN-2-1"
+          },
+          {
+            "kind": "run:run/failed",
+            "actor": "bot:BOT-1",
+            "session": "matter-RUN-2-1",
+            "text": "04:15bot:BOT-1run/failed第 1 次失败：worker/failed（将重试）"
+          },
+          {
+            "kind": "run:run/queued",
+            "actor": "bot:BOT-1",
+            "session": null,
+            "text": "04:15bot:BOT-1run/queued第 2 次尝试重新排队（RUN-2）"
+          },
+          {
+            "kind": "run:run/started",
+            "actor": "bot:BOT-1",
+            "session": "matter-RUN-2-2",
+            "text": "04:15bot:BOT-1run/started第 2 次尝试 · 会话 matter-RUN-2-2"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "bot:BOT-1",
+            "session": null,
+            "text": "04:15bot:BOT-1item/updated状态 → 已完成"
+          },
+          {
+            "kind": "run:run/succeeded",
+            "actor": "bot:BOT-1",
+            "session": "matter-RUN-2-2",
+            "text": "04:15bot:BOT-1run/succeeded第 2 次成功 · 证据 1 条查看证据 (1)"
+          }
+        ]
+      }
+    },
+    "escalation": {
+      "run": {
+        "id": "RUN-3",
+        "itemId": "ITM-3",
+        "botId": "BOT-2",
+        "status": "escalated",
+        "attempts": 2,
+        "maxAttempts": 2,
+        "instructions": "Escalation verification task [m4:fail-always]",
+        "evidence": [],
+        "createdAt": 1798776958843,
+        "updatedAt": 1798776958952,
+        "sessionId": "matter-RUN-3-2",
+        "error": {
+          "code": "worker/failed",
+          "message": "turn failed: matter-scripted: simulated model failure"
+        },
+        "escalationItemId": "ITM-4"
+      },
+      "state": {
+        "status": "escalated",
+        "statusText": "已升级第 2/2 次",
+        "latest": "最近：RUN-3·会话 matter-RUN-3-2",
+        "entries": [
+          {
+            "kind": "item:item/created",
+            "actor": "user:owner",
+            "text": "04:15user:owneritem/created创建条目 失败耗尽升级"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "user:owner",
+            "text": "04:15user:owneritem/updated指派给 调研 Bot"
+          },
+          {
+            "kind": "item:item/updated",
+            "actor": "bot:BOT-2",
+            "text": "04:15bot:BOT-2item/updated状态 → 进行中"
+          },
+          {
+            "kind": "run:run/queued",
+            "actor": "user:owner",
+            "text": "04:15user:ownerrun/queued派活（RUN-3，最多 2 次）"
+          },
+          {
+            "kind": "run:run/started",
+            "actor": "bot:BOT-2",
+            "text": "04:15bot:BOT-2run/started第 1 次尝试 · 会话 matter-RUN-3-1"
+          },
+          {
+            "kind": "run:run/failed",
+            "actor": "bot:BOT-2",
+            "text": "04:15bot:BOT-2run/failed第 1 次失败：worker/failed（将重试）"
+          },
+          {
+            "kind": "run:run/queued",
+            "actor": "bot:BOT-2",
+            "text": "04:15bot:BOT-2run/queued第 2 次尝试重新排队（RUN-3）"
+          },
+          {
+            "kind": "run:run/started",
+            "actor": "bot:BOT-2",
+            "text": "04:15bot:BOT-2run/started第 2 次尝试 · 会话 matter-RUN-3-2"
+          },
+          {
+            "kind": "run:run/failed",
+            "actor": "bot:BOT-2",
+            "text": "04:15bot:BOT-2run/failed第 2 次失败：worker/failed（已放弃）"
+          },
+          {
+            "kind": "run:run/escalated",
+            "actor": "bot:BOT-2",
+            "text": "04:15bot:BOT-2run/escalated升级到决策 ITM-4"
+          }
+        ]
+      }
+    }
+  },
+  "timeline": {},
+  "botsPanel": {
+    "initial": {
+      "countText": "Bots2 个 Bot刷新",
+      "rows": [
+        {
+          "id": "BOT-1",
+          "selected": "true",
+          "text": "店员 Bot负责拆解与跟进clerk"
+        },
+        {
+          "id": "BOT-2",
+          "selected": "false",
+          "text": "调研 Bot负责资料调研research"
+        }
+      ],
+      "runsEmpty": "最近执行该 Bot 还没有执行记录派活后这里会显示每次执行。",
+      "gridColumns": "240px 856px",
+      "botRowHeight": 74
+    },
+    "withRuns": {
+      "countText": "Bots2 个 Bot刷新",
+      "selected": "BOT-1",
+      "rows": [
+        {
+          "id": "RUN-2",
+          "status": "succeeded",
+          "text": "已完成ITM-2RUN-2第 2 次已写回 1 条证据",
+          "height": 44,
+          "dotState": "done"
+        },
+        {
+          "id": "RUN-1",
+          "status": "succeeded",
+          "text": "已完成ITM-1RUN-1第 1 次已写回 1 条证据",
+          "height": 44,
+          "dotState": "done"
+        }
+      ]
+    },
+    "bot2": {
+      "selected": "BOT-2",
+      "rows": [
+        {
+          "id": "RUN-3",
+          "status": "escalated",
+          "text": "已升级ITM-3RUN-3第 2 次升级到决策 ITM-4",
+          "dotState": "warning"
+        }
+      ]
+    }
+  },
+  "narrow": {
+    "bots": {
+      "list": {
+        "x": 24,
+        "y": 108,
+        "width": 342,
+        "bottom": 260
+      },
+      "runs": {
+        "x": 24,
+        "y": 511,
+        "width": 342
+      },
+      "gridColumns": "342px",
+      "rootOverflow": 0,
+      "docOverflow": 0
+    },
+    "activity": {
+      "panelWidth": 350,
+      "panelOverflow": 0,
+      "rowCount": 7,
+      "overflowingRows": 0,
+      "actorKindWrapped": false,
+      "docOverflow": 0
+    }
+  },
+  "themes": {
+    "light": {
+      "dark": false,
+      "actorTag": {
+        "color": "rgb(65, 118, 230)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 4.23
+      },
+      "summary": {
+        "color": "rgb(15, 17, 21)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 18.9
+      },
+      "bodyText": {
+        "color": "rgb(15, 17, 21)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 18.9
+      },
+      "statusText": {
+        "color": "rgb(15, 17, 21)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 18.9
+      },
+      "statusDotState": "done",
+      "statusDotColor": "rgb(34, 197, 94)",
+      "transcriptBackground": "rgb(255, 255, 255)"
+    },
+    "dark": {
+      "dark": true,
+      "actorTag": {
+        "color": "rgb(122, 170, 255)",
+        "background": "rgb(35, 35, 36)",
+        "ratio": 6.75
+      },
+      "summary": {
+        "color": "rgb(249, 250, 251)",
+        "background": "rgb(35, 35, 36)",
+        "ratio": 15.03
+      },
+      "bodyText": {
+        "color": "rgb(249, 250, 251)",
+        "background": "rgb(35, 35, 36)",
+        "ratio": 15.03
+      },
+      "statusText": {
+        "color": "rgb(249, 250, 251)",
+        "background": "rgb(35, 35, 36)",
+        "ratio": 15.03
+      },
+      "statusDotState": "done",
+      "statusDotColor": "rgb(34, 197, 94)",
+      "transcriptBackground": "rgb(21, 21, 23)"
+    },
+    "switchMethod": "body[data-ds-dark-theme]"
+  },
+  "gif": {
+    "path": "/Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/m4-demo.gif",
+    "videoPath": "/Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/demo.mp4",
+    "source": "cdp-screencast",
+    "summary": {
+      "bytes": 1859692,
+      "durationSeconds": 21.9,
+      "encodedFrames": 219,
+      "endSeconds": 29.9,
+      "finalHoldSeconds": 2,
+      "fps": 10,
+      "height": 750,
+      "output": "/Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/m4-demo.gif",
+      "sourceDurationSeconds": 29.9,
+      "sourceVideo": "/Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/demo.mp4",
+      "speed": 1.5,
+      "startSeconds": 0,
+      "width": 1200
+    },
+    "screenshots": [
+      "00-bots-empty.png",
+      "01-item-unassigned.png",
+      "02-assignee-popover.png",
+      "03-run-running.png",
+      "04-run-succeeded.png",
+      "05-evidence-expanded.png",
+      "06-retry-running.png",
+      "07-retry-succeeded.png",
+      "08-escalated.png",
+      "09-escalation-decision.png",
+      "10-decision-answered.png",
+      "11-bots-with-runs.png",
+      "12-bots-narrow.png",
+      "13-activity-narrow.png",
+      "14-activity-dark.png"
+    ]
+  },
+  "checks": {
+    "dumpConfigExitZero": true,
+    "dumpConfigAllPluginsMounted": true,
+    "dumpConfigStderrClean": true,
+    "hostStartup": true,
+    "hostLogHasNoImportErrors": true,
+    "connectExchangesCookie": true,
+    "capabilitiesIncludeAssignment": true,
+    "seedBotsCreated": true,
+    "seedItemsCreated": true,
+    "browserAuthenticated": true,
+    "botsPanelListsSeededBots": true,
+    "botsPanelHeaderCountAndEmptyRuns": true,
+    "botsPanelLeftColumn240": true,
+    "botsPanelRefreshRefetchesAndDoesNotPoll": true,
+    "activityTabIsFourthWithFourTabs": true,
+    "activityShowsUnassignedAndDisabledDispatch": true,
+    "assigneePopoverOpensFocusingFirstBot": true,
+    "assignRefreshesTimelineWithAssignee": true,
+    "uiDispatchRunsThroughQueuedRunningSucceeded": true,
+    "uiDispatchPollsGetRunAndEvents": true,
+    "uiDispatchShowsTerminalSummaryAndHeaderStatus": true,
+    "timelineMergesItemAndRunEventsInOrder": true,
+    "timelineShowsBotActorAccentTags": true,
+    "timelineShowsEvidenceToggle": true,
+    "evidenceFoldExpandsLabels": true,
+    "retryRunAttemptsTwice": true,
+    "retryTimelineShowsFailureRequeueAndSecondSuccess": true,
+    "retryPollingObservedRunningThenSucceeded": true,
+    "escalationRunReachesEscalatedWithDecision": true,
+    "escalationTimelineShowsFailedAndEscalated": true,
+    "escalationDecisionCardAppears": true,
+    "decisionAnswerUpdatesCardAndServerState": true,
+    "botsPanelShowsRunsForSelectedBot": true,
+    "botsPanelSwitchesSelectionToEscalatedBotRun": true,
+    "narrowBotsPanelStacksVerticallyWithoutOverflow": true,
+    "narrowActivityTimelineRowsDoNotOverflow": true,
+    "lightThemeContrastAndTokens": true,
+    "darkThemeContrastAndTokens": true,
+    "noExternalNetworkRequests": true,
+    "browserHasNoPageErrors": true,
+    "browserHasNoConsoleErrors": true,
+    "gifEncoded": true
+  },
+  "fatal": null,
+  "finishedAt": "2027-01-01T04:16:15.955Z",
+  "failedChecks": [],
+  "output": [
+    "# M4 WP4 isolated host browser verification",
+    "dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)",
+    "node: v24.13.1",
+    "root: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-browser-host",
+    "",
+    "profile: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m4-browser-host/dsh-home/profiles/m4-ui",
+    "",
+    "PASS dumpConfigExitZero :: {\"status\":0}",
+    "PASS dumpConfigAllPluginsMounted :: {\"status\":0,\"itemControllerMounted\":true,\"botControllerMounted\":true,\"scriptedLlmMounted\":true,\"uiMatterMounted\":true,\"typertLoaderHasBotController\":true,\"stderr\":\"\"}",
+    "PASS dumpConfigStderrClean :: {\"stderr\":\"\"}",
+    "",
+    "# host booted on http://127.0.0.1:65288 in 1344ms (launch token redacted)",
+    "PASS hostStartup :: {\"port\":65288,\"startupMs\":1344}",
+    "PASS hostLogHasNoImportErrors :: {\"log\":\"dsh web: http://127.0.0.1:65288/?token=<redacted>\\n\"}",
+    "PASS connectExchangesCookie :: {\"status\":302,\"setCookieCount\":1}",
+    "",
+    "PASS capabilitiesIncludeAssignment :: {\"count\":12}",
+    "PASS seedBotsCreated :: [{\"id\":\"BOT-1\",\"name\":\"店员 Bot\",\"folder\":\"clerk\"},{\"id\":\"BOT-2\",\"name\":\"调研 Bot\",\"folder\":\"research\"}]",
+    "PASS seedItemsCreated :: [{\"id\":\"ITM-1\",\"title\":\"撰写上线方案\"},{\"id\":\"ITM-2\",\"title\":\"失败一次后重试\"},{\"id\":\"ITM-3\",\"title\":\"失败耗尽升级\"}]",
+    "",
+    "PASS browserAuthenticated :: {\"cookieCount\":1}",
+    "PASS botsPanelListsSeededBots :: [{\"id\":\"BOT-1\",\"selected\":\"true\",\"text\":\"店员 Bot负责拆解与跟进clerk\"},{\"id\":\"BOT-2\",\"selected\":\"false\",\"text\":\"调研 Bot负责资料调研research\"}]",
+    "PASS botsPanelHeaderCountAndEmptyRuns :: {\"countText\":\"Bots2 个 Bot刷新\",\"runsEmpty\":\"最近执行该 Bot 还没有执行记录派活后这里会显示每次执行。\"}",
+    "PASS botsPanelLeftColumn240 :: {\"gridColumns\":\"240px 856px\"}",
+    "PASS botsPanelRefreshRefetchesAndDoesNotPoll :: {\"listBotsAfterOpen\":1,\"listRunsAfterOpen\":1,\"listBotsAfterRefresh\":2,\"listRunsAfterRefresh\":2}",
+    "PASS activityTabIsFourthWithFourTabs :: [\"验收\",\"证据\",\"决策\",\"活动\"]",
+    "PASS activityShowsUnassignedAndDisabledDispatch :: {\"tabs\":[\"验收\",\"证据\",\"决策\",\"活动\"],\"chip\":\"未指派\",\"dispatchDisabled\":true,\"status\":\"none\"}",
+    "PASS assigneePopoverOpensFocusingFirstBot :: {\"dialog\":true,\"focusedOption\":\"BOT-1\",\"options\":[\"BOT-1\",\"BOT-2\"]}",
+    "PASS assignRefreshesTimelineWithAssignee :: {\"assignmentRow\":\"04:15user:owneritem/updated指派给 店员 Bot\"}",
+    "PASS uiDispatchRunsThroughQueuedRunningSucceeded :: {\"sawRunning\":true,\"successStatuses\":[\"none\",\"queued\",\"running\",\"succeeded\"]}",
+    "PASS uiDispatchPollsGetRunAndEvents :: {\"getRun\":3,\"events\":4}",
+    "PASS uiDispatchShowsTerminalSummaryAndHeaderStatus :: {\"status\":\"succeeded\",\"latest\":\"最近：RUN-1·会话 matter-RUN-1-1·已写回 1 条证据\",\"header\":\"撰写上线方案已完成ITM-1 · 更新于 01-01 04:15编号ITM-1验收 0/2决策 待回答 0\"}",
+    "PASS timelineMergesItemAndRunEventsInOrder :: [\"item:item/created\",\"item:item/updated\",\"run:run/queued\",\"item:item/updated\",\"run:run/started\",\"item:item/updated\",\"run:run/succeeded\"]",
+    "PASS timelineShowsBotActorAccentTags :: {\"botTags\":4,\"userActors\":3}",
+    "PASS timelineShowsEvidenceToggle :: \"查看证据 (1)\"",
+    "PASS evidenceFoldExpandsLabels :: [{\"label\":\"会话记录\",\"text\":\"会话记录matter-RUN-1-1\"}]",
+    "PASS retryRunAttemptsTwice :: {\"runId\":\"RUN-2\",\"statusText\":\"已完成第 2/2 次\"}",
+    "PASS retryTimelineShowsFailureRequeueAndSecondSuccess :: [{\"kind\":\"item:item/created\",\"session\":null,\"text\":\"04:15user:owneritem/created创建条目 失败一次后重试\"},{\"kind\":\"item:item/updated\",\"session\":null,\"text\":\"04:15user:owneritem/updated指派给 店员 Bot\"},{\"kind\":\"item:item/updated\",\"session\":null,\"text\":\"04:15bot:BOT-1item/updated状态 → 进行中\"},{\"kind\":\"run:run/queued\",\"session\":null,\"text\":\"04:15user:ownerrun/queued派活（RUN-2，最多 2 次）\"},{\"kind\":\"run:run/started\",\"session\":\"matter-RUN-2-1\",\"text\":\"04:15bot:BOT-1run/started第 1 次尝试 · 会话 matter-RUN-2-1\"},{\"kind\":\"run:run/failed\",\"session\":\"matter-RUN-2-1\",\"text\":\"04:15bot:BOT-1run/failed第 1 次失败：worker/failed（将重试）\"},{\"kind\":\"run:run/queued\",\"session\":null,\"text\":\"04:15bot:BOT-1run/queued第 2 次尝试重新排队（RUN-2）\"},{\"kind\":\"run:run/started\",\"session\":\"matter-RUN-2-2\",\"text\":\"04:15bot:BOT-1run/started第 2 次尝试 · 会话 matter-RUN-2-2\"},{\"kind\":\"item:item/updated\",\"session\":null,\"text\":\"04:15bot:BOT-1item/updated状态 → 已完成\"},{\"kind\":\"run:run/succeeded\",\"session\":\"matter-RUN-2-2\",\"text\":\"04:15bot:BOT-1run/succeeded第 2 次成功 · 证据 1 条查看证据 (1)\"}]",
+    "PASS retryPollingObservedRunningThenSucceeded :: [\"running\",\"succeeded\"]",
+    "PASS escalationRunReachesEscalatedWithDecision :: {\"runId\":\"RUN-3\",\"escalationItemId\":\"ITM-4\",\"statusText\":\"已升级第 2/2 次\"}",
+    "PASS escalationTimelineShowsFailedAndEscalated :: [\"item:item/created\",\"item:item/updated\",\"item:item/updated\",\"run:run/queued\",\"run:run/started\",\"run:run/failed\",\"run:run/queued\",\"run:run/started\",\"run:run/failed\",\"run:run/escalated\"]",
+    "PASS escalationDecisionCardAppears :: {\"id\":\"ITM-4\",\"state\":\"open\",\"text\":\"等待你的回答决策升级：失败耗尽升级ITM-3 的执行失败：worker/failed turn failed: matter-scripted: simulated model failure（run: RUN-3, session: matter-RUN-3-2）retry推荐cancel提交 Enter\",\"pressed\":\"retry推荐\"}",
+    "PASS decisionAnswerUpdatesCardAndServerState :: {\"state\":\"answered\",\"chip\":\"决策 待回答 0\",\"serverState\":\"answered\"}",
+    "PASS botsPanelShowsRunsForSelectedBot :: [{\"id\":\"RUN-2\",\"status\":\"succeeded\",\"text\":\"已完成ITM-2RUN-2第 2 次已写回 1 条证据\",\"height\":44,\"dotState\":\"done\"},{\"id\":\"RUN-1\",\"status\":\"succeeded\",\"text\":\"已完成ITM-1RUN-1第 1 次已写回 1 条证据\",\"height\":44,\"dotState\":\"done\"}]",
+    "PASS botsPanelSwitchesSelectionToEscalatedBotRun :: {\"selected\":\"BOT-2\",\"rows\":[{\"id\":\"RUN-3\",\"status\":\"escalated\",\"text\":\"已升级ITM-3RUN-3第 2 次升级到决策 ITM-4\",\"dotState\":\"warning\"}]}",
+    "PASS narrowBotsPanelStacksVerticallyWithoutOverflow :: {\"list\":{\"x\":24,\"y\":108,\"width\":342,\"bottom\":260},\"runs\":{\"x\":24,\"y\":511,\"width\":342},\"gridColumns\":\"342px\",\"rootOverflow\":0,\"docOverflow\":0}",
+    "PASS narrowActivityTimelineRowsDoNotOverflow :: {\"panelWidth\":350,\"panelOverflow\":0,\"rowCount\":7,\"overflowingRows\":0,\"actorKindWrapped\":false,\"docOverflow\":0}",
+    "PASS lightThemeContrastAndTokens :: {\"dark\":false,\"actorTag\":{\"color\":\"rgb(65, 118, 230)\",\"background\":\"rgb(255, 255, 255)\",\"ratio\":4.23},\"summary\":{\"color\":\"rgb(15, 17, 21)\",\"background\":\"rgb(255, 255, 255)\",\"ratio\":18.9},\"bodyText\":{\"color\":\"rgb(15, 17, 21)\",\"background\":\"rgb(255, 255, 255)\",\"ratio\":18.9},\"statusText\":{\"color\":\"rgb(15, 17, 21)\",\"background\":\"rgb(255, 255, 255)\",\"ratio\":18.9},\"statusDotState\":\"done\",\"statusDotColor\":\"rgb(34, 197, 94)\",\"transcriptBackground\":\"rgb(255, 255, 255)\"}",
+    "PASS darkThemeContrastAndTokens :: {\"dark\":true,\"actorTag\":{\"color\":\"rgb(122, 170, 255)\",\"background\":\"rgb(35, 35, 36)\",\"ratio\":6.75},\"summary\":{\"color\":\"rgb(249, 250, 251)\",\"background\":\"rgb(35, 35, 36)\",\"ratio\":15.03},\"bodyText\":{\"color\":\"rgb(249, 250, 251)\",\"background\":\"rgb(35, 35, 36)\",\"ratio\":15.03},\"statusText\":{\"color\":\"rgb(249, 250, 251)\",\"background\":\"rgb(35, 35, 36)\",\"ratio\":15.03},\"statusDotState\":\"done\",\"statusDotColor\":\"rgb(34, 197, 94)\",\"transcriptBackground\":\"rgb(21, 21, 23)\"}",
+    "PASS noExternalNetworkRequests :: {\"externalRequests\":[]}",
+    "PASS browserHasNoPageErrors :: {\"pageErrors\":[]}",
+    "PASS browserHasNoConsoleErrors :: {\"consoleErrors\":[]}",
+    "# capturing finished; stopping screencast",
+    "# screencast frames: 580; closing browser",
+    "# building video",
+    "# assembling video: /Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/demo.mp4",
+    "# encoding gif",
+    "PASS gifEncoded :: {\"bytes\":1859692,\"durationSeconds\":21.9,\"encodedFrames\":219,\"endSeconds\":29.9,\"finalHoldSeconds\":2,\"fps\":10,\"height\":750,\"output\":\"/Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/m4-demo.gif\",\"sourceDurationSeconds\":29.9,\"sourceVideo\":\"/Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/demo.mp4\",\"speed\":1.5,\"startSeconds\":0,\"width\":1200}",
+    "# gif encoded: /Users/dylan/projects/matter-v4/.playwright-mcp/m4-wp4/m4-demo.gif",
+    ""
+  ]
+}

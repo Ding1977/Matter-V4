@@ -10,10 +10,13 @@
  */
 import type {
   AnswerRequest,
+  AssignRequest,
   AttachInput,
+  Bot,
   CapabilityDescriptor,
   CreateInput,
   DetachInput,
+  DispatchRequest,
   EventPage,
   EventQuery,
   GetOptions,
@@ -21,8 +24,14 @@ import type {
   ItemClient,
   ItemQuery,
   ItemView,
+  MatterBotsClient,
   QueryResult,
   RemoteEventFrame,
+  Run,
+  RunEventPage,
+  RunEventQuery,
+  RunPage,
+  RunQuery,
   SetFieldsInput,
   UpdatePatch,
 } from '../contract/index.ts'
@@ -88,6 +97,9 @@ export interface SubscribeEventsOptions {
   /** Called for each parsed event frame in arrival order; may be async. */
   readonly onEvent: (frame: RemoteEventFrame) => void | Promise<void>
 }
+
+/** `MatterBotsClient` backed by the remote host over `POST /api/matterBots/<method>`. */
+export interface RemoteMatterBotsClient extends MatterBotsClient {}
 
 /** `ItemClient` backed by the remote host, plus SSE subscription and M2b methods. */
 export interface RemoteItemClient extends ItemClient {
@@ -173,12 +185,15 @@ function parseSseBlock(block: string): RemoteEventFrame | null {
   return { seq: parsed.seq, type: parsed.type, itemId: parsed.itemId, payload: parsed.payload }
 }
 
-/**
- * Create an `ItemClient` that talks to a DSH Web host over HTTP and SSE.
- * @param options - host base URL, optional fetch override, cookie, and RPC id prefix.
- * @returns a remote client implementing `ItemClient` and `subscribeEvents`.
- */
-export function createRemoteItemClient(options: RemoteItemClientOptions): RemoteItemClient {
+/** Shared RPC transport for the Item and Bot namespaces. */
+interface RpcTransport {
+  readonly base: string
+  readonly fetchImpl: typeof fetch
+  call<T>(namespace: string, method: string, args: Record<string, unknown>): Promise<T>
+  headersWithCookie(extra: Record<string, string>): Record<string, string>
+}
+
+function createRpcTransport(options: RemoteItemClientOptions): RpcTransport {
   const base = options.baseUrl.replace(/\/+$/, '')
   const fetchImpl = options.fetch ?? fetch
   const prefix = options.rpcIdPrefix ?? 'client'
@@ -193,13 +208,13 @@ export function createRemoteItemClient(options: RemoteItemClientOptions): Remote
     return isRecord(result) ? result : undefined
   }
 
-  async function call<T>(method: string, args: Record<string, unknown>): Promise<T> {
+  async function call<T>(namespace: string, method: string, args: Record<string, unknown>): Promise<T> {
     counter += 1
     const rpcId = `${prefix}-${String(counter)}`
     const body = {
       type: 'client-request',
       rpcId,
-      method: `matterItems/${method}`,
+      method: `${namespace}/${method}`,
       payload: { args },
     }
     const headers = headersWithCookie({
@@ -208,7 +223,7 @@ export function createRemoteItemClient(options: RemoteItemClientOptions): Remote
     })
     let response: Response
     try {
-      response = await fetchImpl(`${base}/api/matterItems/${method}`, {
+      response = await fetchImpl(`${base}/api/${namespace}/${method}`, {
         method: 'POST',
         headers,
         body: JSON.stringify(body),
@@ -253,6 +268,48 @@ export function createRemoteItemClient(options: RemoteItemClientOptions): Remote
       httpStatus: response.status,
     })
   }
+
+  return { base, fetchImpl, call, headersWithCookie }
+}
+
+/**
+ * Create a `MatterBotsClient` that talks to a DSH Web host over HTTP.
+ * @param options - host base URL, optional fetch override, cookie, and RPC id prefix.
+ * @returns a remote client implementing `MatterBotsClient`.
+ */
+export function createRemoteMatterBotsClient(options: RemoteItemClientOptions): RemoteMatterBotsClient {
+  const transport = createRpcTransport(options)
+  return {
+    listBots(): Promise<readonly Bot[]> {
+      return transport.call<readonly Bot[]>('matterBots', 'listBots', {})
+    },
+    assign(itemId: string, request: AssignRequest): Promise<Item> {
+      return transport.call<Item>('matterBots', 'assign', { itemId, request: withoutActor(request) })
+    },
+    dispatch(itemId: string, request?: DispatchRequest): Promise<Run> {
+      const args: Record<string, unknown> = { itemId }
+      if (request !== undefined) args.request = withoutActor(request)
+      return transport.call<Run>('matterBots', 'dispatch', args)
+    },
+    getRun(runId: string): Promise<Run | null> {
+      return transport.call<Run | null>('matterBots', 'getRun', { runId })
+    },
+    listRuns(request?: RunQuery): Promise<RunPage> {
+      return transport.call<RunPage>('matterBots', 'listRuns', request === undefined ? {} : { request })
+    },
+    events(request: RunEventQuery = {}): Promise<RunEventPage> {
+      return transport.call<RunEventPage>('matterBots', 'events', { request })
+    },
+  }
+}
+
+/**
+ * Create an `ItemClient` that talks to a DSH Web host over HTTP and SSE.
+ * @param options - host base URL, optional fetch override, cookie, and RPC id prefix.
+ * @returns a remote client implementing `ItemClient` and `subscribeEvents`.
+ */
+export function createRemoteItemClient(options: RemoteItemClientOptions): RemoteItemClient {
+  const { base, fetchImpl, call, headersWithCookie } = createRpcTransport(options)
 
   const subscribeEvents = async (subscribe: SubscribeEventsOptions): Promise<void> => {
     const since = normalizeSince(subscribe.since)
@@ -306,38 +363,38 @@ export function createRemoteItemClient(options: RemoteItemClientOptions): Remote
     async get(id: string, getOptions?: GetOptions): Promise<ItemView | undefined> {
       const args: Record<string, unknown> = { id }
       if (getOptions !== undefined) args.options = getOptions
-      const value = await call<ItemView | null>('get', args)
+      const value = await call<ItemView | null>('matterItems', 'get', args)
       return value === null ? undefined : value
     },
     list(query?: ItemQuery): Promise<QueryResult> {
-      return call<QueryResult>('list', query === undefined ? {} : { query })
+      return call<QueryResult>('matterItems', 'list', query === undefined ? {} : { query })
     },
     create(input: CreateInput): Promise<Item> {
-      return call<Item>('create', { request: withoutActor(input) })
+      return call<Item>('matterItems', 'create', { request: withoutActor(input) })
     },
     update(id: string, patch: UpdatePatch): Promise<Item> {
-      return call<Item>('update', { id, request: withoutActor(patch) })
+      return call<Item>('matterItems', 'update', { id, request: withoutActor(patch) })
     },
     attach(id: string, capabilityId: string, input: AttachInput): Promise<Item> {
-      return call<Item>('attach', { id, capabilityId, request: withoutActor(input) })
+      return call<Item>('matterItems', 'attach', { id, capabilityId, request: withoutActor(input) })
     },
     detach(id: string, capabilityId: string, input: DetachInput): Promise<Item> {
-      return call<Item>('detach', { id, capabilityId, request: withoutActor(input) })
+      return call<Item>('matterItems', 'detach', { id, capabilityId, request: withoutActor(input) })
     },
     setFields(id: string, capabilityId: string, input: SetFieldsInput): Promise<Item> {
-      return call<Item>('setFields', { id, capabilityId, request: withoutActor(input) })
+      return call<Item>('matterItems', 'setFields', { id, capabilityId, request: withoutActor(input) })
     },
     derive(id: string, capabilityId: string): Promise<unknown> {
-      return call<unknown>('derive', { id, capabilityId })
+      return call<unknown>('matterItems', 'derive', { id, capabilityId })
     },
     capabilities(): Promise<readonly CapabilityDescriptor[]> {
-      return call<readonly CapabilityDescriptor[]>('capabilities', {})
+      return call<readonly CapabilityDescriptor[]>('matterItems', 'capabilities', {})
     },
     answer(itemId: string, request: AnswerRequest): Promise<Item> {
-      return call<Item>('answer', { itemId, request: withoutActor(request) })
+      return call<Item>('matterItems', 'answer', { itemId, request: withoutActor(request) })
     },
     events(request: EventQuery = {}): Promise<EventPage> {
-      return call<EventPage>('events', { request })
+      return call<EventPage>('matterItems', 'events', { request })
     },
     subscribeEvents,
   }

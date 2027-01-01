@@ -4,9 +4,10 @@
  * Registers the `matter-scripted` provider with `ctx.llm.registerAdapter`.
  * The adapter inspects the conversation's user messages for scripted markers:
  * `[m4:fail-once]` fails the first model call of a Run and succeeds on later
- * calls, `[m4:fail-always]` fails every call, and any other prompt produces a
- * fixed assistant text reply. It performs no network or credential access and
- * is mounted only by the M4 verification profile.
+ * calls, `[m4:fail-always]` fails every call, `[m4:delay:<ms>]` delays the
+ * successful reply so browser polling can observe the running state, and any
+ * other prompt produces a fixed assistant text reply. It performs no network
+ * or credential access and is mounted only by the M4 verification profile.
  */
 export const name = 'matter-scripted-llm'
 
@@ -47,6 +48,19 @@ function findMarker(options) {
     if (text.includes('[m4:fail-always]')) return 'fail-always'
   }
   return 'none'
+}
+
+const DEFAULT_SUCCESS_DELAY_MS = 1500
+
+function delayMsOf(options) {
+  const messages = Array.isArray(options.messages) ? options.messages : []
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index]
+    if (!message || message.role !== 'user') continue
+    const match = /\[m4:delay:(\d+)\]/.exec(textOfMessage(message))
+    if (match !== null) return Math.min(30_000, Number(match[1]))
+  }
+  return null
 }
 
 class ScriptedAdapter {
@@ -102,6 +116,15 @@ class ScriptedAdapter {
         yield { type: 'finish', reason: { kind: 'error', failure: FAILURE } }
         return
       }
+    }
+    const delayMs = delayMsOf(options) ?? DEFAULT_SUCCESS_DELAY_MS
+    if (delayMs > 0) await new Promise((resolveDelay) => setTimeout(resolveDelay, delayMs))
+    if (signal?.aborted) {
+      yield {
+        type: 'finish',
+        reason: { kind: 'aborted', failure: { message: 'matter-scripted: aborted', code: 'ABORTED' } },
+      }
+      return
     }
     yield { type: 'block-start', index: 0, blockType: 'text' }
     yield { type: 'text-delta', index: 0, text: SUCCESS_TEXT }

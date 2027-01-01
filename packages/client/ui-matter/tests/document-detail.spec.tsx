@@ -174,7 +174,12 @@ describe('DocumentDetailPage', () => {
     expect(container.querySelector('[data-mock-blocknote]')?.getAttribute('data-block-count')).toBe('1')
 
     const tabs = Array.from(container.querySelectorAll('[role="tab"]')).map(tab => tab.textContent)
-    expect(tabs).toEqual([en['detail.tab_acceptance'], en['detail.tab_evidence'], en['detail.tab_decision']])
+    expect(tabs).toEqual([
+      en['detail.tab_acceptance'],
+      en['detail.tab_evidence'],
+      en['detail.tab_decision'],
+      en['detail.tab_timeline'],
+    ])
     expect(container.querySelector('[data-matter-aside-panel="acceptance"]')).not.toBeNull()
     expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(2)
 
@@ -215,15 +220,17 @@ describe('DocumentDetailPage', () => {
     const evidence = byText<HTMLButtonElement>(container, '[role="tab"]', en['detail.tab_evidence'])
     if (evidence === undefined) throw new Error('tab missing')
     await pressKey(evidence, 'End')
-    expect(selectedTab()).toBe(en['detail.tab_decision'])
-    const decision = byText<HTMLButtonElement>(container, '[role="tab"]', en['detail.tab_decision'])
-    if (decision === undefined) throw new Error('tab missing')
-    await pressKey(decision, 'ArrowRight')
+    expect(selectedTab()).toBe(en['detail.tab_timeline'])
+    const timeline = byText<HTMLButtonElement>(container, '[role="tab"]', en['detail.tab_timeline'])
+    if (timeline === undefined) throw new Error('tab missing')
+    await pressKey(timeline, 'ArrowRight')
     expect(selectedTab()).toBe(en['detail.tab_acceptance'])
-    await pressKey(decision, 'Home')
+    const acceptanceAgain = byText<HTMLButtonElement>(container, '[role="tab"]', en['detail.tab_acceptance'])
+    if (acceptanceAgain === undefined) throw new Error('tab missing')
+    await pressKey(acceptanceAgain, 'Home')
     expect(selectedTab()).toBe(en['detail.tab_acceptance'])
-    await pressKey(decision, 'ArrowLeft')
-    expect(selectedTab()).toBe(en['detail.tab_evidence'])
+    await pressKey(acceptanceAgain, 'ArrowLeft')
+    expect(selectedTab()).toBe(en['detail.tab_timeline'])
     await mounted.unmount()
   })
 

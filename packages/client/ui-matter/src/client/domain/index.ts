@@ -1,13 +1,33 @@
 /** Domain layer: Item client adapters (mock and remote) and pure view projections. */
-export { createMockItemClient, type MockItemClientSeed } from './mock-client.ts'
+export {
+  createMockBotsClient,
+  createMockItemClient,
+  type MockBotsClient,
+  type MockBotsClientSeed,
+  type MockItemClientSeed,
+} from './mock-client.ts'
 export {
   createRemoteItemClient,
+  createRemoteMatterBotsClient,
   RemoteClientError,
   type RemoteClientErrorContext,
   type RemoteItemClient,
   type RemoteItemClientOptions,
+  type RemoteMatterBotsClient,
   type SubscribeEventsOptions,
 } from './remote-client.ts'
+export {
+  toBotsViewModel,
+  toExecutionViewModel,
+  toItemTimelineViewModel,
+  toRunEvidenceViewModel,
+  type BotViewModel,
+  type BotsViewModel,
+  type ExecutionViewModel,
+  type ItemTimelineEntry,
+  type ItemTimelineSource,
+  type RunEvidenceViewModel,
+} from './bot-views.ts'
 export {
   toBoardViewModel,
   toListViewModel,
@@ -88,12 +108,14 @@ export {
   toDecisionQueueViewModel,
   toEvidenceViewModel,
   toTimelineViewModel,
+  orderTimelineEntries,
   type DecisionCard,
   type DecisionKind,
   type DecisionState,
   type DshSessionEventLike,
   type EvidenceViewModel,
   type PresentedFile,
+  type OrderableTimelineEntry,
   type TimelineEntry,
   type TimelineSource,
   type WorkspaceChangedFile,

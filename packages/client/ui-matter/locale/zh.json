@@ -1,5 +1,8 @@
 {
   "ui-matter": {
-    "title": "Matter"
+    "title": "Matter",
+    "bots": {
+      "title": "Bots"
+    }
   }
 }

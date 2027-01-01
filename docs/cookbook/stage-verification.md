@@ -59,7 +59,8 @@
 1. `pnpm run generate:typert`、`pnpm --filter @matter/item-controller build`、`pnpm --filter @matter/bot-controller build` 后跑 `node default-workspace/verification/M4/run-m4.mjs`：隔离 `HOME` / `DSH_HOME` / profile，挂两个 host 与 `default-workspace/verification/M4/scripted-llm-plugin/` 脚本化 LLM 适配器，断言场景 A 成功、B `[m4:fail-once]` 重试成功、C `[m4:fail-always]` 升级 decision 并 `answer`、D 伪造 `actor` 被剥离，退出码 `0`。
 2. 确认真实 DSH 会话事件经 `session/events` 可读（`user/message`、`assistant/message`、`turn/start`、`step/start`）、Item 状态 `open → in_progress → done`、Run 事件序列完整、三路 Timeline 合并（item / run / session）。
 3. 证据归档到 `default-workspace/verification/M4/`：`README.md`、`run-m4.mjs`、`transcript.json`、`session-records.json`、`timeline.json`、`host-log.txt`、`wp-m4-output.txt`、`gates.txt`。
-4. UI：Item 详情「执行 / 活动」页签、Bots 面板与录屏 GIF 见 WP4。
+4. `pnpm run build:client` 后跑 `node default-workspace/verification/M4/run-m4-browser.mjs`：同一隔离宿主挂 `@matter/ui-matter`，无头 Chrome 经真实 UI 验证 Bots 面板（列表 / 选中 / 最近 Run / 刷新 / 390px 堆叠）、Item 详情「活动」页签（指派 Popover、派活、1s 轮询到终态、合并 Timeline、证据折叠）、`[m4:fail-once]` 重试、`[m4:fail-always]` 升级决策并回答、明暗主题对比，断言无 pageerror / console error / 外部请求，退出码 `0`。
+5. UI 证据归档到 `default-workspace/verification/M4/`：`run-m4-browser.mjs`、`record.json`、`browser-output.txt`、`browser-host-log.txt`、`screenshots/*.png`；录屏 GIF 在 `.playwright-mcp/m4-wp4/m4-demo.gif`（gitignored）并在 PR 披露。
 
 ## M5 · 外部执行体
 

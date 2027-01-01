@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   apply,
   inject,
+  MATTER_BOTS_PANEL_ID,
   MATTER_DECISION_TAB_ID,
   MATTER_EVIDENCE_TAB_ID,
   MATTER_LOCALE_NAMESPACE,
@@ -14,6 +15,8 @@ import {
   type Translate,
 } from '../src/client/apply/index.ts'
 import { en, zh } from '../src/client/apply/locale.ts'
+import { BotGlyph } from '../src/client/apply/views/BotGlyph.tsx'
+import { BotsPanel } from '../src/client/apply/views/BotsPanel.tsx'
 import { DecisionPanel } from '../src/client/apply/views/DecisionPanel.tsx'
 import { DocumentDetailPage } from '../src/client/apply/views/DocumentDetailPage.tsx'
 import { EvidencePanel } from '../src/client/apply/views/EvidencePanel.tsx'
@@ -89,6 +92,8 @@ describe('matter client plugin apply', () => {
     expect(localeCalls).toEqual([{ namespace: MATTER_LOCALE_NAMESPACE, dictionaries: { zh, en } }])
     expect(injected).toEqual([
       'main',
+      'main',
+      'sidebar.panellist',
       'sidebar.panellist',
       'sidebar.right.pane.tab',
       'sidebar.right.pane.tab',
@@ -96,18 +101,24 @@ describe('matter client plugin apply', () => {
     expect(effects.map(effect => effect.label)).toEqual([
       'ui-matter: locale',
       'ui-matter: main panel',
+      'ui-matter: bots panel',
       'ui-matter: sidebar entry',
+      'ui-matter: bots sidebar entry',
       'ui-matter: evidence tab',
       'ui-matter: decision tab',
     ])
     expect(effects.every(effect => typeof effect.disposer === 'function')).toBe(true)
 
-    expect(registrations).toHaveLength(4)
+    expect(registrations).toHaveLength(6)
     expect(registrations[0]).toEqual({
       definition: { name: 'main', key: MATTER_PANEL_ID, locale: MATTER_LOCALE_NAMESPACE },
       component: MatterMainPage,
     })
-    const entry = registrations[1]?.definition
+    expect(registrations[1]).toEqual({
+      definition: { name: 'main', key: MATTER_BOTS_PANEL_ID, locale: MATTER_LOCALE_NAMESPACE },
+      component: BotsPanel,
+    })
+    const entry = registrations[2]?.definition
     expect(entry).toMatchObject({
       name: 'sidebar.panellist',
       id: MATTER_PANEL_ID,
@@ -115,8 +126,17 @@ describe('matter client plugin apply', () => {
       locale: MATTER_LOCALE_NAMESPACE,
     })
     expect(entry?.label?.()).toBe('bound:matter:panel.title')
-    expect(registrations[1]?.component).toBe(MatterGlyph)
-    expect(registrations[2]).toEqual({
+    expect(registrations[2]?.component).toBe(MatterGlyph)
+    const botsEntry = registrations[3]?.definition
+    expect(botsEntry).toMatchObject({
+      name: 'sidebar.panellist',
+      id: MATTER_BOTS_PANEL_ID,
+      order: 16,
+      locale: MATTER_LOCALE_NAMESPACE,
+    })
+    expect(botsEntry?.label?.()).toBe('bound:matter:panel.bots')
+    expect(registrations[3]?.component).toBe(BotGlyph)
+    expect(registrations[4]).toEqual({
       definition: {
         name: 'sidebar.right.pane.tab',
         key: MATTER_EVIDENCE_TAB_ID,
@@ -124,7 +144,7 @@ describe('matter client plugin apply', () => {
       },
       component: EvidencePanel,
     })
-    expect(registrations[3]).toEqual({
+    expect(registrations[5]).toEqual({
       definition: {
         name: 'sidebar.right.pane.tab',
         key: MATTER_DECISION_TAB_ID,
@@ -141,18 +161,23 @@ describe('matter client plugin apply', () => {
     expect(localeCalls).toEqual([])
     expect(effects.map(effect => effect.label)).toEqual([
       'ui-matter: main panel',
+      'ui-matter: bots panel',
       'ui-matter: sidebar entry',
+      'ui-matter: bots sidebar entry',
       'ui-matter: evidence tab',
       'ui-matter: decision tab',
     ])
-    expect(registrations[1]?.definition.label?.()).toBe('Matter')
+    expect(registrations[2]?.definition.label?.()).toBe('Matter')
+    expect(registrations[3]?.definition.label?.()).toBe('Bots')
   })
 
   it('renders the views through the bundled dictionary', () => {
     expect(renderToStaticMarkup(createElement(MatterMainPage))).toContain(en['panel.description'])
+    expect(renderToStaticMarkup(createElement(BotsPanel))).toContain(en['bots.title'])
     expect(renderToStaticMarkup(createElement(DocumentDetailPage))).toContain(en['state.loading'])
     expect(renderToStaticMarkup(createElement(EvidencePanel))).toContain(en['evidence.empty'])
     expect(renderToStaticMarkup(createElement(DecisionPanel))).toContain(en['decision.empty'])
     expect(renderToStaticMarkup(createElement(MatterGlyph, { size: 20 }))).toContain('width="20"')
+    expect(renderToStaticMarkup(createElement(BotGlyph, { size: 18 }))).toContain('width="18"')
   })
 })

@@ -9,12 +9,16 @@
  * @module @matter/ui-matter/client/apply
  */
 import { createTranslator, en, zh, type Translate } from './locale.ts'
+import { BotsPanel } from './views/BotsPanel.tsx'
+import { BotGlyph } from './views/BotGlyph.tsx'
 import { DecisionPanel } from './views/DecisionPanel.tsx'
 import { EvidencePanel } from './views/EvidencePanel.tsx'
 import { MatterGlyph } from './views/MatterGlyph.tsx'
 import { MatterMainPage } from './views/MatterMainPage.tsx'
 
 export { createTranslator, en, zh, type MatterLocaleKey, type Translate } from './locale.ts'
+export { BotsPanel } from './views/BotsPanel.tsx'
+export { BotGlyph } from './views/BotGlyph.tsx'
 export { DecisionPanel } from './views/DecisionPanel.tsx'
 export { DocumentDetailPage } from './views/DocumentDetailPage.tsx'
 export { EvidencePanel } from './views/EvidencePanel.tsx'
@@ -26,6 +30,9 @@ export const inject = ['slots', 'layout', 'locale']
 
 /** Panel id shared by the `main` slot key and the sidebar list entry. */
 export const MATTER_PANEL_ID = 'matter-items'
+
+/** Panel id shared by the Bots `main` slot key and its sidebar list entry. */
+export const MATTER_BOTS_PANEL_ID = 'matter-bots'
 
 /** Right-sidebar tab key for the evidence view. */
 export const MATTER_EVIDENCE_TAB_ID = 'matter-item-evidence'
@@ -111,6 +118,12 @@ export function apply(ctx: MatterClientContext): void {
     locale: MATTER_LOCALE_NAMESPACE,
   }, MatterMainPage)), 'ui-matter: main panel')
 
+  ctx.effect(() => ctx.slots.inject('main', () => ctx.slots.register({
+    name: 'main',
+    key: MATTER_BOTS_PANEL_ID,
+    locale: MATTER_LOCALE_NAMESPACE,
+  }, BotsPanel)), 'ui-matter: bots panel')
+
   ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist',
     id: MATTER_PANEL_ID,
@@ -118,6 +131,14 @@ export function apply(ctx: MatterClientContext): void {
     label: () => t('panel.title'),
     locale: MATTER_LOCALE_NAMESPACE,
   }, MatterGlyph)), 'ui-matter: sidebar entry')
+
+  ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist',
+    id: MATTER_BOTS_PANEL_ID,
+    order: 16,
+    label: () => t('panel.bots'),
+    locale: MATTER_LOCALE_NAMESPACE,
+  }, BotGlyph)), 'ui-matter: bots sidebar entry')
 
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab',
