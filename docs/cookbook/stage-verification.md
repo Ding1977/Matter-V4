@@ -74,3 +74,9 @@
 1. 跑 `pnpm run generate:typert`，再构建 `@matter/item-controller`、`@matter/bot-controller`、`@matter/external-controller` 与五个插件包（`pnpm --filter @matter/plugin-<name> build`）。
 2. 跑 `node default-workspace/verification/M6/run-m6.mjs`（退出码 `0`）：隔离 `HOME` / `DSH_HOME` / profile `m6`，内核宿主挂三个 controller；阶段 0 基线跑内核场景 A 并产出归一化指纹；阶段 1 用 `dsh plugin --profile m6 add --offline link:<repo>/packages/plugins/<pkg>` 挂团队 / 权限 / 评论 / 通知 / 集成插件，`--dump-config` 断言五行，重跑场景 A 与基线逐字段相等，并验团队、成员权限（只读允许 / 内核写与插件管理拒绝 / SSE 401 / 吊销 401）、评论 actor 与分页、通知挂载扫描与去重 / ack / answered、集成回环 HTTP 成功与 `integration/provider-failed`、M5 匿名回调兼容；阶段 2 逐个 `dsh plugin --profile m6 remove @matter/plugin-<pkg>`（默认 notifications → comments → access → team → integration），每轮重启宿主重跑场景 A 与基线相等、被摘命名空间 404、权限摘掉后成员令牌 401，另以 `disabled: true` patch 验证停用；阶段 3 全摘并确认 profile 与基线等价、指纹一致。
 3. 证据归档到 `default-workspace/verification/M6/`：`README.md`、`run-m6.mjs`、`baseline.json`、`transcript.json`、`comparison.json`、`dump-config-*.txt`、`host-log.txt`、`wp-m6-output.txt`、`gates.txt` 与 `fixtures/`（`fake-integration-system.mjs`、`seed-open-decision-plugin/`）；token / Cookie / 端口 / 隔离根脱敏并写后回读零泄漏。
+
+## M7 · 七态与列表视图
+
+1. 跑 `pnpm run generate:typert`，构建三个 controller、五个插件包与 `pnpm run build:client`，再跑 `node .playwright-mcp/web-host/start-web-host.mjs`（清空隔离根、重启并 seed 七态、负责人 / 排期 / 进度样例的宿主）。
+2. 跑 `node default-workspace/verification/M7/run-m7-browser.mjs`（退出码 `0`，需刚 seed 的宿主）：无头 Chrome 逐条验证七态分组、行内容与几何、新建条目、行内改状态 / 改标题、打开详情返回、分组折叠持久化、搜索、筛选、排序、显示属性、紧凑密度、刷新、筛选空态、双标签冲突行内错误、成员只读拒绝、加载骨架、明暗主题与 390px 无横向溢出；写操作后刷新确认持久化。
+3. 证据归档到 `default-workspace/verification/M7/`：`README.md`、`run-m7-browser.mjs`、`record.json`、`transcript.json`、`wp-m7-output.txt`、`gates.txt` 与 `screenshots/`；GIF 在 `.playwright-mcp/m7-wp3/m7-demo.gif`（1200×750、1.5×、结尾停留 2s、10fps，gitignored）。空态与刷新失败态在已 seed 宿主无法自然触发，由 `@matter/ui-matter` jsdom 单测覆盖并在 `README.md` 说明。

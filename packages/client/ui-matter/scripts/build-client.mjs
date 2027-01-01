@@ -16,7 +16,7 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 
 const packageDir = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), '..'))
@@ -61,16 +61,17 @@ function scopeOf(path) {
 
 /**
  * Rewrite class selectors in one stylesheet and collect the exported mapping.
- * Only `.name` selectors are touched; comments are stripped from the bundle.
+ * Every class token is scoped, including each part of compound selectors such
+ * as `.button.button`; comments are stripped from the bundle.
  * @param source - stylesheet text.
  * @param scope - class-name prefix.
  * @returns scoped CSS and the `{ local: scoped }` export.
  */
-function scopeCss(source, scope) {
+export function scopeCss(source, scope) {
   const mapping = new Map()
   const css = source
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(?<![\w-])\.([A-Za-z_][\w-]*)/g, (_match, local) => {
+    .replace(/\.([A-Za-z_][\w-]*)/g, (_match, local) => {
       mapping.set(local, `${scope}_${local}`)
       return `.${scope}_${local}`
     })
@@ -146,4 +147,6 @@ async function main() {
   )
 }
 
-await main()
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main()
+}

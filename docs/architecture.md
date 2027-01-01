@@ -4,7 +4,7 @@
 
 ## 0. 现状
 
-**当前阶段**：仓库骨架（DSH 的 14 层文档架构、门禁脚本、22 个 DSH skill）已就位；M1 已交付 `@matter/item`（内存内核）与 `@matter/ui-matter`（客户端外壳骨架）；M2a 已交付 `@matter/item-controller` 的 `matterItems` Remote 服务、host 插件与 Typert 契约，SSE 事件流在后续工作包；M5 已交付 `@matter/external` 外部执行体领域、`@matter/external-controller` 的 `matterExternal` Remote / 回调路由与只读 UI 投影（活动 Timeline 四源、执行区外部任务）；M6 WP1 已交付 `@matter/plugin-team` 团队插件（`matterTeams` Remote、`TeamService`、bundle patch 与官方离线挂摘通道）；M6 WP2 已交付 `@matter/plugin-access` 权限插件（`member` 主体、Bearer `mat_` 认证 Provider、Peer 缓存与吊销、`member` policy、`matterAccess` Remote 与成员动作注册 seam）；M6 WP3 已交付 `@matter/plugin-comments` 评论插件（`Comment`、独立 `comment_events` 流、`matterComments` Remote 与可选成员动作注册）；M6 WP4 已交付 `@matter/plugin-notifications` 通知插件（只读轮询决策 watcher、`NotificationAdapter` 与内置 `memory` 适配器、`Notification` 记录与 ack、`matterNotifications` Remote）；M6 WP5 已交付 `@matter/plugin-integration` 集成示例插件（通用 `IntegrationLink` / `IntegrationProvider`、内置 `example` 提供方与 `matterIntegrations` Remote）；M6 WP6 已交付隔离宿主插件挂摘对比验证（`run-m6.mjs` 与证据）。
+**当前阶段**：仓库骨架（DSH 的 14 层文档架构、门禁脚本、22 个 DSH skill）已就位；M1 已交付 `@matter/item`（内存内核）与 `@matter/ui-matter`（客户端外壳骨架）；M2a 已交付 `@matter/item-controller` 的 `matterItems` Remote 服务、host 插件与 Typert 契约，SSE 事件流在后续工作包；M5 已交付 `@matter/external` 外部执行体领域、`@matter/external-controller` 的 `matterExternal` Remote / 回调路由与只读 UI 投影（活动 Timeline 四源、执行区外部任务）；M6 WP1 已交付 `@matter/plugin-team` 团队插件（`matterTeams` Remote、`TeamService`、bundle patch 与官方离线挂摘通道）；M6 WP2 已交付 `@matter/plugin-access` 权限插件（`member` 主体、Bearer `mat_` 认证 Provider、Peer 缓存与吊销、`member` policy、`matterAccess` Remote 与成员动作注册 seam）；M6 WP3 已交付 `@matter/plugin-comments` 评论插件（`Comment`、独立 `comment_events` 流、`matterComments` Remote 与可选成员动作注册）；M6 WP4 已交付 `@matter/plugin-notifications` 通知插件（只读轮询决策 watcher、`NotificationAdapter` 与内置 `memory` 适配器、`Notification` 记录与 ack、`matterNotifications` Remote）；M6 WP5 已交付 `@matter/plugin-integration` 集成示例插件（通用 `IntegrationLink` / `IntegrationProvider`、内置 `example` 提供方与 `matterIntegrations` Remote）；M6 WP6 已交付隔离宿主插件挂摘对比验证（`run-m6.mjs` 与证据）；M7 WP1–WP3 已交付七态状态模型、列表视图重做与隔离宿主浏览器真机验收（`run-m7-browser.mjs` 与证据）。
 
 - 设计：`docs/design/agent-first.md`（agent 工作台 + 人的决策台）
 - 外部参照：`docs/design/prj-iss-boundary-external-reference.md`（Linear / PMBOK，不是目标模型）
@@ -38,7 +38,7 @@
 | 文档 | 内容 |
 |---|---|
 | `docs/design/agent-first.md` | Matter V4 目标形态 + 分层图 |
-| `docs/design/product-plan.md` | Matter V4 产品规划（定位、范围、分期 M0–M6、风险） |
+| `docs/design/product-plan.md` | Matter V4 产品规划（定位、范围、分期 M0–M7、风险） |
 | `docs/design/m1-kernel-plan.md` | M1 实施计划（包骨架、接线、工作包、验收、开工前确认清单） |
 | `docs/design/remote-contract.md` | M2a 远程契约层技术规格（DTO、Typert RPC、错误映射、SSE 重放、host 挂载） |
 | [`docs/design/m2b-decision-spec.md`](design/m2b-decision-spec.md) | M2b 技术规格（`decision` capability、Needs-you 队列、Timeline/Evidence 复用） |
