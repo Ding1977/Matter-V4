@@ -24,7 +24,7 @@ M1 交付一个纯内存的 Item 内核：capability registry、attach/detach、
 | # | 决定 | 实施影响 |
 |---|---|---|
 | Q1 | `ITM-<n>`，内核分配 | 内存 provider 用单调计数器；持久化包要提供序列来源 |
-| Q2 | 最小四态 | 状态机写死在内核，插件不能加状态 |
+| Q2 | 七态词表 | `backlog / todo / in_progress / in_review / done / canceled / duplicate`，默认 `todo`；状态机写死在内核，插件不能加状态 |
 | Q3 | 内置裸 id、插件 `<plugin>:<name>` | registry 注册时校验命名空间 |
 | Q4 | 依赖必须已注册 | `register` 校验 `dependsOn`，否则 `capability/invalid` |
 | Q5 | 允许无 `children` 有子项 | `parentId` 写入只校验成环与父存在，不看能力 |
@@ -39,7 +39,7 @@ M1 交付一个纯内存的 Item 内核：capability registry、attach/detach、
 | Q14 | `actor` 必填 | 每个写方法的输入都要 `actor`；演示入口用 `system` |
 | Q15 | 端口写操作原子 | 内存实现一次写入；持久化实现要事务 |
 | Q16 | 查询表达式 | `src/query.ts` 定义类型；provider 实现 `where` 与 `orderBy` |
-| Q17 | 重开直接 `update` | 不新增动作；状态机允许 `done → in_progress` 与 `canceled → open` |
+| Q17 | 重开直接 `update` | 不新增动作；状态机允许 `done → todo | in_progress`、`canceled → backlog | todo`、`duplicate → todo` |
 | M1-1 | 业务包覆盖率门禁 | M1 结束前接上 per-file 100% 覆盖 lane；现在覆盖率只跑 fixture 语料 |
 | M1-2 | 前后端并行编排 | WP1 同时落前后端两个包骨架；前端在 WP2 后开工，用 mock 适配层；最小 DSH Web 宿主放 M2a 开头 |
 

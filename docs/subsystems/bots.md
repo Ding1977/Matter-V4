@@ -32,7 +32,7 @@
 ## 语义
 
 - **状态机**：`queued → running → succeeded | queued（重试）| failed`，`failed → escalated`；`RUN_TRANSITIONS` 与 `canTransitionRun` 声明合法转换；同一 Item 同时只允许一个 `queued` / `running` Run（`dispatch` 拒绝 `bot/run-active`）。
-- **运行推进**：每次尝试 `sessionId = matter-<runId>-<attempt>`，`attempts` 启动时 +1；首次尝试启动时 Item `open → in_progress`，成功时 `in_progress → done`，`actor` 均为 `bot:<botId>`；失败不改 Item 状态；`retry` 不重改状态。
+- **运行推进**：每次尝试 `sessionId = matter-<runId>-<attempt>`，`attempts` 启动时 +1；首次尝试启动时 Item `todo | backlog → in_progress`，成功时 `in_progress → done`，`actor` 均为 `bot:<botId>`；失败与 `retry` 不改 Item 状态；`in_review` 与终态不自动推进；升级 decision Item 默认 `todo`。
 - **重试与升级**：`willRetry(attempts, maxAttempts)` 为 `attempts < maxAttempts`；未耗尽回 `queued` 发 `run/failed` 与 `run/queued`；耗尽由 `buildEscalationDecision` 构造 decision Item（`title` 截断 500、`options ['retry','cancel']`、`recommended 'retry'`、`sessionId` 为失败会话、无 `parentId`、`actor bot:<botId>`），成功转 `escalated` 记 `escalationItemId`，失败停在 `failed` 并在 `run/failed` 记 `escalationError`。
 - **原子与分页**：`insertRun` / `putRun` 先校验再同时写 Run 与事件，失败时不追加事件；`listRuns` 按 `createdAt`、`id` 降序，游标为 base64url JSON；`readEvents` 按 `seq` 升序，`since` 取 `seq > since`，`next` 为末条 `seq`。
 - **Worker 结果校验**：摘要截断到 4096 UTF-8 字节；非法结果、越界 evidence（>20 条或字段 >1000 字符）与未知结果类型按失败码 `worker/invalid-result` 处理；Worker 抛错或拒绝映射 `worker/failed`；超时中止 `AbortSignal` 并记 `worker/timeout`。

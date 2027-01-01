@@ -145,7 +145,7 @@ describe('ItemRemoteService', () => {
   it('reads, creates, updates, attaches, writes fields, and detaches Items', async () => {
     const host = createHost()
     const created = await host.remote.create({ title: '开一家店', requestId: 'req-1' })
-    expect(created).toMatchObject({ id: 'ITM-1', title: '开一家店', status: 'open', rev: 1 })
+    expect(created).toMatchObject({ id: 'ITM-1', title: '开一家店', status: 'todo', rev: 1 })
 
     expect(await host.remote.get('ITM-1')).toEqual(created)
     expect(await host.remote.get('ITM-404')).toBeNull()

@@ -11,7 +11,7 @@ import {
 const BASE_ITEM: Item = {
   id: 'ITM-1',
   title: 'Decision',
-  status: 'open',
+  status: 'todo',
   rev: 1,
   createdAt: 100,
   updatedAt: 101,

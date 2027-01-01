@@ -34,7 +34,7 @@ describe('ListView', () => {
     }))
     const groups = Array.from(mounted.container.querySelectorAll('[data-matter-group]'))
     expect(groups.map(group => group.getAttribute('data-matter-group')))
-      .toEqual(['open', 'in_progress', 'done'])
+      .toEqual(['todo', 'in_progress', 'done'])
     expect(mounted.container.querySelectorAll('[data-matter-row]')).toHaveLength(4)
     expect(groups[1]?.textContent).toContain(en['status.in_progress'])
     expect(groups[1]?.textContent).toContain('(2)')
@@ -156,7 +156,7 @@ describe('TableView', () => {
 })
 
 describe('BoardView', () => {
-  it('renders four status columns, card fields, empty hints, and opens cards', async () => {
+  it('renders seven status columns, card fields, empty hints, and opens cards', async () => {
     const onOpenItem = vi.fn()
     const mounted = await mount(createElement(BoardView, {
       items: TEST_ITEMS,
@@ -168,8 +168,9 @@ describe('BoardView', () => {
     }))
     const columns = Array.from(mounted.container.querySelectorAll('[data-matter-column]'))
     expect(columns.map(column => column.getAttribute('data-matter-column')))
-      .toEqual(['open', 'in_progress', 'done', 'canceled'])
-    expect(columns[0]?.textContent).toContain('1')
+      .toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
+    expect(columns[0]?.textContent).toContain(en['board.empty_column'])
+    expect(columns[1]?.textContent).toContain('1')
     expect(columns[3]?.textContent).toContain(en['board.empty_column'])
     const card = mounted.container.querySelector('[data-matter-card="ITM-12"]')
     expect(card?.textContent).toContain('2027-01-15')

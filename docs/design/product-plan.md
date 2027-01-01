@@ -36,7 +36,7 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 
 **PRJ / ISS 不是两种实体**：同一个 Item 挂不同 capability 后的两种形状——挂 children / cycle / milestone / progress 就是项目形状；什么都不挂就是普通任务。互转 = 加/摘能力，id 不变、链接不断。
 
-**状态分层**：Item 的 `status` 只表达生命周期（open / in_progress / done / canceled）；业务状态（等谁拍板、卡在哪、评审中）由 capability 字段承载，内核不预留。
+**状态分层**：Item 的 `status` 只表达生命周期（backlog / todo / in_progress / in_review / done / canceled / duplicate，新建默认 `todo`）；业务状态（等谁拍板、卡在哪）由 capability 字段承载（如 `decision.state`），内核不预留。
 
 ## 4. 内核与插件
 

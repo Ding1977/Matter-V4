@@ -2,6 +2,7 @@
  * In-memory `ItemClient` implementation for the client shell, tests, and view
  * prototypes. Mirrors the remote client's Promise contract without transport.
  */
+import { ALLOWED_TRANSITIONS, ITEM_STATUSES } from '../contract/index.ts'
 import type {
   AssignRequest,
   AttachInput,
@@ -45,15 +46,6 @@ export interface MockItemClientSeed {
   readonly items?: readonly Item[]
   /** Capability descriptors exposed by the client; defaults to all twelve built-ins. */
   readonly capabilities?: readonly CapabilityDescriptor[]
-}
-
-const STATUSES: readonly ItemStatus[] = ['open', 'in_progress', 'done', 'canceled']
-
-const ALLOWED_TRANSITIONS: Readonly<Record<ItemStatus, readonly ItemStatus[]>> = {
-  open: ['in_progress', 'canceled'],
-  in_progress: ['done', 'canceled'],
-  done: ['in_progress'],
-  canceled: ['open'],
 }
 
 const DERIVABLE_CAPABILITIES = new Set(['children', 'progress'])
@@ -210,7 +202,7 @@ function defaultSeedItems(): Item[] {
     {
       id: 'ITM-3',
       title: 'Client shell',
-      status: 'open',
+      status: 'todo',
       rev: 1,
       createdAt: 3,
       updatedAt: 3,
@@ -250,7 +242,7 @@ function cloneItem(item: Item): Item {
 }
 
 function isStatus(value: unknown): value is ItemStatus {
-  return typeof value === 'string' && (STATUSES as readonly string[]).includes(value)
+  return typeof value === 'string' && (ITEM_STATUSES as readonly string[]).includes(value)
 }
 
 function unknownFieldError(capabilityId: string, field: string): Error {
@@ -364,7 +356,7 @@ class MemoryItemClient implements ItemClient {
 
   async create(input: CreateInput): Promise<Item> {
     this.checkTitle(input.title)
-    const status: ItemStatus = input.status ?? 'open'
+    const status: ItemStatus = input.status ?? 'todo'
     if (!isStatus(status)) throw new Error(`unknown status ${String(status)}`)
     const parentId = input.parentId ?? null
     if (parentId !== null && !this.items.has(parentId)) {
@@ -774,7 +766,7 @@ class MemoryBotsClient implements MockBotsClient {
       payload: { actor: `bot:${run.botId}`, at, attempt: attempts, sessionId },
     })
     const item = await this.items.get(run.itemId)
-    if (item !== undefined && item.status === 'open') {
+    if (item !== undefined && (item.status === 'todo' || item.status === 'backlog')) {
       await this.items.update(run.itemId, { status: 'in_progress', actor: `bot:${run.botId}` })
     }
     return cloneRun(next)

@@ -61,7 +61,7 @@ const items: Item[] = [
     acceptance: { criteria: ['a', 'b'] },
     tag: { kind: 'alpha' },
   }),
-  makeItem('ITM-2', 'open', {
+  makeItem('ITM-2', 'todo', {
     schedule: { start: '2027-01-08' },
     milestone: { title: 'Only title' },
     dependency: { blockedBy: [] },
@@ -203,7 +203,7 @@ describe('toCardViewModel grouping', () => {
       groupBy: 'status',
     })
     expect(grouped.groups?.map(group => [group.key, group.cards.map(card => card.id)])).toEqual([
-      ['open', ['ITM-2']],
+      ['todo', ['ITM-2']],
       ['in_progress', ['ITM-1']],
     ])
 
@@ -213,10 +213,13 @@ describe('toCardViewModel grouping', () => {
       includeEmptyGroups: true,
     })
     expect(withEmpty.groups?.map(group => [group.key, group.cards.map(card => card.id)])).toEqual([
-      ['open', ['ITM-2']],
+      ['backlog', []],
+      ['todo', ['ITM-2']],
       ['in_progress', ['ITM-1']],
+      ['in_review', []],
       ['done', []],
       ['canceled', []],
+      ['duplicate', []],
     ])
   })
 

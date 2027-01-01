@@ -138,7 +138,7 @@ describe('generated Typert contracts', () => {
     const item = {
       id: 'ITM-1',
       title: 'Pick a vendor',
-      status: 'open',
+      status: 'todo',
       rev: 2,
       createdAt: 1000,
       updatedAt: 1000,

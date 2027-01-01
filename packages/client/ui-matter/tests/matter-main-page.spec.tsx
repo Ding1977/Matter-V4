@@ -75,7 +75,7 @@ describe('MatterMainPage', () => {
     await mounted.unmount()
   })
 
-  it('renders four status board columns, an empty column hint, and opens cards', async () => {
+  it('renders seven status board columns, an empty column hint, and opens cards', async () => {
     const client = makeClient()
     const onOpenItem = vi.fn()
     const mounted = await mount(createElement(MatterMainPage, {
@@ -88,9 +88,9 @@ describe('MatterMainPage', () => {
     await click(byText(mounted.container, '[role="tab"]', en['view.board']))
     const columns = Array.from(mounted.container.querySelectorAll('[data-matter-column]'))
     expect(columns.map(column => column.getAttribute('data-matter-column')))
-      .toEqual(['open', 'in_progress', 'done', 'canceled'])
-    expect(columns[0]?.querySelector('[data-matter-card="ITM-10"]')).not.toBeNull()
-    expect(columns[3]?.textContent).toContain(en['board.empty_column'])
+      .toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
+    expect(columns[1]?.querySelector('[data-matter-card="ITM-10"]')).not.toBeNull()
+    expect(columns[0]?.textContent).toContain(en['board.empty_column'])
 
     await click(mounted.container.querySelector('[data-matter-card="ITM-12"]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-12')
@@ -257,7 +257,7 @@ describe('MatterMainPage', () => {
 
     await click(byText(dialog, 'button', en['display.reset']))
     expect(mounted.container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('normal')
-    expect(mounted.container.querySelector('[data-matter-group="open"]')).not.toBeNull()
+    expect(mounted.container.querySelector('[data-matter-group="todo"]')).not.toBeNull()
 
     await click(mounted.container.querySelector('button[aria-label="Compact mode"]'))
     expect(mounted.container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('compact')

@@ -40,7 +40,7 @@ function makeItem(overrides: Partial<Item> = {}): Item {
   return {
     id: 'ITM-1',
     title: 'Matter V4',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: BASE,
     updatedAt: BASE,

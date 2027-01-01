@@ -9,7 +9,7 @@ import {
 function makeItem(
   id: string,
   fields: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {},
-  status: ItemStatus = 'open',
+  status: ItemStatus = 'todo',
 ): Item {
   return {
     id,

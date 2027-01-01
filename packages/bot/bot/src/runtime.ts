@@ -247,7 +247,7 @@ export class BotRuntime {
       })
       return
     }
-    if (attempt === 1 && item.status === 'open') {
+    if (attempt === 1 && (item.status === 'todo' || item.status === 'backlog')) {
       item = this.items.update(item.id, { status: 'in_progress', actor })
     }
     const bot = this.bots.getBot(started.botId)

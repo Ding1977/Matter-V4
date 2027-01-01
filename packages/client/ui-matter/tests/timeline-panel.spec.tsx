@@ -107,7 +107,7 @@ describe('TimelinePanel', () => {
       itemEvent(1, 'item/created', {
         at: BASE,
         actor: 'user:owner',
-        item: { title: 'Matter V4', status: 'open' },
+        item: { title: 'Matter V4', status: 'todo' },
       }),
       itemEvent(2, 'item/updated', {
         at: BASE + 60_000,
@@ -388,7 +388,7 @@ describe('DetailAside timeline tab', () => {
   const item: Item = {
     id: 'ITM-1',
     title: 'Matter V4',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 1,
     updatedAt: 1,

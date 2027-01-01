@@ -49,7 +49,7 @@ function assertJsonSafe(value: unknown, path: string): void {
 const item: Item = {
   id: 'ITM-1',
   title: '开一家店',
-  status: 'open',
+  status: 'todo',
   rev: 1,
   createdAt: 1_767_200_000_000,
   updatedAt: 1_767_200_000_500,
@@ -67,7 +67,7 @@ const view: ItemView = {
 
 const query: ItemQuery = {
   parentId: null,
-  status: ['open', 'in_progress'],
+  status: ['todo', 'in_progress'],
   capability: ['cycle'],
   where: [{ path: 'cycle.budget', op: 'gte', value: 100 }],
   orderBy: [{ path: 'createdAt', dir: 'asc' }],
@@ -94,7 +94,7 @@ const descriptor: CapabilityDescriptor = {
 
 const createRequest: CreateItemRequest = {
   title: '开一家店',
-  status: 'open',
+  status: 'todo',
   parentId: null,
   capabilities: ['cycle'],
   fields: { cycle: { start: '2026-01-01' } },

@@ -94,7 +94,7 @@ describe('ProgressView', () => {
     }))
     const { container } = mounted
     expect(container.querySelector('[data-progress-group="all"]')).not.toBeNull()
-    expect(container.querySelector('[data-progress-bar="ITM-10"]')?.getAttribute('data-status')).toBe('open')
+    expect(container.querySelector('[data-progress-bar="ITM-10"]')?.getAttribute('data-status')).toBe('todo')
     expect(container.querySelector('[data-progress-bar="ITM-08"]')?.getAttribute('data-status')).toBe('done')
     expect(container.querySelector('[data-progress-bar="ITM-22"]')?.getAttribute('data-status')).toBe('canceled')
     const child = container.querySelector('[data-progress-row="ITM-10-C"]') as HTMLElement | null

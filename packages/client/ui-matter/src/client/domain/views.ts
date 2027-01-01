@@ -3,6 +3,7 @@
  * helpers contain no React or DOM dependency so they can run in tests and
  * later feed slot components.
  */
+import { ITEM_STATUSES } from '../contract/index.ts'
 import type { CapabilityDescriptor, Item, ItemStatus, OrderKey, ViewGroupBy } from '../contract/index.ts'
 import {
   formatFieldValue,
@@ -12,7 +13,7 @@ import {
   toVisibleTableColumns,
 } from './view-state.ts'
 
-const BOARD_STATUSES: readonly ItemStatus[] = ['open', 'in_progress', 'done', 'canceled']
+const BOARD_STATUSES: readonly ItemStatus[] = ITEM_STATUSES
 
 /** One row in the list view. */
 export interface ListRowViewModel {
@@ -154,7 +155,7 @@ export function toTableViewModel(
   return { columns, rows }
 }
 
-/** Group Items into the four fixed status columns, keeping empty columns. */
+/** Group Items into the seven fixed status columns, keeping empty columns. */
 export function toBoardViewModel(items: readonly Item[]): {
   status: ItemStatus
   title: string

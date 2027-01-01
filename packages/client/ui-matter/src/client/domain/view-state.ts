@@ -5,6 +5,7 @@
  * columns. Zero React or DOM dependency; persistence uses an injected minimal
  * storage surface with an in-memory fallback.
  */
+import { ITEM_STATUSES } from '../contract/index.ts'
 import type {
   CapabilityDescriptor,
   FieldPredicate,
@@ -38,7 +39,7 @@ export const VIEW_FILTER_LOGICS: readonly ViewFilterLogic[] = ['and', 'or']
 export const PREDICATE_OPS: readonly PredicateOp[] = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'contains']
 
 /** Item lifecycle statuses in board and grouped-list order. */
-export const STATUS_GROUP_ORDER: readonly ItemStatus[] = ['open', 'in_progress', 'done', 'canceled']
+export const STATUS_GROUP_ORDER: readonly ItemStatus[] = ITEM_STATUSES
 
 /** Built-in table and property paths in display order. */
 export const BUILTIN_FIELD_PATHS: readonly string[] = ['title', 'status', 'id', 'updatedAt']

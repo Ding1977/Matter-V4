@@ -64,7 +64,17 @@ describe('TaskService dispatch', () => {
     expect(longResult.task.instructions).toHaveLength(2000)
   })
 
-  it('does not modify assignment and leaves done or canceled Items unchanged', () => {
+  it('advances todo and backlog Items on dispatch', () => {
+    for (const status of ['todo', 'backlog'] as const) {
+      const domain = createDomain()
+      createExecutor(domain)
+      const item = createItem(domain, status, { status })
+      domain.taskService.dispatch(item.id, { executorId: 'EXT-1' }, 'user:owner')
+      expect(domain.items.get(item.id)?.status).toBe('in_progress')
+    }
+  })
+
+  it('does not modify assignment and leaves terminal or in_review Items unchanged', () => {
     const domain = createDomain()
     createExecutor(domain)
     const assigned = createItem(domain, 'Assigned', {
@@ -79,13 +89,21 @@ describe('TaskService dispatch', () => {
 
     const canceled = createItem(domain, 'Canceled', { status: 'canceled' })
     const done = createItem(domain, 'Done', { status: 'done' })
+    const duplicate = createItem(domain, 'Duplicate', { status: 'duplicate' })
+    const inReview = createItem(domain, 'Review', { status: 'in_review' })
     const eventsBefore = domain.itemEvents.length
     const canceledResult = domain.taskService.dispatch(canceled.id, { executorId: 'EXT-1' }, 'user:owner')
     const doneResult = domain.taskService.dispatch(done.id, { executorId: 'EXT-1' }, 'user:owner')
+    const duplicateResult = domain.taskService.dispatch(duplicate.id, { executorId: 'EXT-1' }, 'user:owner')
+    const reviewResult = domain.taskService.dispatch(inReview.id, { executorId: 'EXT-1' }, 'user:owner')
     expect(canceledResult.task.itemId).toBe(canceled.id)
     expect(doneResult.task.itemId).toBe(done.id)
+    expect(duplicateResult.task.itemId).toBe(duplicate.id)
+    expect(reviewResult.task.itemId).toBe(inReview.id)
     expect(domain.items.get(canceled.id)?.status).toBe('canceled')
     expect(domain.items.get(done.id)?.status).toBe('done')
+    expect(domain.items.get(duplicate.id)?.status).toBe('duplicate')
+    expect(domain.items.get(inReview.id)?.status).toBe('in_review')
     expect(domain.itemEvents.length).toBe(eventsBefore)
   })
 

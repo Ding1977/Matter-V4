@@ -27,7 +27,7 @@ M2b 只做基础：三种类型（`decision` / `question` / `approval`）、选�
 
 ## 2. 领域模型：`decision` capability
 
-「Decision 是挂在 Item 上的 capability」：它没有独立 id、独立路由或独立存储，ID 就是所属 Item 的 `id`（`ITM-<n>`）；Item 的生命周期 `status`（`open / in_progress / done / canceled`）保持不变，业务状态放 `decision.state`（符合内核状态分层，[Item 内核规格](item-kernel-spec.md) §3.4）。一个决策 Item 可以同时挂 `acceptance`、`children` 等其它 capability，互不影响。
+「Decision 是挂在 Item 上的 capability」：它没有独立 id、独立路由或独立存储，ID 就是所属 Item 的 `id`（`ITM-<n>`）；Item 的生命周期 `status`（七态 `backlog / todo / in_progress / in_review / done / canceled / duplicate`，默认 `todo`）保持不变，业务状态放 `decision.state`（符合内核状态分层，[Item 内核规格](item-kernel-spec.md) §3.4）；决策队列仍按 `decision.state === 'open'`，与 Item 状态无关。一个决策 Item 可以同时挂 `acceptance`、`children` 等其它 capability，互不影响。
 
 **capability 定义（`已定`）**：
 

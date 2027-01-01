@@ -21,11 +21,11 @@ describe('ItemError', () => {
   })
 
   it('serializes to the JSON-safe shape', () => {
-    const error = new ItemError('item/transition-invalid', { itemId: 'ITM-1', from: 'done', to: 'open' })
+    const error = new ItemError('item/transition-invalid', { itemId: 'ITM-1', from: 'done', to: 'canceled' })
     expect(JSON.parse(JSON.stringify(error))).toEqual({
       code: 'item/transition-invalid',
       message: 'item/transition-invalid',
-      details: { itemId: 'ITM-1', from: 'done', to: 'open' },
+      details: { itemId: 'ITM-1', from: 'done', to: 'canceled' },
     })
   })
 
@@ -42,7 +42,7 @@ describe('ItemError', () => {
       'item/not-found': { itemId: 'ITM-1' },
       'item/invalid': { reason: 'empty' },
       'item/conflict': { itemId: 'ITM-1', rev: 1 },
-      'item/transition-invalid': { itemId: 'ITM-1', from: 'open', to: 'done' },
+      'item/transition-invalid': { itemId: 'ITM-1', from: 'todo', to: 'done' },
       'item/cycle': { itemId: 'ITM-1', parentId: 'ITM-2' },
       'item/parent-not-found': { parentId: 'ITM-9' },
       'item/field-unknown': { capabilityId: 'cycle', field: 'nope' },

@@ -92,7 +92,7 @@ export const TEST_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-10',
     title: '设计列表 / 表格 / 看板切换',
-    status: 'open',
+    status: 'todo',
     createdAt: BASE + 1 * DAY,
     updatedAt: BASE + 2 * DAY,
   }),
@@ -164,7 +164,7 @@ export const TEST_M3B_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-10',
     title: '设计三视图',
-    status: 'open',
+    status: 'todo',
     createdAt: BASE + 1 * DAY,
     updatedAt: BASE + 2 * DAY,
     capabilities: ['schedule', 'dependency'],
@@ -176,7 +176,7 @@ export const TEST_M3B_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-10-C',
     title: '子任务：校验依赖环',
-    status: 'open',
+    status: 'todo',
     parentId: 'ITM-10',
     createdAt: BASE + DAY,
     updatedAt: BASE + 2 * DAY,
@@ -199,7 +199,7 @@ export const TEST_M3B_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-15',
     title: '地图选点',
-    status: 'open',
+    status: 'todo',
     createdAt: BASE + 5 * DAY,
     updatedAt: BASE + 5 * DAY,
     capabilities: ['geo'],
@@ -234,7 +234,7 @@ export const TEST_M3B_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-18',
     title: '缺经纬度的条目',
-    status: 'open',
+    status: 'todo',
     createdAt: BASE + 8 * DAY,
     updatedAt: BASE + 8 * DAY,
     capabilities: ['geo'],
@@ -245,7 +245,7 @@ export const TEST_M3B_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-21',
     title: '同日溢出条目 A',
-    status: 'open',
+    status: 'todo',
     createdAt: BASE + 9 * DAY,
     updatedAt: BASE + 9 * DAY,
     capabilities: ['schedule'],
@@ -267,7 +267,7 @@ export const TEST_M3B_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-23',
     title: '日期倒置条目',
-    status: 'open',
+    status: 'todo',
     createdAt: BASE + 11 * DAY,
     updatedAt: BASE + 11 * DAY,
     capabilities: ['schedule'],
@@ -278,7 +278,7 @@ export const TEST_M3B_ITEMS: readonly Item[] = [
   seedItem({
     id: 'ITM-14',
     title: '补齐文档',
-    status: 'open',
+    status: 'todo',
     createdAt: BASE + 12 * DAY,
     updatedAt: BASE + 12 * DAY,
   }),

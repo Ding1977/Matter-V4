@@ -57,7 +57,7 @@ function item(overrides: Partial<Item> = {}): Item {
   return {
     id: 'ITM-1',
     title: 'Matter V4',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 1,
     updatedAt: 1,
@@ -163,7 +163,7 @@ describe('toItemTimelineViewModel', () => {
       itemEvent(1, 'item/created', {
         at: 100,
         actor: 'user:owner',
-        item: { title: 'Matter', status: 'open', fields: { assignment: { assignee: 'BOT-1' } } },
+        item: { title: 'Matter', status: 'todo', fields: { assignment: { assignee: 'BOT-1' } } },
       }),
       itemEvent(2, 'item/updated', {
         at: 200,
@@ -234,7 +234,7 @@ describe('toItemTimelineViewModel', () => {
     ])
     const created = entries.find(entry => entry.kind === 'item/created')
     expect(created?.actor).toBe('user:owner')
-    expect(created?.itemStatus).toBe('open')
+    expect(created?.itemStatus).toBe('todo')
     expect(created?.itemTitle).toBe('Matter')
     expect(created?.assignee).toBe('BOT-1')
     const updated = entries.find(entry => entry.kind === 'item/updated')
@@ -324,7 +324,7 @@ describe('toItemTimelineViewModel external source', () => {
 
   it('merges the optional fourth external source with item -> run -> external -> session tie order', () => {
     const itemEvents: StoredEvent[] = [
-      itemEvent(1, 'item/created', { at: 200, actor: 'user:owner', item: { title: 'Matter', status: 'open' } }),
+      itemEvent(1, 'item/created', { at: 200, actor: 'user:owner', item: { title: 'Matter', status: 'todo' } }),
     ]
     const runEvents: RunStoredEvent[] = [
       runEvent('run/queued', 1, { at: 200, actor: 'user:owner', attempt: 1 }),

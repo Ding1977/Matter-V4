@@ -90,7 +90,7 @@ describe('createMockItemClient', () => {
       actor: 'system',
     })
     expect(created.id).toBe('ITM-4')
-    expect(created.status).toBe('open')
+    expect(created.status).toBe('todo')
     expect(created.rev).toBe(1)
 
     const updated = await client.update(created.id, { title: 'Renamed', status: 'in_progress', actor: 'system' })
@@ -141,8 +141,8 @@ describe('createMockItemClient', () => {
 describe('createMockItemClient construction and views', () => {
   it('breaks createdAt ties by id when listing', async () => {
     const items: Item[] = [
-      { id: 'ITM-B', title: 'B', status: 'open', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
-      { id: 'ITM-A', title: 'A', status: 'open', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
+      { id: 'ITM-B', title: 'B', status: 'todo', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
+      { id: 'ITM-A', title: 'A', status: 'todo', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
     ]
     const client = createMockItemClient({ items })
     expect((await client.list()).items.map(item => item.id)).toEqual(['ITM-A', 'ITM-B'])
@@ -201,7 +201,7 @@ describe('createMockItemClient construction and views', () => {
 describe('createMockItemClient list filters and limits', () => {
   it('filters by status array and single capability', async () => {
     const client = createMockItemClient()
-    expect((await client.list({ status: ['open', 'done'] })).items.map(item => item.id))
+    expect((await client.list({ status: ['todo', 'done'] })).items.map(item => item.id))
       .toEqual(['ITM-2', 'ITM-3'])
     expect((await client.list({ capability: 'children' })).items.map(item => item.id))
       .toEqual(['ITM-1'])
@@ -337,7 +337,7 @@ describe('createMockItemClient update, attach, detach, setFields, derive errors'
     await expect(client.update('ITM-1', { status: 'nope' as never, actor: 'system' }))
       .rejects.toThrow('unknown status nope')
     await expect(client.update('ITM-3', { status: 'done', actor: 'system' }))
-      .rejects.toThrow('invalid status transition open -> done')
+      .rejects.toThrow('invalid status transition todo -> done')
   })
 
   it('updates parentId and rejects missing parents and cycles', async () => {
@@ -354,9 +354,9 @@ describe('createMockItemClient update, attach, detach, setFields, derive errors'
 
   it('stops walking parent chains when an existing cycle is detected', async () => {
     const items: Item[] = [
-      { id: 'ITM-1', title: 'A', status: 'open', rev: 1, createdAt: 1, updatedAt: 1, parentId: 'ITM-2', capabilities: [], fields: {} },
-      { id: 'ITM-2', title: 'B', status: 'open', rev: 1, createdAt: 2, updatedAt: 2, parentId: 'ITM-1', capabilities: [], fields: {} },
-      { id: 'ITM-3', title: 'C', status: 'open', rev: 1, createdAt: 3, updatedAt: 3, parentId: null, capabilities: [], fields: {} },
+      { id: 'ITM-1', title: 'A', status: 'todo', rev: 1, createdAt: 1, updatedAt: 1, parentId: 'ITM-2', capabilities: [], fields: {} },
+      { id: 'ITM-2', title: 'B', status: 'todo', rev: 1, createdAt: 2, updatedAt: 2, parentId: 'ITM-1', capabilities: [], fields: {} },
+      { id: 'ITM-3', title: 'C', status: 'todo', rev: 1, createdAt: 3, updatedAt: 3, parentId: null, capabilities: [], fields: {} },
     ]
     const client = createMockItemClient({ items })
     const adopted = await client.update('ITM-3', { parentId: 'ITM-1', actor: 'system' })
@@ -389,7 +389,7 @@ describe('createMockItemClient update, attach, detach, setFields, derive errors'
 
   it('rejects setFields when an attached capability has no descriptor', async () => {
     const items: Item[] = [
-      { id: 'ITM-1', title: 'Ghost', status: 'open', rev: 1, createdAt: 1, updatedAt: 1, parentId: null, capabilities: ['ghost'], fields: { ghost: {} } },
+      { id: 'ITM-1', title: 'Ghost', status: 'todo', rev: 1, createdAt: 1, updatedAt: 1, parentId: null, capabilities: ['ghost'], fields: { ghost: {} } },
     ]
     const client = createMockItemClient({ items })
     await expect(client.setFields('ITM-1', 'ghost', { values: {}, actor: 'system' }))
@@ -511,6 +511,42 @@ describe('createMockBotsClient', () => {
 
     const page = await client.listRuns({ itemId: 'ITM-3', botId: 'BOT-1', status: 'succeeded' })
     expect(page.runs.map(entry => entry.id)).toEqual(['RUN-1'])
+  })
+
+  it('starts a backlog Item on the first run attempt and leaves terminal Items unchanged', async () => {
+    const items = createMockItemClient({
+      items: [
+        {
+          id: 'ITM-B1',
+          title: 'Backlog',
+          status: 'backlog',
+          rev: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          parentId: null,
+          capabilities: ['assignment'],
+          fields: { assignment: { assignee: 'BOT-1' } },
+        },
+        {
+          id: 'ITM-D1',
+          title: 'Done',
+          status: 'done',
+          rev: 1,
+          createdAt: 2,
+          updatedAt: 2,
+          parentId: null,
+          capabilities: ['assignment'],
+          fields: { assignment: { assignee: 'BOT-1' } },
+        },
+      ],
+    })
+    const client = createMockBotsClient({ items, now: () => 60 })
+    await client.dispatch('ITM-B1')
+    await client.advanceRun('RUN-1')
+    expect((await items.get('ITM-B1'))?.status).toBe('in_progress')
+    await client.dispatch('ITM-D1')
+    await client.advanceRun('RUN-2')
+    expect((await items.get('ITM-D1'))?.status).toBe('done')
   })
 
   it('filters and paginates runs and events', async () => {
@@ -712,7 +748,7 @@ describe('createMockExternalClient', () => {
         {
           id: 'ITM-B',
           title: 'B',
-          status: 'open',
+          status: 'todo',
           rev: 1,
           createdAt: 1,
           updatedAt: 1,
@@ -769,7 +805,7 @@ describe('createMockExternalClient', () => {
     })
 
     expect((await client.advanceTask('TASK-B')).status).toBe('completed')
-    expect((await items.get('ITM-B'))?.status).toBe('open')
+    expect((await items.get('ITM-B'))?.status).toBe('todo')
     expect((await client.advanceTask('TASK-C')).status).toBe('completed')
     const terminal = await client.advanceTask('TASK-T')
     expect(terminal).toMatchObject({ status: 'rejected', lastReceiptSeq: 0 })

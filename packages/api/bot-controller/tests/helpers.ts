@@ -46,7 +46,7 @@ export function makeItem(overrides: Partial<Item> = {}): Item {
   return {
     id: 'ITM-1',
     title: 'Task',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 1000,
     updatedAt: 1000,

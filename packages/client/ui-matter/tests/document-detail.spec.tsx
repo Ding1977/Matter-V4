@@ -75,7 +75,7 @@ function decisionItem(id: string, title: string, parentId: string | null, fields
   return {
     id,
     title,
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: Date.UTC(2026, 11, 30, 0, 0, 0),
     updatedAt: Date.UTC(2026, 11, 30, 0, 0, 0),

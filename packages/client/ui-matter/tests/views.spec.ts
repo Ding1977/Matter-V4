@@ -31,7 +31,7 @@ const items: Item[] = [
   {
     id: 'ITM-3',
     title: 'Open child',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 3,
     updatedAt: 3,
@@ -76,7 +76,7 @@ describe('toListViewModel', () => {
       rows: [
         { id: 'ITM-1', title: 'Parent', status: 'in_progress' },
         { id: 'ITM-2', title: 'Done child', status: 'done' },
-        { id: 'ITM-3', title: 'Open child', status: 'open' },
+        { id: 'ITM-3', title: 'Open child', status: 'todo' },
       ],
     })
   })
@@ -92,19 +92,19 @@ describe('toListViewModel', () => {
 
     const grouped = toListViewModel(items, { groupBy: 'status', includeUpdatedAt: true })
     expect(grouped.groups?.map(group => [group.key, group.rows.map(row => row.id)])).toEqual([
-      ['open', ['ITM-3']],
+      ['todo', ['ITM-3']],
       ['in_progress', ['ITM-1']],
       ['done', ['ITM-2']],
     ])
     expect(grouped.groups?.[0]?.rows[0]).toEqual({
       id: 'ITM-3',
       title: 'Open child',
-      status: 'open',
+      status: 'todo',
       updatedAt: 3,
     })
 
     const withEmpty = toListViewModel(items, { groupBy: 'status', includeEmptyGroups: true })
-    expect(withEmpty.groups?.map(group => group.key)).toEqual(['open', 'in_progress', 'done', 'canceled'])
+    expect(withEmpty.groups?.map(group => group.key)).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
 
     const byField = toListViewModel(items, { groupBy: 'acceptance.criteria', descriptors })
     expect(byField.groups?.map(group => [group.key, group.rows.map(row => row.id)])).toEqual([
@@ -198,11 +198,11 @@ describe('toTableViewModel', () => {
 })
 
 describe('toBoardViewModel', () => {
-  it('groups Items into four fixed status columns, keeping empty columns', () => {
+  it('groups Items into seven fixed status columns, keeping empty columns', () => {
     const columns = toBoardViewModel(items)
-    expect(columns.map(column => column.status)).toEqual(['open', 'in_progress', 'done', 'canceled'])
+    expect(columns.map(column => column.status)).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
     const byStatus = new Map(columns.map(column => [column.status, column.items.map(item => item.id)]))
-    expect(byStatus.get('open')).toEqual(['ITM-3'])
+    expect(byStatus.get('todo')).toEqual(['ITM-3'])
     expect(byStatus.get('in_progress')).toEqual(['ITM-1'])
     expect(byStatus.get('done')).toEqual(['ITM-2'])
     expect(byStatus.get('canceled')).toEqual([])
