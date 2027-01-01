@@ -31,6 +31,9 @@
       "@matter/plugin-access": [
         "./packages/plugins/access/src/index.ts"
       ],
+      "@matter/plugin-comments": [
+        "./packages/plugins/comments/src/index.ts"
+      ],
       "@deepseek-ai/dsh-typert-protocol": [
         "./packages/api/item-controller/typert-protocol-shim.d.ts"
       ]
@@ -52,6 +55,9 @@
     },
     {
       "path": "./packages/plugins/access"
+    },
+    {
+      "path": "./packages/plugins/comments"
     }
   ]
 }

@@ -1,0 +1,5 @@
+# Matter comments plugin bundle: mount the Comment host plugin row.
+- insert:
+    - id: matter-plugin-comments
+      name: '@matter/plugin-comments/host'
+      config: {}
