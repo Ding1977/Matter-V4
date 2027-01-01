@@ -64,9 +64,9 @@
 
 ## M5 · 外部执行体
 
-1. 把一个 Item 派给真实外部执行体（人工或第三方系统）。
-2. 收回状态与证据，确认进入 Timeline。
-3. 证据：派单与证据记录。
+1. `pnpm run generate:typert`、`pnpm --filter @matter/item-controller build`、`pnpm --filter @matter/bot-controller build`、`pnpm --filter @matter/external-controller build` 后跑 `node default-workspace/verification/M5/run-m5.mjs`：隔离 `HOME` / `DSH_HOME` / profile，`assembleHost({ withBots: true, withExternal: true })` 挂 `@matter/external-controller/host`，独立进程 `fake-external-system.mjs` 经真实回环 HTTP 调 `POST /api/matterExternal/callback`（无 Cookie，仅 Bearer `receiptToken`）。
+2. 确认一个 Item 能派给外部执行体并收回证据：`run-m5.mjs` 断言场景 A 成功（`accepted → in_progress → completed`、两条证据、Item `open → in_progress → done`、四源 Timeline 含 external 条目与证据）、B 拒绝/失败升级 decision 并 `answer`、C 逾期由 sweeper 与回执前检查触发并 409、D 幂等/乱序/非法回退/终态拒绝、E 伪造 token / 未知字段 / 超限 / 405 / owner RPC 隔离 / actor 审计与 token 脱敏，退出码 `0`。
+3. 证据归档到 `default-workspace/verification/M5/`：`README.md`、`run-m5.mjs`、`fake-external-system.mjs`、`transcript.json`、`timeline.json`、`host-log.txt`、`wp-m5-output.txt`、`gates.txt`（token / Cookie 不落证据）。
 
 ## M6 · 插件化
 

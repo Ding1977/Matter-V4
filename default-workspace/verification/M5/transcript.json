@@ -1,0 +1,3655 @@
+{
+  "phase": "M5-WP3",
+  "startedAt": "2027-01-01T06:35:00.756Z",
+  "ok": true,
+  "environment": {
+    "node": "v24.13.1",
+    "repo": "/Users/dylan/projects/matter-v4",
+    "root": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m5-host",
+    "dshBin": "/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh",
+    "profile": "m2a",
+    "withBots": true,
+    "withExternal": true,
+    "dshVersion": "0.4.0-rc.1",
+    "profilePath": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m5-host/dsh-home/profiles/m2a",
+    "port": 62728,
+    "startupMs": 1429,
+    "connectStatus": 302,
+    "setCookieCount": 1,
+    "hostAliveAtEnd": true,
+    "hostStopped": true,
+    "isolatedRootCleaned": true
+  },
+  "executor": {
+    "id": "EXT-1",
+    "name": "M5 verification system",
+    "type": "system",
+    "description": "Simulated external system for M5 isolated verification",
+    "endpoint": "https://external.example/hooks/m5",
+    "owner": "user:owner",
+    "createdAt": 1798785302385,
+    "updatedAt": 1798785302385
+  },
+  "scenarios": {
+    "a": {
+      "executorId": "EXT-1",
+      "itemId": "ITM-1",
+      "taskId": "TASK-1",
+      "receiptToken": {
+        "length": 43,
+        "base64url": true
+      },
+      "receipts": [
+        {
+          "status": 200,
+          "taskStatus": "accepted",
+          "lastReceiptSeq": 1,
+          "headers": {
+            "allow": null,
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          }
+        },
+        {
+          "status": 200,
+          "taskStatus": "in_progress",
+          "lastReceiptSeq": 2,
+          "headers": {
+            "allow": null,
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          }
+        },
+        {
+          "status": 200,
+          "taskStatus": "completed",
+          "lastReceiptSeq": 3,
+          "headers": {
+            "allow": null,
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          }
+        }
+      ],
+      "task": {
+        "id": "TASK-1",
+        "itemId": "ITM-1",
+        "executorId": "EXT-1",
+        "status": "completed",
+        "instructions": "Deliver the signed contract and acceptance report.",
+        "deadlineAt": 1798871702390,
+        "lastReceiptSeq": 3,
+        "evidence": [
+          {
+            "kind": "deliverable",
+            "label": "合同",
+            "value": "https://external.example/contract-42.pdf"
+          },
+          {
+            "kind": "text",
+            "label": "验收报告",
+            "value": "验收报告：合同条款核对完成，交付满足要求。"
+          }
+        ],
+        "createdAt": 1798785302390,
+        "updatedAt": 1798785302397,
+        "summary": "合同与验收报告已交付。"
+      },
+      "itemAfter": {
+        "id": "ITM-1",
+        "title": "M5 scenario A: external executor completes",
+        "status": "done",
+        "rev": 3,
+        "createdAt": 1798785302388,
+        "updatedAt": 1798785302397,
+        "parentId": null,
+        "capabilities": [],
+        "fields": {}
+      },
+      "itemEvents": [
+        {
+          "seq": 1,
+          "kind": "item/created",
+          "itemId": "ITM-1",
+          "payload": {
+            "item": {
+              "id": "ITM-1",
+              "title": "M5 scenario A: external executor completes",
+              "status": "open",
+              "rev": 1,
+              "createdAt": 1798785302388,
+              "updatedAt": 1798785302388,
+              "parentId": null,
+              "capabilities": [],
+              "fields": {}
+            },
+            "actor": "user:owner",
+            "at": 1798785302388
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "item/updated",
+          "itemId": "ITM-1",
+          "payload": {
+            "item": {
+              "id": "ITM-1",
+              "title": "M5 scenario A: external executor completes",
+              "status": "in_progress",
+              "rev": 2,
+              "createdAt": 1798785302388,
+              "updatedAt": 1798785302390,
+              "parentId": null,
+              "capabilities": [],
+              "fields": {}
+            },
+            "changed": [
+              "status"
+            ],
+            "actor": "user:owner",
+            "at": 1798785302390
+          }
+        },
+        {
+          "seq": 3,
+          "kind": "item/updated",
+          "itemId": "ITM-1",
+          "payload": {
+            "item": {
+              "id": "ITM-1",
+              "title": "M5 scenario A: external executor completes",
+              "status": "done",
+              "rev": 3,
+              "createdAt": 1798785302388,
+              "updatedAt": 1798785302397,
+              "parentId": null,
+              "capabilities": [],
+              "fields": {}
+            },
+            "changed": [
+              "status"
+            ],
+            "actor": "external:EXT-1",
+            "at": 1798785302397
+          }
+        }
+      ],
+      "externalEvents": [
+        {
+          "kind": "external/dispatched",
+          "taskId": "TASK-1",
+          "itemId": "ITM-1",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "user:owner",
+            "at": 1798785302390,
+            "executorId": "EXT-1",
+            "deadlineAt": 1798871702390,
+            "instructions": "Deliver the signed contract and acceptance report."
+          },
+          "seq": 1
+        },
+        {
+          "kind": "external/accepted",
+          "taskId": "TASK-1",
+          "itemId": "ITM-1",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "external:EXT-1",
+            "at": 1798785302395,
+            "receiptSeq": 1
+          },
+          "seq": 2
+        },
+        {
+          "kind": "external/progress",
+          "taskId": "TASK-1",
+          "itemId": "ITM-1",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "external:EXT-1",
+            "at": 1798785302396,
+            "receiptSeq": 2,
+            "summary": "外部系统开始处理派单。"
+          },
+          "seq": 3
+        },
+        {
+          "kind": "external/completed",
+          "taskId": "TASK-1",
+          "itemId": "ITM-1",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "external:EXT-1",
+            "at": 1798785302397,
+            "receiptSeq": 3,
+            "summary": "合同与验收报告已交付。",
+            "evidence": [
+              {
+                "kind": "deliverable",
+                "label": "合同",
+                "value": "https://external.example/contract-42.pdf"
+              },
+              {
+                "kind": "text",
+                "label": "验收报告",
+                "value": "验收报告：合同条款核对完成，交付满足要求。"
+              }
+            ]
+          },
+          "seq": 4
+        }
+      ]
+    },
+    "b": {
+      "rejected": {
+        "itemId": "ITM-2",
+        "taskId": "TASK-2",
+        "receiptStatus": 200,
+        "task": {
+          "id": "TASK-2",
+          "itemId": "ITM-2",
+          "executorId": "EXT-1",
+          "status": "rejected",
+          "instructions": "Attempt scenario B1.",
+          "deadlineAt": 1798871702407,
+          "lastReceiptSeq": 1,
+          "evidence": [],
+          "createdAt": 1798785302407,
+          "updatedAt": 1798785302408,
+          "summary": "外部系统拒绝：资源不足",
+          "escalationItemId": "ITM-3"
+        },
+        "itemAfter": {
+          "id": "ITM-2",
+          "title": "M5 scenario B1: rejected escalation",
+          "status": "in_progress",
+          "rev": 2,
+          "createdAt": 1798785302406,
+          "updatedAt": 1798785302407,
+          "parentId": null,
+          "capabilities": [],
+          "fields": {}
+        },
+        "externalEvents": [
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-2",
+            "itemId": "ITM-2",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302407,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798871702407,
+              "instructions": "Attempt scenario B1."
+            },
+            "seq": 5
+          },
+          {
+            "kind": "external/rejected",
+            "taskId": "TASK-2",
+            "itemId": "ITM-2",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785302408,
+              "receiptSeq": 1,
+              "summary": "外部系统拒绝：资源不足"
+            },
+            "seq": 6
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-2",
+            "itemId": "ITM-2",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785302408,
+              "decisionItemId": "ITM-3",
+              "reason": "rejected"
+            },
+            "seq": 7
+          }
+        ],
+        "decisionItemId": "ITM-3",
+        "decision": {
+          "id": "ITM-3",
+          "title": "升级：M5 scenario B1: rejected escalation",
+          "status": "open",
+          "rev": 1,
+          "createdAt": 1798785302409,
+          "updatedAt": 1798785302409,
+          "parentId": null,
+          "capabilities": [
+            "decision"
+          ],
+          "fields": {
+            "decision": {
+              "kind": "decision",
+              "state": "open",
+              "prompt": "ITM-2 的外部任务拒绝（task: TASK-2, executor: EXT-1，摘要：外部系统拒绝：资源不足）",
+              "options": [
+                "retry",
+                "cancel"
+              ],
+              "recommended": "retry"
+            }
+          }
+        },
+        "decisionViolations": []
+      },
+      "failed": {
+        "itemId": "ITM-4",
+        "taskId": "TASK-3",
+        "receiptStatus": 200,
+        "task": {
+          "id": "TASK-3",
+          "itemId": "ITM-4",
+          "executorId": "EXT-1",
+          "status": "failed",
+          "instructions": "Attempt scenario B2.",
+          "deadlineAt": 1798871702420,
+          "lastReceiptSeq": 1,
+          "evidence": [],
+          "createdAt": 1798785302420,
+          "updatedAt": 1798785302421,
+          "summary": "执行失败：脚本错误",
+          "escalationItemId": "ITM-5"
+        },
+        "itemAfter": {
+          "id": "ITM-4",
+          "title": "M5 scenario B2: failed escalation",
+          "status": "in_progress",
+          "rev": 2,
+          "createdAt": 1798785302420,
+          "updatedAt": 1798785302420,
+          "parentId": null,
+          "capabilities": [],
+          "fields": {}
+        },
+        "externalEvents": [
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-3",
+            "itemId": "ITM-4",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302420,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798871702420,
+              "instructions": "Attempt scenario B2."
+            },
+            "seq": 8
+          },
+          {
+            "kind": "external/failed",
+            "taskId": "TASK-3",
+            "itemId": "ITM-4",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785302421,
+              "receiptSeq": 1,
+              "summary": "执行失败：脚本错误"
+            },
+            "seq": 9
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-3",
+            "itemId": "ITM-4",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785302421,
+              "decisionItemId": "ITM-5",
+              "reason": "failed"
+            },
+            "seq": 10
+          }
+        ],
+        "decisionItemId": "ITM-5",
+        "decision": {
+          "id": "ITM-5",
+          "title": "升级：M5 scenario B2: failed escalation",
+          "status": "open",
+          "rev": 1,
+          "createdAt": 1798785302421,
+          "updatedAt": 1798785302421,
+          "parentId": null,
+          "capabilities": [
+            "decision"
+          ],
+          "fields": {
+            "decision": {
+              "kind": "decision",
+              "state": "open",
+              "prompt": "ITM-4 的外部任务失败（task: TASK-3, executor: EXT-1，摘要：执行失败：脚本错误）",
+              "options": [
+                "retry",
+                "cancel"
+              ],
+              "recommended": "retry"
+            }
+          }
+        },
+        "decisionViolations": []
+      }
+    },
+    "c": {
+      "sweeper": {
+        "itemId": "ITM-6",
+        "taskId": "TASK-4",
+        "deadlineAt": 1798785302579,
+        "task": {
+          "id": "TASK-4",
+          "itemId": "ITM-6",
+          "executorId": "EXT-1",
+          "status": "overdue",
+          "instructions": "Finish before the short deadline.",
+          "deadlineAt": 1798785302579,
+          "lastReceiptSeq": 0,
+          "evidence": [],
+          "createdAt": 1798785302429,
+          "updatedAt": 1798785303035,
+          "escalationItemId": "ITM-7"
+        },
+        "itemAfter": {
+          "id": "ITM-6",
+          "title": "M5 scenario C1: overdue by sweeper",
+          "status": "in_progress",
+          "rev": 2,
+          "createdAt": 1798785302428,
+          "updatedAt": 1798785302429,
+          "parentId": null,
+          "capabilities": [],
+          "fields": {}
+        },
+        "externalEvents": [
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302429,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798785302579,
+              "instructions": "Finish before the short deadline."
+            },
+            "seq": 11
+          },
+          {
+            "kind": "external/overdue",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303035,
+              "deadlineAt": 1798785302579
+            },
+            "seq": 12
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303035,
+              "decisionItemId": "ITM-7",
+              "reason": "overdue"
+            },
+            "seq": 13
+          }
+        ],
+        "decisionItemId": "ITM-7",
+        "decision": {
+          "id": "ITM-7",
+          "title": "升级：M5 scenario C1: overdue by sweeper",
+          "status": "open",
+          "rev": 1,
+          "createdAt": 1798785303036,
+          "updatedAt": 1798785303036,
+          "parentId": null,
+          "capabilities": [
+            "decision"
+          ],
+          "fields": {
+            "decision": {
+              "kind": "decision",
+              "state": "open",
+              "prompt": "ITM-6 的外部任务逾期（task: TASK-4, executor: EXT-1）",
+              "options": [
+                "retry",
+                "cancel"
+              ],
+              "recommended": "retry"
+            }
+          }
+        },
+        "decisionViolations": []
+      },
+      "lateRejected": {
+        "response": {
+          "id": "ext-4",
+          "status": 409,
+          "headers": {
+            "allow": null,
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "code": "external/task-closed",
+            "message": "external/task-closed",
+            "details": {
+              "taskId": "TASK-4",
+              "status": "overdue"
+            }
+          }
+        },
+        "task": {
+          "id": "TASK-4",
+          "itemId": "ITM-6",
+          "executorId": "EXT-1",
+          "status": "overdue",
+          "instructions": "Finish before the short deadline.",
+          "deadlineAt": 1798785302579,
+          "lastReceiptSeq": 0,
+          "evidence": [],
+          "createdAt": 1798785302429,
+          "updatedAt": 1798785303035,
+          "escalationItemId": "ITM-7"
+        },
+        "itemAfter": {
+          "id": "ITM-6",
+          "title": "M5 scenario C1: overdue by sweeper",
+          "status": "in_progress",
+          "rev": 2,
+          "createdAt": 1798785302428,
+          "updatedAt": 1798785302429,
+          "parentId": null,
+          "capabilities": [],
+          "fields": {}
+        },
+        "externalEvents": [
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302429,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798785302579,
+              "instructions": "Finish before the short deadline."
+            },
+            "seq": 11
+          },
+          {
+            "kind": "external/overdue",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303035,
+              "deadlineAt": 1798785302579
+            },
+            "seq": 12
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303035,
+              "decisionItemId": "ITM-7",
+              "reason": "overdue"
+            },
+            "seq": 13
+          }
+        ]
+      },
+      "receiptCheck": {
+        "itemId": "ITM-8",
+        "taskId": "TASK-5",
+        "deadlineAt": 1798785303193,
+        "statusBeforeReceipt": "dispatched",
+        "response": {
+          "id": "ext-5",
+          "status": 409,
+          "headers": {
+            "allow": null,
+            "cache-control": "no-store",
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "code": "external/task-closed",
+            "message": "external/task-closed",
+            "details": {
+              "taskId": "TASK-5",
+              "status": "overdue"
+            }
+          }
+        },
+        "task": {
+          "id": "TASK-5",
+          "itemId": "ITM-8",
+          "executorId": "EXT-1",
+          "status": "overdue",
+          "instructions": "Race a very short deadline.",
+          "deadlineAt": 1798785303193,
+          "lastReceiptSeq": 0,
+          "evidence": [],
+          "createdAt": 1798785303094,
+          "updatedAt": 1798785303233,
+          "escalationItemId": "ITM-9"
+        },
+        "itemAfter": {
+          "id": "ITM-8",
+          "title": "M5 scenario C2: overdue by late receipt check",
+          "status": "in_progress",
+          "rev": 2,
+          "createdAt": 1798785303092,
+          "updatedAt": 1798785303094,
+          "parentId": null,
+          "capabilities": [],
+          "fields": {}
+        },
+        "externalEvents": [
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-5",
+            "itemId": "ITM-8",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785303094,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798785303193,
+              "instructions": "Race a very short deadline."
+            },
+            "seq": 14
+          },
+          {
+            "kind": "external/overdue",
+            "taskId": "TASK-5",
+            "itemId": "ITM-8",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303233,
+              "deadlineAt": 1798785303193
+            },
+            "seq": 15
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-5",
+            "itemId": "ITM-8",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303233,
+              "decisionItemId": "ITM-9",
+              "reason": "overdue"
+            },
+            "seq": 16
+          }
+        ],
+        "decisionItemId": "ITM-9",
+        "decision": {
+          "id": "ITM-9",
+          "title": "升级：M5 scenario C2: overdue by late receipt check",
+          "status": "open",
+          "rev": 1,
+          "createdAt": 1798785303234,
+          "updatedAt": 1798785303234,
+          "parentId": null,
+          "capabilities": [
+            "decision"
+          ],
+          "fields": {
+            "decision": {
+              "kind": "decision",
+              "state": "open",
+              "prompt": "ITM-8 的外部任务逾期（task: TASK-5, executor: EXT-1）",
+              "options": [
+                "retry",
+                "cancel"
+              ],
+              "recommended": "retry"
+            }
+          }
+        },
+        "decisionViolations": []
+      }
+    },
+    "d": {
+      "itemId": "ITM-10",
+      "taskId": "TASK-6",
+      "task": {
+        "id": "TASK-6",
+        "itemId": "ITM-10",
+        "executorId": "EXT-1",
+        "status": "completed",
+        "instructions": "Exercise receipt sequencing.",
+        "deadlineAt": 1798871703272,
+        "lastReceiptSeq": 4,
+        "evidence": [
+          {
+            "kind": "text",
+            "label": "完成说明",
+            "value": "任务 D 完成证据"
+          }
+        ],
+        "createdAt": 1798785303272,
+        "updatedAt": 1798785303293,
+        "summary": "任务 D 已完成"
+      },
+      "itemAfter": {
+        "id": "ITM-10",
+        "title": "M5 scenario D: idempotency and ordering",
+        "status": "done",
+        "rev": 3,
+        "createdAt": 1798785303270,
+        "updatedAt": 1798785303293,
+        "parentId": null,
+        "capabilities": [],
+        "fields": {}
+      },
+      "externalEvents": [
+        {
+          "kind": "external/dispatched",
+          "taskId": "TASK-6",
+          "itemId": "ITM-10",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "user:owner",
+            "at": 1798785303272,
+            "executorId": "EXT-1",
+            "deadlineAt": 1798871703272,
+            "instructions": "Exercise receipt sequencing."
+          },
+          "seq": 17
+        },
+        {
+          "kind": "external/accepted",
+          "taskId": "TASK-6",
+          "itemId": "ITM-10",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "external:EXT-1",
+            "at": 1798785303273,
+            "receiptSeq": 1
+          },
+          "seq": 18
+        },
+        {
+          "kind": "external/progress",
+          "taskId": "TASK-6",
+          "itemId": "ITM-10",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "external:EXT-1",
+            "at": 1798785303281,
+            "receiptSeq": 2,
+            "summary": "第一阶段进度"
+          },
+          "seq": 19
+        },
+        {
+          "kind": "external/completed",
+          "taskId": "TASK-6",
+          "itemId": "ITM-10",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "external:EXT-1",
+            "at": 1798785303293,
+            "receiptSeq": 4,
+            "summary": "任务 D 已完成",
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "完成说明",
+                "value": "任务 D 完成证据"
+              }
+            ]
+          },
+          "seq": 20
+        }
+      ]
+    },
+    "e": {
+      "itemId": "ITM-11",
+      "taskId": "TASK-7",
+      "missingToken": {
+        "status": 401,
+        "body": {
+          "code": "external/unauthorized",
+          "message": "external/unauthorized",
+          "details": {
+            "reason": "missing-token"
+          }
+        }
+      },
+      "wrongToken": {
+        "status": 401,
+        "body": {
+          "code": "external/unauthorized",
+          "message": "external/unauthorized",
+          "details": {
+            "reason": "invalid-token"
+          }
+        }
+      },
+      "mismatch": {
+        "status": 403,
+        "body": {
+          "code": "external/token-mismatch",
+          "message": "external/token-mismatch",
+          "details": {
+            "taskId": "TASK-6"
+          }
+        }
+      },
+      "actorField": {
+        "status": 400,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "actor",
+            "reason": "unknown field actor"
+          }
+        }
+      },
+      "executorField": {
+        "status": 400,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "executorId",
+            "reason": "unknown field executorId"
+          }
+        }
+      },
+      "unknownField": {
+        "status": 400,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "extra",
+            "reason": "unknown field extra"
+          }
+        }
+      },
+      "oversize": {
+        "status": 413,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "body",
+            "reason": "body must be at most 65536 bytes"
+          }
+        }
+      },
+      "method": {
+        "get": {
+          "status": 405,
+          "allow": "POST",
+          "body": {
+            "code": "external/invalid",
+            "message": "external/invalid",
+            "details": {
+              "field": "method",
+              "reason": "only POST is allowed"
+            }
+          }
+        },
+        "put": {
+          "status": 405,
+          "allow": "POST"
+        }
+      },
+      "rpcIsolation": {
+        "items": {
+          "status": 401,
+          "body": "unauthorized"
+        },
+        "bots": {
+          "status": 401,
+          "body": "unauthorized"
+        },
+        "ownerBotsOk": true
+      },
+      "taskAfterAll": {
+        "id": "TASK-7",
+        "itemId": "ITM-11",
+        "executorId": "EXT-1",
+        "status": "dispatched",
+        "instructions": "Target for spoofing probes.",
+        "deadlineAt": 1798871703304,
+        "lastReceiptSeq": 0,
+        "evidence": [],
+        "createdAt": 1798785303304,
+        "updatedAt": 1798785303304
+      },
+      "externalEvents": [
+        {
+          "kind": "external/dispatched",
+          "taskId": "TASK-7",
+          "itemId": "ITM-11",
+          "executorId": "EXT-1",
+          "payload": {
+            "actor": "user:owner",
+            "at": 1798785303304,
+            "executorId": "EXT-1",
+            "deadlineAt": 1798871703304,
+            "instructions": "Target for spoofing probes."
+          },
+          "seq": 21
+        }
+      ],
+      "surfaces": {
+        "getTaskA": {
+          "id": "TASK-1",
+          "itemId": "ITM-1",
+          "executorId": "EXT-1",
+          "status": "completed",
+          "instructions": "Deliver the signed contract and acceptance report.",
+          "deadlineAt": 1798871702390,
+          "lastReceiptSeq": 3,
+          "evidence": [
+            {
+              "kind": "deliverable",
+              "label": "合同",
+              "value": "https://external.example/contract-42.pdf"
+            },
+            {
+              "kind": "text",
+              "label": "验收报告",
+              "value": "验收报告：合同条款核对完成，交付满足要求。"
+            }
+          ],
+          "createdAt": 1798785302390,
+          "updatedAt": 1798785302397,
+          "summary": "合同与验收报告已交付。"
+        },
+        "getTaskD": {
+          "id": "TASK-6",
+          "itemId": "ITM-10",
+          "executorId": "EXT-1",
+          "status": "completed",
+          "instructions": "Exercise receipt sequencing.",
+          "deadlineAt": 1798871703272,
+          "lastReceiptSeq": 4,
+          "evidence": [
+            {
+              "kind": "text",
+              "label": "完成说明",
+              "value": "任务 D 完成证据"
+            }
+          ],
+          "createdAt": 1798785303272,
+          "updatedAt": 1798785303293,
+          "summary": "任务 D 已完成"
+        },
+        "listTasksAll": [
+          {
+            "id": "TASK-7",
+            "itemId": "ITM-11",
+            "executorId": "EXT-1",
+            "status": "dispatched",
+            "instructions": "Target for spoofing probes.",
+            "deadlineAt": 1798871703304,
+            "lastReceiptSeq": 0,
+            "evidence": [],
+            "createdAt": 1798785303304,
+            "updatedAt": 1798785303304
+          },
+          {
+            "id": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "status": "completed",
+            "instructions": "Exercise receipt sequencing.",
+            "deadlineAt": 1798871703272,
+            "lastReceiptSeq": 4,
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "完成说明",
+                "value": "任务 D 完成证据"
+              }
+            ],
+            "createdAt": 1798785303272,
+            "updatedAt": 1798785303293,
+            "summary": "任务 D 已完成"
+          },
+          {
+            "id": "TASK-5",
+            "itemId": "ITM-8",
+            "executorId": "EXT-1",
+            "status": "overdue",
+            "instructions": "Race a very short deadline.",
+            "deadlineAt": 1798785303193,
+            "lastReceiptSeq": 0,
+            "evidence": [],
+            "createdAt": 1798785303094,
+            "updatedAt": 1798785303233,
+            "escalationItemId": "ITM-9"
+          },
+          {
+            "id": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "status": "overdue",
+            "instructions": "Finish before the short deadline.",
+            "deadlineAt": 1798785302579,
+            "lastReceiptSeq": 0,
+            "evidence": [],
+            "createdAt": 1798785302429,
+            "updatedAt": 1798785303035,
+            "escalationItemId": "ITM-7"
+          },
+          {
+            "id": "TASK-3",
+            "itemId": "ITM-4",
+            "executorId": "EXT-1",
+            "status": "failed",
+            "instructions": "Attempt scenario B2.",
+            "deadlineAt": 1798871702420,
+            "lastReceiptSeq": 1,
+            "evidence": [],
+            "createdAt": 1798785302420,
+            "updatedAt": 1798785302421,
+            "summary": "执行失败：脚本错误",
+            "escalationItemId": "ITM-5"
+          },
+          {
+            "id": "TASK-2",
+            "itemId": "ITM-2",
+            "executorId": "EXT-1",
+            "status": "rejected",
+            "instructions": "Attempt scenario B1.",
+            "deadlineAt": 1798871702407,
+            "lastReceiptSeq": 1,
+            "evidence": [],
+            "createdAt": 1798785302407,
+            "updatedAt": 1798785302408,
+            "summary": "外部系统拒绝：资源不足",
+            "escalationItemId": "ITM-3"
+          },
+          {
+            "id": "TASK-1",
+            "itemId": "ITM-1",
+            "executorId": "EXT-1",
+            "status": "completed",
+            "instructions": "Deliver the signed contract and acceptance report.",
+            "deadlineAt": 1798871702390,
+            "lastReceiptSeq": 3,
+            "evidence": [
+              {
+                "kind": "deliverable",
+                "label": "合同",
+                "value": "https://external.example/contract-42.pdf"
+              },
+              {
+                "kind": "text",
+                "label": "验收报告",
+                "value": "验收报告：合同条款核对完成，交付满足要求。"
+              }
+            ],
+            "createdAt": 1798785302390,
+            "updatedAt": 1798785302397,
+            "summary": "合同与验收报告已交付。"
+          }
+        ],
+        "externalEventsAll": [
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-1",
+            "itemId": "ITM-1",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302390,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798871702390,
+              "instructions": "Deliver the signed contract and acceptance report."
+            },
+            "seq": 1
+          },
+          {
+            "kind": "external/accepted",
+            "taskId": "TASK-1",
+            "itemId": "ITM-1",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785302395,
+              "receiptSeq": 1
+            },
+            "seq": 2
+          },
+          {
+            "kind": "external/progress",
+            "taskId": "TASK-1",
+            "itemId": "ITM-1",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785302396,
+              "receiptSeq": 2,
+              "summary": "外部系统开始处理派单。"
+            },
+            "seq": 3
+          },
+          {
+            "kind": "external/completed",
+            "taskId": "TASK-1",
+            "itemId": "ITM-1",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785302397,
+              "receiptSeq": 3,
+              "summary": "合同与验收报告已交付。",
+              "evidence": [
+                {
+                  "kind": "deliverable",
+                  "label": "合同",
+                  "value": "https://external.example/contract-42.pdf"
+                },
+                {
+                  "kind": "text",
+                  "label": "验收报告",
+                  "value": "验收报告：合同条款核对完成，交付满足要求。"
+                }
+              ]
+            },
+            "seq": 4
+          },
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-2",
+            "itemId": "ITM-2",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302407,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798871702407,
+              "instructions": "Attempt scenario B1."
+            },
+            "seq": 5
+          },
+          {
+            "kind": "external/rejected",
+            "taskId": "TASK-2",
+            "itemId": "ITM-2",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785302408,
+              "receiptSeq": 1,
+              "summary": "外部系统拒绝：资源不足"
+            },
+            "seq": 6
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-2",
+            "itemId": "ITM-2",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785302408,
+              "decisionItemId": "ITM-3",
+              "reason": "rejected"
+            },
+            "seq": 7
+          },
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-3",
+            "itemId": "ITM-4",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302420,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798871702420,
+              "instructions": "Attempt scenario B2."
+            },
+            "seq": 8
+          },
+          {
+            "kind": "external/failed",
+            "taskId": "TASK-3",
+            "itemId": "ITM-4",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785302421,
+              "receiptSeq": 1,
+              "summary": "执行失败：脚本错误"
+            },
+            "seq": 9
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-3",
+            "itemId": "ITM-4",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785302421,
+              "decisionItemId": "ITM-5",
+              "reason": "failed"
+            },
+            "seq": 10
+          },
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785302429,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798785302579,
+              "instructions": "Finish before the short deadline."
+            },
+            "seq": 11
+          },
+          {
+            "kind": "external/overdue",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303035,
+              "deadlineAt": 1798785302579
+            },
+            "seq": 12
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-4",
+            "itemId": "ITM-6",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303035,
+              "decisionItemId": "ITM-7",
+              "reason": "overdue"
+            },
+            "seq": 13
+          },
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-5",
+            "itemId": "ITM-8",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785303094,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798785303193,
+              "instructions": "Race a very short deadline."
+            },
+            "seq": 14
+          },
+          {
+            "kind": "external/overdue",
+            "taskId": "TASK-5",
+            "itemId": "ITM-8",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303233,
+              "deadlineAt": 1798785303193
+            },
+            "seq": 15
+          },
+          {
+            "kind": "external/escalated",
+            "taskId": "TASK-5",
+            "itemId": "ITM-8",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "system",
+              "at": 1798785303233,
+              "decisionItemId": "ITM-9",
+              "reason": "overdue"
+            },
+            "seq": 16
+          },
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785303272,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798871703272,
+              "instructions": "Exercise receipt sequencing."
+            },
+            "seq": 17
+          },
+          {
+            "kind": "external/accepted",
+            "taskId": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785303273,
+              "receiptSeq": 1
+            },
+            "seq": 18
+          },
+          {
+            "kind": "external/progress",
+            "taskId": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785303281,
+              "receiptSeq": 2,
+              "summary": "第一阶段进度"
+            },
+            "seq": 19
+          },
+          {
+            "kind": "external/completed",
+            "taskId": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "external:EXT-1",
+              "at": 1798785303293,
+              "receiptSeq": 4,
+              "summary": "任务 D 已完成",
+              "evidence": [
+                {
+                  "kind": "text",
+                  "label": "完成说明",
+                  "value": "任务 D 完成证据"
+                }
+              ]
+            },
+            "seq": 20
+          },
+          {
+            "kind": "external/dispatched",
+            "taskId": "TASK-7",
+            "itemId": "ITM-11",
+            "executorId": "EXT-1",
+            "payload": {
+              "actor": "user:owner",
+              "at": 1798785303304,
+              "executorId": "EXT-1",
+              "deadlineAt": 1798871703304,
+              "instructions": "Target for spoofing probes."
+            },
+            "seq": 21
+          }
+        ],
+        "itemEventsAll": [
+          {
+            "seq": 1,
+            "kind": "item/created",
+            "itemId": "ITM-1",
+            "payload": {
+              "item": {
+                "id": "ITM-1",
+                "title": "M5 scenario A: external executor completes",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785302388,
+                "updatedAt": 1798785302388,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798785302388
+            }
+          },
+          {
+            "seq": 2,
+            "kind": "item/updated",
+            "itemId": "ITM-1",
+            "payload": {
+              "item": {
+                "id": "ITM-1",
+                "title": "M5 scenario A: external executor completes",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798785302388,
+                "updatedAt": 1798785302390,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798785302390
+            }
+          },
+          {
+            "seq": 3,
+            "kind": "item/updated",
+            "itemId": "ITM-1",
+            "payload": {
+              "item": {
+                "id": "ITM-1",
+                "title": "M5 scenario A: external executor completes",
+                "status": "done",
+                "rev": 3,
+                "createdAt": 1798785302388,
+                "updatedAt": 1798785302397,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "external:EXT-1",
+              "at": 1798785302397
+            }
+          },
+          {
+            "seq": 4,
+            "kind": "item/created",
+            "itemId": "ITM-2",
+            "payload": {
+              "item": {
+                "id": "ITM-2",
+                "title": "M5 scenario B1: rejected escalation",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785302406,
+                "updatedAt": 1798785302406,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798785302406
+            }
+          },
+          {
+            "seq": 5,
+            "kind": "item/updated",
+            "itemId": "ITM-2",
+            "payload": {
+              "item": {
+                "id": "ITM-2",
+                "title": "M5 scenario B1: rejected escalation",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798785302406,
+                "updatedAt": 1798785302407,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798785302407
+            }
+          },
+          {
+            "seq": 6,
+            "kind": "item/created",
+            "itemId": "ITM-3",
+            "payload": {
+              "item": {
+                "id": "ITM-3",
+                "title": "升级：M5 scenario B1: rejected escalation",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785302409,
+                "updatedAt": 1798785302409,
+                "parentId": null,
+                "capabilities": [
+                  "decision"
+                ],
+                "fields": {
+                  "decision": {
+                    "kind": "decision",
+                    "state": "open",
+                    "prompt": "ITM-2 的外部任务拒绝（task: TASK-2, executor: EXT-1，摘要：外部系统拒绝：资源不足）",
+                    "options": [
+                      "retry",
+                      "cancel"
+                    ],
+                    "recommended": "retry"
+                  }
+                }
+              },
+              "actor": "system",
+              "at": 1798785302409
+            }
+          },
+          {
+            "seq": 7,
+            "kind": "item/updated",
+            "itemId": "ITM-3",
+            "payload": {
+              "item": {
+                "id": "ITM-3",
+                "title": "升级：M5 scenario B1: rejected escalation",
+                "status": "open",
+                "rev": 2,
+                "createdAt": 1798785302409,
+                "updatedAt": 1798785302415,
+                "parentId": null,
+                "capabilities": [
+                  "decision"
+                ],
+                "fields": {
+                  "decision": {
+                    "kind": "decision",
+                    "state": "answered",
+                    "prompt": "ITM-2 的外部任务拒绝（task: TASK-2, executor: EXT-1，摘要：外部系统拒绝：资源不足）",
+                    "options": [
+                      "retry",
+                      "cancel"
+                    ],
+                    "recommended": "retry",
+                    "answer": "retry"
+                  }
+                }
+              },
+              "changed": [
+                "fields.decision"
+              ],
+              "actor": "user:owner",
+              "at": 1798785302415
+            }
+          },
+          {
+            "seq": 8,
+            "kind": "item/created",
+            "itemId": "ITM-4",
+            "payload": {
+              "item": {
+                "id": "ITM-4",
+                "title": "M5 scenario B2: failed escalation",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785302420,
+                "updatedAt": 1798785302420,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798785302420
+            }
+          },
+          {
+            "seq": 9,
+            "kind": "item/updated",
+            "itemId": "ITM-4",
+            "payload": {
+              "item": {
+                "id": "ITM-4",
+                "title": "M5 scenario B2: failed escalation",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798785302420,
+                "updatedAt": 1798785302420,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798785302420
+            }
+          },
+          {
+            "seq": 10,
+            "kind": "item/created",
+            "itemId": "ITM-5",
+            "payload": {
+              "item": {
+                "id": "ITM-5",
+                "title": "升级：M5 scenario B2: failed escalation",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785302421,
+                "updatedAt": 1798785302421,
+                "parentId": null,
+                "capabilities": [
+                  "decision"
+                ],
+                "fields": {
+                  "decision": {
+                    "kind": "decision",
+                    "state": "open",
+                    "prompt": "ITM-4 的外部任务失败（task: TASK-3, executor: EXT-1，摘要：执行失败：脚本错误）",
+                    "options": [
+                      "retry",
+                      "cancel"
+                    ],
+                    "recommended": "retry"
+                  }
+                }
+              },
+              "actor": "system",
+              "at": 1798785302421
+            }
+          },
+          {
+            "seq": 11,
+            "kind": "item/updated",
+            "itemId": "ITM-5",
+            "payload": {
+              "item": {
+                "id": "ITM-5",
+                "title": "升级：M5 scenario B2: failed escalation",
+                "status": "open",
+                "rev": 2,
+                "createdAt": 1798785302421,
+                "updatedAt": 1798785302426,
+                "parentId": null,
+                "capabilities": [
+                  "decision"
+                ],
+                "fields": {
+                  "decision": {
+                    "kind": "decision",
+                    "state": "answered",
+                    "prompt": "ITM-4 的外部任务失败（task: TASK-3, executor: EXT-1，摘要：执行失败：脚本错误）",
+                    "options": [
+                      "retry",
+                      "cancel"
+                    ],
+                    "recommended": "retry",
+                    "answer": "retry"
+                  }
+                }
+              },
+              "changed": [
+                "fields.decision"
+              ],
+              "actor": "user:owner",
+              "at": 1798785302426
+            }
+          },
+          {
+            "seq": 12,
+            "kind": "item/created",
+            "itemId": "ITM-6",
+            "payload": {
+              "item": {
+                "id": "ITM-6",
+                "title": "M5 scenario C1: overdue by sweeper",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785302428,
+                "updatedAt": 1798785302428,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798785302428
+            }
+          },
+          {
+            "seq": 13,
+            "kind": "item/updated",
+            "itemId": "ITM-6",
+            "payload": {
+              "item": {
+                "id": "ITM-6",
+                "title": "M5 scenario C1: overdue by sweeper",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798785302428,
+                "updatedAt": 1798785302429,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798785302429
+            }
+          },
+          {
+            "seq": 14,
+            "kind": "item/created",
+            "itemId": "ITM-7",
+            "payload": {
+              "item": {
+                "id": "ITM-7",
+                "title": "升级：M5 scenario C1: overdue by sweeper",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785303036,
+                "updatedAt": 1798785303036,
+                "parentId": null,
+                "capabilities": [
+                  "decision"
+                ],
+                "fields": {
+                  "decision": {
+                    "kind": "decision",
+                    "state": "open",
+                    "prompt": "ITM-6 的外部任务逾期（task: TASK-4, executor: EXT-1）",
+                    "options": [
+                      "retry",
+                      "cancel"
+                    ],
+                    "recommended": "retry"
+                  }
+                }
+              },
+              "actor": "system",
+              "at": 1798785303036
+            }
+          },
+          {
+            "seq": 15,
+            "kind": "item/created",
+            "itemId": "ITM-8",
+            "payload": {
+              "item": {
+                "id": "ITM-8",
+                "title": "M5 scenario C2: overdue by late receipt check",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785303092,
+                "updatedAt": 1798785303092,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798785303092
+            }
+          },
+          {
+            "seq": 16,
+            "kind": "item/updated",
+            "itemId": "ITM-8",
+            "payload": {
+              "item": {
+                "id": "ITM-8",
+                "title": "M5 scenario C2: overdue by late receipt check",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798785303092,
+                "updatedAt": 1798785303094,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798785303094
+            }
+          },
+          {
+            "seq": 17,
+            "kind": "item/created",
+            "itemId": "ITM-9",
+            "payload": {
+              "item": {
+                "id": "ITM-9",
+                "title": "升级：M5 scenario C2: overdue by late receipt check",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785303234,
+                "updatedAt": 1798785303234,
+                "parentId": null,
+                "capabilities": [
+                  "decision"
+                ],
+                "fields": {
+                  "decision": {
+                    "kind": "decision",
+                    "state": "open",
+                    "prompt": "ITM-8 的外部任务逾期（task: TASK-5, executor: EXT-1）",
+                    "options": [
+                      "retry",
+                      "cancel"
+                    ],
+                    "recommended": "retry"
+                  }
+                }
+              },
+              "actor": "system",
+              "at": 1798785303234
+            }
+          },
+          {
+            "seq": 18,
+            "kind": "item/created",
+            "itemId": "ITM-10",
+            "payload": {
+              "item": {
+                "id": "ITM-10",
+                "title": "M5 scenario D: idempotency and ordering",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785303270,
+                "updatedAt": 1798785303270,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798785303270
+            }
+          },
+          {
+            "seq": 19,
+            "kind": "item/updated",
+            "itemId": "ITM-10",
+            "payload": {
+              "item": {
+                "id": "ITM-10",
+                "title": "M5 scenario D: idempotency and ordering",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798785303270,
+                "updatedAt": 1798785303272,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798785303272
+            }
+          },
+          {
+            "seq": 20,
+            "kind": "item/updated",
+            "itemId": "ITM-10",
+            "payload": {
+              "item": {
+                "id": "ITM-10",
+                "title": "M5 scenario D: idempotency and ordering",
+                "status": "done",
+                "rev": 3,
+                "createdAt": 1798785303270,
+                "updatedAt": 1798785303293,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "external:EXT-1",
+              "at": 1798785303293
+            }
+          },
+          {
+            "seq": 21,
+            "kind": "item/created",
+            "itemId": "ITM-11",
+            "payload": {
+              "item": {
+                "id": "ITM-11",
+                "title": "M5 scenario E: spoofing and isolation",
+                "status": "open",
+                "rev": 1,
+                "createdAt": 1798785303303,
+                "updatedAt": 1798785303303,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "actor": "user:owner",
+              "at": 1798785303303
+            }
+          },
+          {
+            "seq": 22,
+            "kind": "item/updated",
+            "itemId": "ITM-11",
+            "payload": {
+              "item": {
+                "id": "ITM-11",
+                "title": "M5 scenario E: spoofing and isolation",
+                "status": "in_progress",
+                "rev": 2,
+                "createdAt": 1798785303303,
+                "updatedAt": 1798785303304,
+                "parentId": null,
+                "capabilities": [],
+                "fields": {}
+              },
+              "changed": [
+                "status"
+              ],
+              "actor": "user:owner",
+              "at": 1798785303304
+            }
+          }
+        ],
+        "botEventsAll": []
+      }
+    }
+  },
+  "timeline": {
+    "a": {
+      "itemId": "ITM-1",
+      "taskId": "TASK-1",
+      "sources": {
+        "item": 3,
+        "run": 0,
+        "external": 4,
+        "session": 0
+      },
+      "entryCount": 7,
+      "entries": [
+        {
+          "source": "item",
+          "kind": "item/created",
+          "seq": 1,
+          "time": 1798785302388,
+          "title": "item/created",
+          "summary": "status=open actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-1"
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 2,
+          "time": 1798785302390,
+          "title": "item/updated",
+          "summary": "status=in_progress actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-1"
+        },
+        {
+          "source": "external",
+          "kind": "external/dispatched",
+          "seq": 1,
+          "time": 1798785302390,
+          "title": "external/dispatched",
+          "summary": "executor=EXT-1 deadline=1798871702390",
+          "actor": "user:owner",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/accepted",
+          "seq": 2,
+          "time": 1798785302395,
+          "title": "external/accepted",
+          "summary": "receiptSeq=1",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": 1,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/progress",
+          "seq": 3,
+          "time": 1798785302396,
+          "title": "external/progress",
+          "summary": "receiptSeq=2 summary=外部系统开始处理派单。",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": 2,
+          "evidence": []
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 3,
+          "time": 1798785302397,
+          "title": "item/updated",
+          "summary": "status=done actor=external:EXT-1",
+          "actor": "external:EXT-1",
+          "itemId": "ITM-1"
+        },
+        {
+          "source": "external",
+          "kind": "external/completed",
+          "seq": 4,
+          "time": 1798785302397,
+          "title": "external/completed",
+          "summary": "receiptSeq=3 evidence=2 summary=合同与验收报告已交付。",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": 3,
+          "evidence": [
+            {
+              "kind": "deliverable",
+              "label": "合同",
+              "value": "https://external.example/contract-42.pdf"
+            },
+            {
+              "kind": "text",
+              "label": "验收报告",
+              "value": "验收报告：合同条款核对完成，交付满足要求。"
+            }
+          ]
+        }
+      ]
+    },
+    "c": {
+      "itemId": "ITM-6",
+      "taskId": "TASK-4",
+      "sources": {
+        "item": 2,
+        "run": 0,
+        "external": 3,
+        "session": 0
+      },
+      "entryCount": 5,
+      "entries": [
+        {
+          "source": "item",
+          "kind": "item/created",
+          "seq": 12,
+          "time": 1798785302428,
+          "title": "item/created",
+          "summary": "status=open actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-6"
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 13,
+          "time": 1798785302429,
+          "title": "item/updated",
+          "summary": "status=in_progress actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-6"
+        },
+        {
+          "source": "external",
+          "kind": "external/dispatched",
+          "seq": 11,
+          "time": 1798785302429,
+          "title": "external/dispatched",
+          "summary": "executor=EXT-1 deadline=1798785302579",
+          "actor": "user:owner",
+          "taskId": "TASK-4",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/overdue",
+          "seq": 12,
+          "time": 1798785303035,
+          "title": "external/overdue",
+          "summary": "deadlineAt=1798785302579",
+          "actor": "system",
+          "taskId": "TASK-4",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/escalated",
+          "seq": 13,
+          "time": 1798785303035,
+          "title": "external/escalated",
+          "summary": "decision=ITM-7 reason=overdue",
+          "actor": "system",
+          "taskId": "TASK-4",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        }
+      ]
+    },
+    "d": {
+      "itemId": "ITM-10",
+      "taskId": "TASK-6",
+      "sources": {
+        "item": 3,
+        "run": 0,
+        "external": 4,
+        "session": 0
+      },
+      "entryCount": 7,
+      "entries": [
+        {
+          "source": "item",
+          "kind": "item/created",
+          "seq": 18,
+          "time": 1798785303270,
+          "title": "item/created",
+          "summary": "status=open actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-10"
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 19,
+          "time": 1798785303272,
+          "title": "item/updated",
+          "summary": "status=in_progress actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-10"
+        },
+        {
+          "source": "external",
+          "kind": "external/dispatched",
+          "seq": 17,
+          "time": 1798785303272,
+          "title": "external/dispatched",
+          "summary": "executor=EXT-1 deadline=1798871703272",
+          "actor": "user:owner",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/accepted",
+          "seq": 18,
+          "time": 1798785303273,
+          "title": "external/accepted",
+          "summary": "receiptSeq=1",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": 1,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/progress",
+          "seq": 19,
+          "time": 1798785303281,
+          "title": "external/progress",
+          "summary": "receiptSeq=2 summary=第一阶段进度",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": 2,
+          "evidence": []
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 20,
+          "time": 1798785303293,
+          "title": "item/updated",
+          "summary": "status=done actor=external:EXT-1",
+          "actor": "external:EXT-1",
+          "itemId": "ITM-10"
+        },
+        {
+          "source": "external",
+          "kind": "external/completed",
+          "seq": 20,
+          "time": 1798785303293,
+          "title": "external/completed",
+          "summary": "receiptSeq=4 evidence=1 summary=任务 D 已完成",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": 4,
+          "evidence": [
+            {
+              "kind": "text",
+              "label": "完成说明",
+              "value": "任务 D 完成证据"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "audit": {
+    "itemEventCount": 22,
+    "externalEventCount": 21,
+    "botEventCount": 0,
+    "taskCount": 7,
+    "distinctActors": [
+      "external:EXT-1",
+      "system",
+      "user:owner"
+    ],
+    "actorViolations": [],
+    "botActorCount": 0
+  },
+  "externalProcess": {
+    "script": "fake-external-system.mjs",
+    "pid": 37486,
+    "protocol": "ndjson-over-stdio",
+    "transport": "loopback-http-no-cookie",
+    "calls": [
+      {
+        "id": "ext-1",
+        "command": {
+          "action": "sequence",
+          "taskId": "TASK-1",
+          "steps": [
+            {
+              "seq": 1,
+              "status": "accepted"
+            },
+            {
+              "seq": 2,
+              "status": "in_progress",
+              "summary": "外部系统开始处理派单。"
+            },
+            {
+              "seq": 3,
+              "status": "completed",
+              "summary": "合同与验收报告已交付。",
+              "evidence": [
+                {
+                  "kind": "deliverable",
+                  "label": "合同",
+                  "value": "https://external.example/contract-42.pdf"
+                },
+                {
+                  "kind": "text",
+                  "label": "验收报告",
+                  "value": "验收报告：合同条款核对完成，交付满足要求。"
+                }
+              ]
+            }
+          ]
+        },
+        "status": [
+          200,
+          200,
+          200
+        ],
+        "body": [
+          {
+            "task": {
+              "id": "TASK-1",
+              "itemId": "ITM-1",
+              "executorId": "EXT-1",
+              "status": "accepted",
+              "instructions": "Deliver the signed contract and acceptance report.",
+              "deadlineAt": 1798871702390,
+              "lastReceiptSeq": 1,
+              "evidence": [],
+              "createdAt": 1798785302390,
+              "updatedAt": 1798785302395
+            }
+          },
+          {
+            "task": {
+              "id": "TASK-1",
+              "itemId": "ITM-1",
+              "executorId": "EXT-1",
+              "status": "in_progress",
+              "instructions": "Deliver the signed contract and acceptance report.",
+              "deadlineAt": 1798871702390,
+              "lastReceiptSeq": 2,
+              "evidence": [],
+              "createdAt": 1798785302390,
+              "updatedAt": 1798785302396,
+              "summary": "外部系统开始处理派单。"
+            }
+          },
+          {
+            "task": {
+              "id": "TASK-1",
+              "itemId": "ITM-1",
+              "executorId": "EXT-1",
+              "status": "completed",
+              "instructions": "Deliver the signed contract and acceptance report.",
+              "deadlineAt": 1798871702390,
+              "lastReceiptSeq": 3,
+              "evidence": [
+                {
+                  "kind": "deliverable",
+                  "label": "合同",
+                  "value": "https://external.example/contract-42.pdf"
+                },
+                {
+                  "kind": "text",
+                  "label": "验收报告",
+                  "value": "验收报告：合同条款核对完成，交付满足要求。"
+                }
+              ],
+              "createdAt": 1798785302390,
+              "updatedAt": 1798785302397,
+              "summary": "合同与验收报告已交付。"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ext-2",
+        "command": {
+          "action": "sequence",
+          "taskId": "TASK-2",
+          "steps": [
+            {
+              "seq": 1,
+              "status": "rejected",
+              "summary": "外部系统拒绝：资源不足"
+            }
+          ]
+        },
+        "status": [
+          200
+        ],
+        "body": [
+          {
+            "task": {
+              "id": "TASK-2",
+              "itemId": "ITM-2",
+              "executorId": "EXT-1",
+              "status": "rejected",
+              "instructions": "Attempt scenario B1.",
+              "deadlineAt": 1798871702407,
+              "lastReceiptSeq": 1,
+              "evidence": [],
+              "createdAt": 1798785302407,
+              "updatedAt": 1798785302408,
+              "summary": "外部系统拒绝：资源不足",
+              "escalationItemId": "ITM-3"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ext-3",
+        "command": {
+          "action": "sequence",
+          "taskId": "TASK-3",
+          "steps": [
+            {
+              "seq": 1,
+              "status": "failed",
+              "summary": "执行失败：脚本错误"
+            }
+          ]
+        },
+        "status": [
+          200
+        ],
+        "body": [
+          {
+            "task": {
+              "id": "TASK-3",
+              "itemId": "ITM-4",
+              "executorId": "EXT-1",
+              "status": "failed",
+              "instructions": "Attempt scenario B2.",
+              "deadlineAt": 1798871702420,
+              "lastReceiptSeq": 1,
+              "evidence": [],
+              "createdAt": 1798785302420,
+              "updatedAt": 1798785302421,
+              "summary": "执行失败：脚本错误",
+              "escalationItemId": "ITM-5"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ext-4",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-4",
+            "seq": 1,
+            "status": "completed",
+            "summary": "迟到完成",
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "迟到报告",
+                "value": "should not be accepted"
+              }
+            ]
+          }
+        },
+        "status": 409,
+        "body": {
+          "code": "external/task-closed",
+          "message": "external/task-closed",
+          "details": {
+            "taskId": "TASK-4",
+            "status": "overdue"
+          }
+        }
+      },
+      {
+        "id": "ext-5",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-5",
+            "seq": 1,
+            "status": "completed",
+            "summary": "逾期后立即到达的完成回执",
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "报告",
+                "value": "must be rejected without completed event"
+              }
+            ]
+          }
+        },
+        "status": 409,
+        "body": {
+          "code": "external/task-closed",
+          "message": "external/task-closed",
+          "details": {
+            "taskId": "TASK-5",
+            "status": "overdue"
+          }
+        }
+      },
+      {
+        "id": "ext-6",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 1,
+            "status": "accepted"
+          }
+        },
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "status": "accepted",
+            "instructions": "Exercise receipt sequencing.",
+            "deadlineAt": 1798871703272,
+            "lastReceiptSeq": 1,
+            "evidence": [],
+            "createdAt": 1798785303272,
+            "updatedAt": 1798785303273
+          }
+        }
+      },
+      {
+        "id": "ext-7",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 1,
+            "status": "accepted"
+          }
+        },
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "status": "accepted",
+            "instructions": "Exercise receipt sequencing.",
+            "deadlineAt": 1798871703272,
+            "lastReceiptSeq": 1,
+            "evidence": [],
+            "createdAt": 1798785303272,
+            "updatedAt": 1798785303273
+          }
+        }
+      },
+      {
+        "id": "ext-8",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 2,
+            "status": "in_progress",
+            "summary": "第一阶段进度"
+          }
+        },
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "status": "in_progress",
+            "instructions": "Exercise receipt sequencing.",
+            "deadlineAt": 1798871703272,
+            "lastReceiptSeq": 2,
+            "evidence": [],
+            "createdAt": 1798785303272,
+            "updatedAt": 1798785303281,
+            "summary": "第一阶段进度"
+          }
+        }
+      },
+      {
+        "id": "ext-9",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 1,
+            "status": "accepted"
+          }
+        },
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "status": "in_progress",
+            "instructions": "Exercise receipt sequencing.",
+            "deadlineAt": 1798871703272,
+            "lastReceiptSeq": 2,
+            "evidence": [],
+            "createdAt": 1798785303272,
+            "updatedAt": 1798785303281,
+            "summary": "第一阶段进度"
+          }
+        }
+      },
+      {
+        "id": "ext-10",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 3,
+            "status": "accepted"
+          }
+        },
+        "status": 409,
+        "body": {
+          "code": "external/transition-invalid",
+          "message": "external/transition-invalid",
+          "details": {
+            "taskId": "TASK-6",
+            "from": "in_progress",
+            "to": "accepted"
+          }
+        }
+      },
+      {
+        "id": "ext-11",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 4,
+            "status": "completed",
+            "summary": "任务 D 已完成",
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "完成说明",
+                "value": "任务 D 完成证据"
+              }
+            ]
+          }
+        },
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "status": "completed",
+            "instructions": "Exercise receipt sequencing.",
+            "deadlineAt": 1798871703272,
+            "lastReceiptSeq": 4,
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "完成说明",
+                "value": "任务 D 完成证据"
+              }
+            ],
+            "createdAt": 1798785303272,
+            "updatedAt": 1798785303293,
+            "summary": "任务 D 已完成"
+          }
+        }
+      },
+      {
+        "id": "ext-12",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 5,
+            "status": "accepted"
+          }
+        },
+        "status": 409,
+        "body": {
+          "code": "external/task-closed",
+          "message": "external/task-closed",
+          "details": {
+            "taskId": "TASK-6",
+            "status": "completed"
+          }
+        }
+      },
+      {
+        "id": "ext-13",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 4,
+            "status": "completed",
+            "summary": "任务 D 已完成",
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "完成说明",
+                "value": "任务 D 完成证据"
+              }
+            ]
+          }
+        },
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "TASK-6",
+            "itemId": "ITM-10",
+            "executorId": "EXT-1",
+            "status": "completed",
+            "instructions": "Exercise receipt sequencing.",
+            "deadlineAt": 1798871703272,
+            "lastReceiptSeq": 4,
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "完成说明",
+                "value": "任务 D 完成证据"
+              }
+            ],
+            "createdAt": 1798785303272,
+            "updatedAt": 1798785303293,
+            "summary": "任务 D 已完成"
+          }
+        }
+      },
+      {
+        "id": "ext-14",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-7",
+            "seq": 1,
+            "status": "accepted"
+          }
+        },
+        "status": 401,
+        "body": {
+          "code": "external/unauthorized",
+          "message": "external/unauthorized",
+          "details": {
+            "reason": "missing-token"
+          }
+        }
+      },
+      {
+        "id": "ext-15",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-7",
+            "seq": 1,
+            "status": "accepted"
+          }
+        },
+        "status": 401,
+        "body": {
+          "code": "external/unauthorized",
+          "message": "external/unauthorized",
+          "details": {
+            "reason": "invalid-token"
+          }
+        }
+      },
+      {
+        "id": "ext-16",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-6",
+            "seq": 1,
+            "status": "accepted"
+          }
+        },
+        "status": 403,
+        "body": {
+          "code": "external/token-mismatch",
+          "message": "external/token-mismatch",
+          "details": {
+            "taskId": "TASK-6"
+          }
+        }
+      },
+      {
+        "id": "ext-17",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-7",
+            "seq": 1,
+            "status": "accepted",
+            "actor": "user:owner"
+          }
+        },
+        "status": 400,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "actor",
+            "reason": "unknown field actor"
+          }
+        }
+      },
+      {
+        "id": "ext-18",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-7",
+            "seq": 1,
+            "status": "accepted",
+            "executorId": "EXT-1"
+          }
+        },
+        "status": 400,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "executorId",
+            "reason": "unknown field executorId"
+          }
+        }
+      },
+      {
+        "id": "ext-19",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-7",
+            "seq": 1,
+            "status": "accepted",
+            "extra": "unexpected"
+          }
+        },
+        "status": 400,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "extra",
+            "reason": "unknown field extra"
+          }
+        }
+      },
+      {
+        "id": "ext-20",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-7",
+            "seq": 1,
+            "status": "accepted"
+          },
+          "padToBytes": 70000
+        },
+        "status": 413,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "body",
+            "reason": "body must be at most 65536 bytes"
+          }
+        }
+      },
+      {
+        "id": "ext-21",
+        "command": {
+          "method": "GET",
+          "path": "/api/matterExternal/callback"
+        },
+        "status": 405,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "method",
+            "reason": "only POST is allowed"
+          }
+        }
+      },
+      {
+        "id": "ext-22",
+        "command": {
+          "method": "PUT",
+          "path": "/api/matterExternal/callback",
+          "body": {
+            "taskId": "TASK-7",
+            "seq": 1,
+            "status": "accepted"
+          }
+        },
+        "status": 405,
+        "body": {
+          "code": "external/invalid",
+          "message": "external/invalid",
+          "details": {
+            "field": "method",
+            "reason": "only POST is allowed"
+          }
+        }
+      },
+      {
+        "id": "ext-23",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterItems/list",
+          "body": {
+            "type": "client-request",
+            "rpcId": "spoof-items",
+            "method": "matterItems/list",
+            "payload": {
+              "args": {
+                "query": {}
+              }
+            }
+          }
+        },
+        "status": 401,
+        "body": "unauthorized"
+      },
+      {
+        "id": "ext-24",
+        "command": {
+          "method": "POST",
+          "path": "/api/matterBots/listBots",
+          "body": {
+            "type": "client-request",
+            "rpcId": "spoof-bots",
+            "method": "matterBots/listBots",
+            "payload": {
+              "args": {}
+            }
+          }
+        },
+        "status": 401,
+        "body": "unauthorized"
+      }
+    ],
+    "stopped": true,
+    "exit": {
+      "code": null,
+      "signal": "SIGTERM"
+    }
+  },
+  "rpcCalls": [
+    {
+      "namespace": "matterItems",
+      "method": "capabilities",
+      "rpcId": "m5-1",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "createExecutor",
+      "rpcId": "m5-2",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m5-3",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "dispatch",
+      "rpcId": "m5-4",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-5",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-6",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-7",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-8",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-9",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "events",
+      "rpcId": "m5-10",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m5-11",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "dispatch",
+      "rpcId": "m5-12",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-13",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-14",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-15",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-16",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-17",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m5-18",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "answer",
+      "rpcId": "m5-19",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m5-20",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m5-21",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-22",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "listTasks",
+      "rpcId": "m5-23",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m5-24",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "dispatch",
+      "rpcId": "m5-25",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-26",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-27",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-28",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-29",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-30",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m5-31",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "answer",
+      "rpcId": "m5-32",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m5-33",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m5-34",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m5-35",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "dispatch",
+      "rpcId": "m5-36",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-37",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-38",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-39",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-40",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-41",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-42",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-43",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-44",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-45",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-46",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-47",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-48",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-49",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-50",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "list",
+      "rpcId": "m5-51",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m5-52",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "dispatch",
+      "rpcId": "m5-53",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-54",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-55",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-56",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-57",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-58",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-59",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-60",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m5-61",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "dispatch",
+      "rpcId": "m5-62",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-63",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-64",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-65",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-66",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-67",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-68",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-69",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-70",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-71",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-72",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-73",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-74",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "get",
+      "rpcId": "m5-75",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-76",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "create",
+      "rpcId": "m5-77",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "dispatch",
+      "rpcId": "m5-78",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-79",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-80",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-81",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "listBots",
+      "rpcId": "m5-82",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-83",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "getTask",
+      "rpcId": "m5-84",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterItems",
+      "method": "events",
+      "rpcId": "m5-85",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "events",
+      "rpcId": "m5-86",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterBots",
+      "method": "events",
+      "rpcId": "m5-87",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "namespace": "matterExternal",
+      "method": "listTasks",
+      "rpcId": "m5-88",
+      "httpStatus": 200,
+      "ok": true
+    }
+  ],
+  "leakScan": {
+    "secretCount": 11,
+    "recordOccurrences": 0,
+    "hostLogOccurrences": 0,
+    "fakeStderrOccurrences": 0,
+    "surfaceOccurrences": 0
+  },
+  "checks": {
+    "hostStartup": true,
+    "connectExchangesCookie": true,
+    "capabilitiesIncludeAssignmentUnchanged": true,
+    "fakeExternalSystemProcessStarted": true,
+    "scenarioA_createExecutor": true,
+    "scenarioA_dispatchReturnsTaskAndToken": true,
+    "scenarioA_dispatchAdvancesItemToInProgress": true,
+    "scenarioA_receiptSequenceHttp200": true,
+    "scenarioA_taskCompletedWithEvidence": true,
+    "scenarioA_itemLifecycle": true,
+    "scenarioA_externalEventSequence": true,
+    "scenarioA_noBotRunOrAssignment": true,
+    "scenarioA_timelineFourSources": true,
+    "scenarioB1_rejectedTerminal": true,
+    "scenarioB1_externalEventsEscalated": true,
+    "scenarioB1_decisionItemShape": true,
+    "scenarioB1_needsYouQueueVisible": true,
+    "scenarioB1_answerRetryClearsQueue": true,
+    "scenarioB2_failedTerminalAndEscalated": true,
+    "scenarioB2_needsYouQueueVisible": true,
+    "scenarioB2_answerRetryClearsQueue": true,
+    "scenarioC1_sweeperMarksOverdue": true,
+    "scenarioC1_decisionItemShape": true,
+    "scenarioC1_lateCompletedRejectedClosed": true,
+    "scenarioC2_lateReceiptMarksOverdueAndRejects": true,
+    "scenarioD_repeatSameSeqNoop": true,
+    "scenarioD_oldSeqNoRegression": true,
+    "scenarioD_transitionInvalidRejected": true,
+    "scenarioD_completedAfterProgress": true,
+    "scenarioD_terminalClosedRejectsHigherSeq": true,
+    "scenarioE_missingToken401": true,
+    "scenarioE_wrongToken401": true,
+    "scenarioE_tokenMismatch403": true,
+    "scenarioE_actorAndUnknownFields400": true,
+    "scenarioE_bodyTooLarge413": true,
+    "scenarioE_nonPost405": true,
+    "scenarioE_receiptTokenRejectedByOwnerRpc": true,
+    "scenarioE_actorAuditAllTrusted": true,
+    "scenarioE_receiptTokensNeverLeak": true,
+    "hostAliveAtEnd": true,
+    "hostStopped": true,
+    "isolatedRootCleaned": true,
+    "scenarioE_evidenceFilesRedacted": true
+  },
+  "fatal": null,
+  "capabilities": [
+    "children",
+    "cycle",
+    "phase",
+    "milestone",
+    "acceptance",
+    "progress",
+    "decision",
+    "document",
+    "dependency",
+    "geo",
+    "schedule",
+    "assignment"
+  ],
+  "finishedAt": "2027-01-01T06:35:03.527Z"
+}

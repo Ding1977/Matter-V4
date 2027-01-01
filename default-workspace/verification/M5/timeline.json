@@ -1,0 +1,284 @@
+{
+  "generatedAt": "2027-01-01T06:35:03.527Z",
+  "scenarios": {
+    "a": {
+      "itemId": "ITM-1",
+      "taskId": "TASK-1",
+      "sources": {
+        "item": 3,
+        "run": 0,
+        "external": 4,
+        "session": 0
+      },
+      "entryCount": 7,
+      "entries": [
+        {
+          "source": "item",
+          "kind": "item/created",
+          "seq": 1,
+          "time": 1798785302388,
+          "title": "item/created",
+          "summary": "status=open actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-1"
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 2,
+          "time": 1798785302390,
+          "title": "item/updated",
+          "summary": "status=in_progress actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-1"
+        },
+        {
+          "source": "external",
+          "kind": "external/dispatched",
+          "seq": 1,
+          "time": 1798785302390,
+          "title": "external/dispatched",
+          "summary": "executor=EXT-1 deadline=1798871702390",
+          "actor": "user:owner",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/accepted",
+          "seq": 2,
+          "time": 1798785302395,
+          "title": "external/accepted",
+          "summary": "receiptSeq=1",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": 1,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/progress",
+          "seq": 3,
+          "time": 1798785302396,
+          "title": "external/progress",
+          "summary": "receiptSeq=2 summary=外部系统开始处理派单。",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": 2,
+          "evidence": []
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 3,
+          "time": 1798785302397,
+          "title": "item/updated",
+          "summary": "status=done actor=external:EXT-1",
+          "actor": "external:EXT-1",
+          "itemId": "ITM-1"
+        },
+        {
+          "source": "external",
+          "kind": "external/completed",
+          "seq": 4,
+          "time": 1798785302397,
+          "title": "external/completed",
+          "summary": "receiptSeq=3 evidence=2 summary=合同与验收报告已交付。",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-1",
+          "executorId": "EXT-1",
+          "receiptSeq": 3,
+          "evidence": [
+            {
+              "kind": "deliverable",
+              "label": "合同",
+              "value": "https://external.example/contract-42.pdf"
+            },
+            {
+              "kind": "text",
+              "label": "验收报告",
+              "value": "验收报告：合同条款核对完成，交付满足要求。"
+            }
+          ]
+        }
+      ]
+    },
+    "c": {
+      "itemId": "ITM-6",
+      "taskId": "TASK-4",
+      "sources": {
+        "item": 2,
+        "run": 0,
+        "external": 3,
+        "session": 0
+      },
+      "entryCount": 5,
+      "entries": [
+        {
+          "source": "item",
+          "kind": "item/created",
+          "seq": 12,
+          "time": 1798785302428,
+          "title": "item/created",
+          "summary": "status=open actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-6"
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 13,
+          "time": 1798785302429,
+          "title": "item/updated",
+          "summary": "status=in_progress actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-6"
+        },
+        {
+          "source": "external",
+          "kind": "external/dispatched",
+          "seq": 11,
+          "time": 1798785302429,
+          "title": "external/dispatched",
+          "summary": "executor=EXT-1 deadline=1798785302579",
+          "actor": "user:owner",
+          "taskId": "TASK-4",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/overdue",
+          "seq": 12,
+          "time": 1798785303035,
+          "title": "external/overdue",
+          "summary": "deadlineAt=1798785302579",
+          "actor": "system",
+          "taskId": "TASK-4",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/escalated",
+          "seq": 13,
+          "time": 1798785303035,
+          "title": "external/escalated",
+          "summary": "decision=ITM-7 reason=overdue",
+          "actor": "system",
+          "taskId": "TASK-4",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        }
+      ]
+    },
+    "d": {
+      "itemId": "ITM-10",
+      "taskId": "TASK-6",
+      "sources": {
+        "item": 3,
+        "run": 0,
+        "external": 4,
+        "session": 0
+      },
+      "entryCount": 7,
+      "entries": [
+        {
+          "source": "item",
+          "kind": "item/created",
+          "seq": 18,
+          "time": 1798785303270,
+          "title": "item/created",
+          "summary": "status=open actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-10"
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 19,
+          "time": 1798785303272,
+          "title": "item/updated",
+          "summary": "status=in_progress actor=user:owner",
+          "actor": "user:owner",
+          "itemId": "ITM-10"
+        },
+        {
+          "source": "external",
+          "kind": "external/dispatched",
+          "seq": 17,
+          "time": 1798785303272,
+          "title": "external/dispatched",
+          "summary": "executor=EXT-1 deadline=1798871703272",
+          "actor": "user:owner",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": null,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/accepted",
+          "seq": 18,
+          "time": 1798785303273,
+          "title": "external/accepted",
+          "summary": "receiptSeq=1",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": 1,
+          "evidence": []
+        },
+        {
+          "source": "external",
+          "kind": "external/progress",
+          "seq": 19,
+          "time": 1798785303281,
+          "title": "external/progress",
+          "summary": "receiptSeq=2 summary=第一阶段进度",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": 2,
+          "evidence": []
+        },
+        {
+          "source": "item",
+          "kind": "item/updated",
+          "seq": 20,
+          "time": 1798785303293,
+          "title": "item/updated",
+          "summary": "status=done actor=external:EXT-1",
+          "actor": "external:EXT-1",
+          "itemId": "ITM-10"
+        },
+        {
+          "source": "external",
+          "kind": "external/completed",
+          "seq": 20,
+          "time": 1798785303293,
+          "title": "external/completed",
+          "summary": "receiptSeq=4 evidence=1 summary=任务 D 已完成",
+          "actor": "external:EXT-1",
+          "taskId": "TASK-6",
+          "executorId": "EXT-1",
+          "receiptSeq": 4,
+          "evidence": [
+            {
+              "kind": "text",
+              "label": "完成说明",
+              "value": "任务 D 完成证据"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
