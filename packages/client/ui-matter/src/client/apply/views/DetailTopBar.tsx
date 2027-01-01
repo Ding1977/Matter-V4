@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from 'react'
 import { Menu, type MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ArrowLeft, ChevronRight, Ellipsis, RefreshCw } from 'lucide-react'
+import { formatItemNumber } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
 import css from './detail-top-bar.module.css'
 
@@ -31,6 +32,7 @@ export interface DetailTopBarProps {
  */
 export function DetailTopBar({ t, itemId, title, onBack, onRefresh }: DetailTopBarProps): ReactNode {
   const [menuOpen, setMenuOpen] = useState(false)
+  const displayId = formatItemNumber(itemId)
   const items: MenuEntry[] = [
     { id: 'refresh', label: t('detail.refresh') },
     { id: 'back', label: t('detail.back_action') },
@@ -50,8 +52,8 @@ export function DetailTopBar({ t, itemId, title, onBack, onRefresh }: DetailTopB
             <span>{t('detail.back')}</span>
           </button>
           <ChevronRight className={css.separator} size={14} strokeWidth={1.5} aria-hidden="true" />
-          <span className={css.current} title={itemId + ' ' + title}>
-            <span className={css.crumbId}>{itemId}</span>
+          <span className={css.current} title={displayId + ' ' + title}>
+            <span className={css.crumbId}>{displayId}</span>
             <span className={css.crumbTitle}>{title}</span>
           </span>
         </nav>

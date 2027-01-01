@@ -245,7 +245,7 @@ MatterMainPage                     ← 持有 ItemClient、保存视图状态（
 |---|---|---|---|---|
 | 前导 | 优先级图标 | `fields.priority.level`（`PriorityLevel`，缺省 `none`） | 恒显（不可在显示属性里关闭） | 14px PriorityGlyph；`title` / `aria-label` 为 `priority.slot_label`；分组头按优先级显示同款字形与本地化标签 |
 | 前导 | 状态字形 | `item.status`（`ItemStatus`） | 恒显（不可在显示属性里关闭） | 14px 字形 + 颜色；按钮带当前状态 `aria-label` 与 tooltip |
-| 前导 | 编号 | `item.id` | 恒显 | 56px、12px 三级色、等宽数字、单行省略 |
+| 前导 | 编号 | `item.id` | 恒显 | 56px、12px 三级色、等宽数字、单行省略；用户可见显示为 `#n`（如 `#12`），内部 id 仍 `ITM-<n>` |
 | 主列 | 标题 | `item.title` | 恒显 | 14/1.45/500、单行省略；空标题兜底文案 |
 | 行尾 | 负责人 | `fields.assignment.assignee`（Bot id 字符串） | 开 | 固定 56px 列；有值显示 20px 高胶囊原值（未指派保留空列宽，不渲染胶囊；M7 不额外拉取 Bot 名称） |
 | 行尾 | 排期 | `fields.schedule.start` / `end`（ISO date） | 开 | 固定 96px 列右对齐；`MM-DD – MM-DD`（单边缺失只显一侧；都没有保留空列宽；UTC 月/日避免时区偏移） |
@@ -260,13 +260,13 @@ MatterMainPage                     ← 持有 ItemClient、保存视图状态（
 
 | # | 交互 | 行为与契约 |
 |---|---|---|
-| 1 | 新建条目 | 标题行右上「新建条目」或状态分组头「+」打开 `CreateItemDialog`（后者预选该分组状态）。标题文本框自动聚焦；标题去空白后 1–500 字符，空或超长就地报错不提交；状态下拉列七态（默认 `todo`，按词序带字形）。Enter 提交（IME 组合中不提交）、Esc 关闭（pending 时禁用）、遮罩点击关闭（非 pending）。每次打开生成一个 `requestId`，失败重试复用同一个；提交中按钮锁定显示「创建中…」。成功：`client.create({ title, status, actor, requestId })` 返回 `Item` → 关闭弹窗 → 重新 `list` 当前查询 → 选中并滚动到新行；若当前搜索 / 筛选把新条目隐藏，则清空搜索文本与筛选条件后再选中（或显示「已创建 ITM-n，当前筛选下不可见」+「清除筛选」提示，二选一由实现固定为清空筛选路径并在测试锁定）。不自动打开详情（留在列表）。 |
+| 1 | 新建条目 | 标题行右上「新建条目」或状态分组头「+」打开 `CreateItemDialog`（后者预选该分组状态）。标题文本框自动聚焦；标题去空白后 1–500 字符，空或超长就地报错不提交；状态下拉列七态（默认 `todo`，按词序带字形）。Enter 提交（IME 组合中不提交）、Esc 关闭（pending 时禁用）、遮罩点击关闭（非 pending）。每次打开生成一个 `requestId`，失败重试复用同一个；提交中按钮锁定显示「创建中…」。成功：`client.create({ title, status, actor, requestId })` 返回 `Item` → 关闭弹窗 → 重新 `list` 当前查询 → 选中并滚动到新行；若当前搜索 / 筛选把新条目隐藏，则清空搜索文本与筛选条件后再选中（或显示「已创建 #n，当前筛选下不可见」+「清除筛选」提示，二选一由实现固定为清空筛选路径并在测试锁定）。不自动打开详情（留在列表）。 |
 | 2 | 行内改状态 | 行前导状态字形是 `<button>`（28×28 热区，`aria-haspopup="menu"`、`aria-expanded`）。点击打开 `StatusMenu`：顶部当前状态（勾选、不触发），下方按词表顺序列 `ALLOWED_TRANSITIONS[current]` 中的合法目标；无合法目标时菜单只显示当前状态。键盘：上下键移动、Home/End、Enter/Space 选择、Esc 关闭并把焦点还给状态按钮。选择目标 → 禁用菜单并调 `client.update(id, { status: target, expectedRev: item.rev, actor })`；成功用返回的 `Item` 替换行数据（行移动到目标分组、组计数与空组随之更新），焦点回到该行状态按钮。失败：`item/conflict` 时先 `client.get(id)` 同步最新 `rev` 再显示行内错误（`role="alert"`）并允许重新操作；`item/transition-invalid` 同样 `get` 同步并提示；`item/invalid` / `remote-access/denied` 等按 `error.code` 显示对应错误文案。不做乐观改状态。 |
 | 3 | 行内改标题 | 双击标题或焦点在行上按 F2 进入编辑（详情进入方式不变）。编辑时标题位置替换为 28px 高输入框（自动聚焦并全选），行命中区切换为不可点击容器；Enter 或失焦保存、Esc 取消并恢复焦点到行；IME 组合中 Enter 不保存。保存前 trim；空串或 >500 字符就地报错、不调 RPC；内容未变直接退出。保存调 `client.update(id, { title, expectedRev: item.rev, actor })`；成功替换行数据并退出编辑；`item/conflict` 时 `get` 同步最新 `rev`、保留草稿并显示错误，用户再次 Enter 用新 `rev` 重试；`item/invalid` 保留草稿就地提示。 |
 | 4 | 打开详情 | 点击行命中区（编号 / 标题 / 行尾空白）调用 `onOpenItem(id)`，默认写入 `?item=ITM-n` 并切到 `DocumentDetailPage`；从详情返回列表保留视图状态与数据（现有 `openedItemId` 机制）。选中行背景 `--dsw-alias-interactive-bg-active`；状态按钮、标题编辑输入、菜单点击不冒泡触发行打开。 |
 | 5 | 分组 | 默认 `groupBy: 'status'`；Display 面板可选：不分组 / 状态 / 优先级 / 任一非 `string[]` / `object` 的 capability 字段。状态分组固定按词表顺序；枚举 capability 字段按 descriptor 枚举顺序（含 `priority.level` 的 `none → low → medium → high → urgent`）；`priority.level` 组头显示 PriorityGlyph 与本地化等级名，缺失优先级归入 `none`。`showEmptyGroups` 默认 `false`；为 `true` 时补齐全部枚举组（可折叠，计数 0）。每组头点击折叠 / 展开；`aria-expanded`；状态分组头右侧「+」打开新建弹窗并预选该状态；不分组时不渲染分组头。 |
 | 6 | 折叠持久化 | 折叠状态存当前保存视图的 `collapsedGroups`（键 `${groupBy}:${key}`），随保存视图 store `matter.views.v1` 写 localStorage；刷新页面后保持；切换 `groupBy` 互不影响；重置显示设置清空折叠。折叠组不渲染行，计数保留。 |
-| 7 | 搜索 | 工具栏搜索按钮展开 168px 行内输入框（自动聚焦）；输入实时按标题或编号不区分大小写过滤（客户端）；有内容时显示清除按钮；Esc 收起并清空搜索，焦点回到搜索按钮；再次打开保留已有文本。搜索与筛选叠加（AND）。 |
+| 7 | 搜索 | 工具栏搜索按钮展开 168px 行内输入框（自动聚焦）；输入实时按标题或编号（`#12` / `12` / `ITM-12` 均可识别）不区分大小写过滤（客户端）；有内容时显示清除按钮；Esc 收起并清空搜索，焦点回到搜索按钮；再次打开保留已有文本。搜索与筛选叠加（AND）。 |
 | 8 | 筛选 | `FilterPanel`：顶部为可输入 ghost 选择器（带 14px 搜索图标，`aria-label` / 占位「添加筛选…」），聚焦即展开字段 `role=listbox` 下拉，输入按字段标签过滤，上下键 / Home / End / Enter 选择，Esc 关闭并回焦；点击文本字段直接生成空值文本框条件，点击枚举 / 状态 / 优先级字段再展开值菜单（状态带 StatusGlyph、优先级带 PriorityGlyph），选完值才生成条件行，绝不自动添加默认条件。条件行保留 ghost select（透明无边框无底、hover 轻底、展开激活底、chevron）可改 AND / OR、字段、操作符、值、删除 / 清除；status 选项按七态词序，优先级按五档枚举顺序；AND 条件（`priority.level` 除外）随 `ItemQuery.where` 下推，优先级、OR 与搜索客户端执行；工具按钮显示条件数徽标；无匹配时展示筛选空态与「清除筛选」。 |
 | 9 | 排序 | Display 面板排序字段（创建时间 / 更新时间 / 标题 / 状态 / 优先级 / 能力字段）+ 方向按钮；以 `ItemQuery.orderBy` 下推并在客户端 `sortItems` 兜底；优先级按 `none < low < medium < high < urgent` 语义比较（客户端最终排序），其余字段按值比较；分组内按排序，状态组顺序不随排序改变。默认 `createdAt desc`。 |
 | 10 | 显示属性 | Display 面板「显示属性」chips（`listProperties`）：负责人 / 排期 / 进度 / 更新时间 / 创建时间；`aria-pressed` 切换；行尾即时增减；刷新后保持（保存视图中）。优先级图标恒显，不提供开关。 |

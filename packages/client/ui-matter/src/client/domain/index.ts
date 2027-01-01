@@ -22,6 +22,7 @@ export {
   type RemoteMatterExternalClient,
   type SubscribeEventsOptions,
 } from './remote-client.ts'
+export { formatItemNumber, parseItemNumberQuery } from './item-number.ts'
 export {
   toExternalExecutionViewModel,
   toExternalTaskViewModel,

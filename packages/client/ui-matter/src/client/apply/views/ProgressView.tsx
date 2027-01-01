@@ -31,6 +31,7 @@ import {
   TIMELINE_ZOOM_STEP,
   buildTimelineTicks,
   clampTimelineZoom,
+  formatItemNumber,
   isoDay,
   panTimeline,
   timelineBar,
@@ -357,7 +358,7 @@ export function ProgressView({
               onClick={() => { onOpenItem(row.id) }}
             >
               <StateDot state={statusDotState(row.status)} size={8} />
-              <span className={css.rowId}>{row.id}</span>
+              <span className={css.rowId}>{formatItemNumber(row.id)}</span>
               <span className={css.unscheduledRowTitle}>{row.title}</span>
             </button>
           ))}
@@ -533,7 +534,7 @@ export function ProgressView({
                         onClick={() => { onOpenItem(row.id) }}
                       >
                         <span className={css.rowDot}><StateDot state={statusDotState(row.status)} size={8} /></span>
-                        <span className={css.rowId}>{row.id}</span>
+                        <span className={css.rowId}>{formatItemNumber(row.id)}</span>
                         <span className={css.rowTitle}>{row.title}</span>
                         {row.cycle
                           ? (

@@ -16,6 +16,7 @@ import type {
   MatterViewState,
 } from '../../contract/index.ts'
 import {
+  formatItemNumber,
   toAvailableTableColumns,
   toTableViewModel,
   type TableColumnViewModel,
@@ -86,6 +87,7 @@ function renderCell(
   }
   const rawValue = row.cells[column.path] ?? ''
   if (rawValue === '') return <span className={css.placeholder}>{t('field.empty')}</span>
+  if (column.path === 'id') return <span className={css.cellText}>{formatItemNumber(rawValue)}</span>
   if (column.path === 'updatedAt' || column.path === 'createdAt') {
     const timestamp = Number(rawValue)
     if (Number.isFinite(timestamp)) {

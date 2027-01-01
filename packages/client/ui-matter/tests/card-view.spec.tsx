@@ -75,6 +75,8 @@ describe('CardView', () => {
     expect(card?.textContent).toContain('2027-01-05 → 2027-01-20')
     expect(card?.textContent).toContain('blocked by 1 · blocks 2')
     expect(card?.textContent).toContain(en['status.in_progress'])
+    expect(card?.textContent).toContain('#12')
+    expect(card?.textContent).not.toContain('ITM-12')
     await click(container.querySelector('[data-matter-card="ITM-11"]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-11')
     await mounted.unmount()

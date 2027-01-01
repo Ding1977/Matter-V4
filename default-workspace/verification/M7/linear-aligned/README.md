@@ -68,3 +68,12 @@
 - 顶部标签改为保存的视图（内置「全部条目」+ 新建 / 重命名 / 删除 / 设为默认）；七种形态切换移入显示面板顶部；列表行新增五档优先级图标；筛选面板改为可搜索 ghost 字段选择器 → 值菜单 → ghost 条件行。
 - 无头 Chrome（1440×900、390×844、深色）22 项断言全部通过；console error / pageerror 均为 0；报告见 `wp5-report.json`，门禁输出见 `wp5-gates.txt`。
 - 截图：`01-list-light.png`（保存视图 tabs + 优先级图标）、`02-display-panel.png`（七形态 tabs）、`03-filter-picker.png`（ghost 字段选择器）、`05-filter-status-values.png`（状态值菜单）、`06-filter-condition.png`（状态=待办 ghost 条件行）、`07-view-created.png`（新建视图）、`08-board-switched.png`（看板）、`11-390px.png`、`12-dark.png`。
+
+
+## WP6 · Item 编号显示为 #n（2027-01-02）
+
+- 用户可见编号统一显示为 GitHub 风格 `#n`（如 `#12`）；内部 id、URL `?item=ITM-12`、DTO、事件与文档查询文本保持 `ITM-<n>`；其它实体编号（BOT / EXT / TASK / TEAM / MEM / CMT / NTF / LNK 及 RUN 等）保持原样。
+- 新增纯 domain helper `formatItemNumber` / `parseItemNumberQuery`；搜索与筛选「编号」字段均接受 `#12` / `12` / `ITM-12` 并归一为 `ITM-12` 比较，筛选值回显 `#12`。
+- 无头 Chrome 在重启后的隔离宿主（1440×900）17 项断言全部通过：14 行编号均为 `#n`、ITM-12 显示 `#12` 且无 `ITM-` 泄漏；搜索三种写法均命中 ITM-12；筛选 `编号 等于 #12` 只剩 ITM-12 且回显 `#12`；详情面包屑 / meta / 编号 chip 均显示 `#12`，地址与 `data-matter-item` 仍为 `ITM-12`；console error / pageerror 均为 0。
+- 报告见 `wp6-report.json`，断言脚本见 `verify-numbering.mjs`，门禁输出见 `wp6-gates.txt`。
+- 截图：`14-numbering-list.png`（列表编号 `#12` 等）、`15-numbering-filter.png`（编号筛选归一 `#12` 只剩一条）、`16-numbering-detail.png`（详情面包屑 / meta / chip 显示 `#12`）。

@@ -21,6 +21,7 @@ import type {
 } from '../../contract/index.ts'
 import {
   createRemoteMatterBotsClient,
+  formatItemNumber,
   toBotsViewModel,
   type BotViewModel,
 } from '../../domain/index.ts'
@@ -171,7 +172,7 @@ function runSummaryText(t: Translate, run: Run): string {
   if (run.status === 'escalated') {
     return run.escalationItemId === undefined
       ? t('bot_status.escalated')
-      : t('bots.run_escalated', { id: run.escalationItemId })
+      : t('bots.run_escalated', { id: formatItemNumber(run.escalationItemId) })
   }
   if (run.status === 'failed') {
     return run.error === undefined
@@ -193,7 +194,7 @@ export function RunRow({ t, run }: RunRowProps): ReactNode {
     <li className={css.runRow} data-run-row={run.id} data-run-status={run.status}>
       <span className={css.dot}><StateDot state={runDotState(run.status)} size={8} /></span>
       <span className={css.runStatus}>{botStatusLabel(t, run.status)}</span>
-      <span className={css.itemId}>{run.itemId}</span>
+      <span className={css.itemId}>{formatItemNumber(run.itemId)}</span>
       <span className={css.runId}>{run.id}</span>
       <span className={css.runAttempt}>{t('bots.run_attempt', { attempt })}</span>
       <span className={css.runSummary} title={summary}>{summary}</span>

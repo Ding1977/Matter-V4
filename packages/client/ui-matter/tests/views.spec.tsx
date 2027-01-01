@@ -148,6 +148,8 @@ describe('TableView', () => {
     expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.getAttribute('data-selected'))
       .toBe('true')
     expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.textContent).toContain('12-31')
+    expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.textContent).toContain('#12')
+    expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.textContent).not.toContain('ITM-12')
     expect(mounted.container.querySelector('[data-matter-row="ITM-12"]')?.textContent)
       .not.toContain(String(TEST_ITEMS[0]?.updatedAt))
 
@@ -178,6 +180,8 @@ describe('BoardView', () => {
     expect(columns[3]?.textContent).toContain(en['board.empty_column'])
     const card = mounted.container.querySelector('[data-matter-card="ITM-12"]')
     expect(card?.textContent).toContain('2027-01-15')
+    expect(card?.textContent).toContain('#12')
+    expect(card?.textContent).not.toContain('ITM-12')
     expect(card?.textContent).toContain(en['status.in_progress'])
     expect(mounted.container.querySelector('[data-matter-card="ITM-10"]')?.getAttribute('data-selected'))
       .toBe('true')

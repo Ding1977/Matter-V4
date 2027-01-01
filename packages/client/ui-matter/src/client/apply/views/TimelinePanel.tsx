@@ -19,6 +19,7 @@ import type {
   StoredEvent,
 } from '../../contract/index.ts'
 import {
+  formatItemNumber,
   toItemTimelineViewModel,
   type DshSessionEventLike,
   type ItemTimelineEntry,
@@ -104,7 +105,7 @@ function timelineSummary(
 ): string {
   switch (entry.kind) {
     case 'item/created':
-      return t('timeline.item_created', { title: entry.itemTitle ?? entry.itemId ?? '' })
+      return t('timeline.item_created', { title: entry.itemTitle ?? formatItemNumber(entry.itemId ?? '') })
     case 'item/updated': {
       if (entry.changed?.includes('fields.assignment') === true && entry.assignee !== undefined) {
         return t('timeline.item_updated_assigned', { name: assigneeLabel(bots, entry.assignee) })
@@ -139,7 +140,7 @@ function timelineSummary(
     case 'run/succeeded':
       return t('timeline.succeeded', { attempt: entry.attempt ?? 0, count: entry.evidence?.length ?? 0 })
     case 'run/escalated':
-      return t('timeline.escalated', { decisionItemId: entry.decisionItemId ?? '' })
+      return t('timeline.escalated', { decisionItemId: formatItemNumber(entry.decisionItemId ?? '') })
     case 'bot/created':
       return t('timeline.bot_created', { name: entry.botName ?? '' })
     case 'external/dispatched':
@@ -185,7 +186,7 @@ function timelineSummary(
     case 'external/escalated':
       return t('timeline.external_escalated', {
         taskId: entry.taskId ?? '',
-        decisionItemId: entry.decisionItemId ?? '',
+        decisionItemId: formatItemNumber(entry.decisionItemId ?? ''),
         reason: entry.reason ?? '',
       })
     default:

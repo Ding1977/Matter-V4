@@ -30,6 +30,7 @@ import {
   createRemoteItemClient,
   createRemoteMatterBotsClient,
   createRemoteMatterExternalClient,
+  formatItemNumber,
   toAcceptanceViewModel,
   toDocumentDecisionsViewModel,
   toExternalExecutionViewModel,
@@ -552,12 +553,12 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
                 </Tag>
               </div>
               <p className={css.meta}>
-                {t('detail.meta', { id: item.id, date: formatDetailDate(item.updatedAt) })}
+                {t('detail.meta', { id: formatItemNumber(item.id), date: formatDetailDate(item.updatedAt) })}
               </p>
               <div className={css.chips}>
                 <span className={css.chip} data-matter-chip="id">
                   <span className={css.chipLabel}>{t('field.id')}</span>
-                  <span className={css.chipValue}>{item.id}</span>
+                  <span className={css.chipValue}>{formatItemNumber(item.id)}</span>
                 </span>
                 <span className={css.chip} data-matter-chip="acceptance">
                   {t('detail.chip_acceptance', { done: acceptance.done, total: acceptance.total })}
