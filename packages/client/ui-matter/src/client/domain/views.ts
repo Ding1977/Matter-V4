@@ -11,11 +11,13 @@ import type {
   ItemView,
   ListPropertyId,
   OrderKey,
+  PriorityLevel,
   ViewGroupBy,
 } from '../contract/index.ts'
 import {
   DEFAULT_LIST_PROPERTIES,
   LIST_PROPERTY_ORDER,
+  PRIORITY_LEVEL_ORDER,
   formatFieldValue,
   groupItems,
   readItemField,
@@ -36,6 +38,15 @@ export const STATUS_GLYPH_COLOR: Readonly<Record<ItemStatus, string>> = {
   duplicate: 'var(--dsw-alias-label-tertiary)',
 }
 
+/** Color tokens for the five priority glyphs. */
+export const PRIORITY_GLYPH_COLOR: Readonly<Record<PriorityLevel, string>> = {
+  none: 'var(--dsw-alias-label-tertiary)',
+  low: 'var(--dsw-alias-label-secondary)',
+  medium: 'var(--dsw-alias-state-business-primary)',
+  high: 'var(--dsw-alias-state-warn-primary)',
+  urgent: 'var(--dsw-alias-state-error-primary)',
+}
+
 /** One row in the list view. */
 export interface ListRowViewModel {
   /** Item id. */
@@ -44,6 +55,8 @@ export interface ListRowViewModel {
   readonly title: string
   /** Item lifecycle status. */
   readonly status: ItemStatus
+  /** Item priority level; defaults to `none` when the capability is absent. */
+  readonly priority: PriorityLevel
   /** Raw assignee Bot id when visible and assigned. */
   readonly assignee?: string
   /** Formatted schedule range `MM-DD – MM-DD` when visible and scheduled. */
@@ -128,6 +141,18 @@ function shortMonthDay(timestamp: number): string {
   return `${month}-${day}`
 }
 
+/**
+ * Read one item's priority level, falling back to `none` for absent or unknown values.
+ * @param item - Item to inspect.
+ * @returns the priority level.
+ */
+export function readPriority(item: Item): PriorityLevel {
+  const raw = item.fields.priority?.level
+  return typeof raw === 'string' && (PRIORITY_LEVEL_ORDER as readonly string[]).includes(raw)
+    ? raw as PriorityLevel
+    : 'none'
+}
+
 function readAssignee(item: Item): string | undefined {
   const value = item.fields.assignment?.assignee
   return typeof value === 'string' && value !== '' ? value : undefined
@@ -175,12 +200,13 @@ function listRowOf(item: ItemView, properties: readonly ListPropertyId[]): ListR
     id: string
     title: string
     status: ItemStatus
+    priority: PriorityLevel
     assignee?: string
     schedule?: string
     progress?: string
     updatedAt?: number
     createdAt?: number
-  } = { id: item.id, title: item.title, status: item.status }
+  } = { id: item.id, title: item.title, status: item.status, priority: readPriority(item) }
   for (const property of LIST_PROPERTY_ORDER) {
     if (!properties.includes(property)) continue
     if (property === 'updatedAt') row.updatedAt = item.updatedAt

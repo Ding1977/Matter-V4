@@ -9,29 +9,43 @@ import type {
 } from '../src/client/contract/index.ts'
 import {
   BUILTIN_FIELD_PATHS,
+  BUILTIN_VIEW_ID,
   DEFAULT_VIEW_PROPERTIES,
   DEFAULT_VIEW_STATE,
   ITEM_VIEW_KINDS,
-  MATTER_VIEW_STATE_STORAGE_KEY,
+  MATTER_VIEWS_STORAGE_KEY,
   PREDICATE_OPS,
+  PRIORITY_FIELD_PATH,
+  PRIORITY_LEVEL_ORDER,
   STATUS_GROUP_ORDER,
   VIEW_FILTER_LOGICS,
   addFilterCondition,
+  addSavedView,
   clearFilter,
   collapsedGroupKey,
+  createDefaultSavedView,
   createDefaultViewState,
+  createDefaultViewsState,
+  deleteSavedView,
   filterViewItems,
   formatFieldValue,
   groupItems,
-  loadViewState,
+  loadViewsState,
   matchesFieldPredicate,
   matchesFilter,
   matchesSearch,
+  nextSavedViewId,
+  nextViewName,
   parseViewState,
+  parseViewsState,
   readItemField,
   removeFilterCondition,
+  renameSavedView,
+  replaceActiveView,
   resetDisplay,
-  saveViewState,
+  saveViewsState,
+  selectSavedView,
+  setDefaultSavedView,
   setCompact,
   setFilterLogic,
   setGroupBy,
@@ -154,7 +168,9 @@ describe('view state defaults and transitions', () => {
     expect(STATUS_GROUP_ORDER).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
     expect(BUILTIN_FIELD_PATHS).toEqual(['title', 'status', 'id', 'updatedAt'])
     expect(DEFAULT_VIEW_PROPERTIES).toEqual(['title', 'status', 'id', 'updatedAt'])
-    expect(MATTER_VIEW_STATE_STORAGE_KEY).toBe('matter.view.v2')
+    expect(MATTER_VIEWS_STORAGE_KEY).toBe('matter.views.v1')
+    expect(PRIORITY_LEVEL_ORDER).toEqual(['none', 'low', 'medium', 'high', 'urgent'])
+    expect(PRIORITY_FIELD_PATH).toBe('priority.level')
   })
 
   it('creates fresh default view states and matches the shared default', () => {
@@ -405,26 +421,96 @@ describe('view state persistence', () => {
     expect(parseViewState(JSON.stringify({ collapsedGroups: 'status:todo' })).collapsedGroups).toEqual([])
     expect(parseViewState(JSON.stringify({ showEmptyGroups: true })).showEmptyGroups).toBe(true)
   })
+})
 
-  it('loads and saves through injected storage, falling back on read and write failures', () => {
-    const { storage, values } = memoryStorage()
-    expect(loadViewState(storage)).toEqual(createDefaultViewState())
-
-    const state: MatterViewState = {
+describe('saved view store', () => {
+  it('creates fresh default saved views and stores', () => {
+    const view = createDefaultSavedView('All work')
+    expect(view).toEqual({
+      id: BUILTIN_VIEW_ID,
+      name: 'All work',
+      builtin: true,
       ...createDefaultViewState(),
-      view: 'board',
+    })
+    expect(createDefaultSavedView().name).toBe('All items')
+    const state = createDefaultViewsState()
+    expect(state).toEqual({ views: [createDefaultSavedView()], activeId: BUILTIN_VIEW_ID })
+    expect(state.views[0]).not.toBe(createDefaultSavedView())
+    expect(createDefaultViewsState('全部条目').views[0]?.name).toBe('全部条目')
+  })
+
+  it('parses persisted saved views, drops malformed entries, and restores the builtin view', () => {
+    const fallback = createDefaultViewsState('All work')
+    expect(parseViewsState(null, 'All work')).toEqual(fallback)
+    expect(parseViewsState('{not json', 'All work')).toEqual(fallback)
+    expect(parseViewsState('[]', 'All work')).toEqual(fallback)
+    expect(parseViewsState(JSON.stringify({ views: 'bad' }), 'All work')).toEqual(fallback)
+    expect(parseViewsState(JSON.stringify({ views: [] }), 'All work')).toEqual(fallback)
+    expect(parseViewsState(JSON.stringify({ views: [null, { id: '', name: 'x' }, { id: 'v', name: ' ' }] }), 'All work'))
+      .toEqual(fallback)
+
+    const custom = {
+      id: 'view-2',
+      name: '  Table view  ',
+      view: 'table',
       groupBy: 'none',
+      sort: { path: 'title', dir: 'asc' },
+      filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'done' }] },
       query: 'q',
       properties: ['title'],
-      listProperties: ['progress'],
+      listProperties: ['createdAt'],
       showEmptyGroups: true,
       collapsedGroups: ['status:done'],
       compact: true,
-      filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'done' }] },
     }
-    saveViewState(state, storage)
-    expect(values.get(MATTER_VIEW_STATE_STORAGE_KEY)).toBe(JSON.stringify(state))
-    expect(loadViewState(storage)).toEqual(state)
+    const raw = JSON.stringify({
+      views: [
+        custom,
+        { ...custom, id: 'view-2', name: 'duplicate id' },
+        { ...custom, id: 'view-1', name: 'First', builtin: true },
+        { ...custom, id: 'all', name: 'Renamed builtin' },
+      ],
+      activeId: 'view-2',
+      defaultViewId: 'missing',
+    })
+    const parsed = parseViewsState(raw, 'All work')
+    expect(parsed.views.map(view => view.id)).toEqual(['view-2', 'view-1', 'all'])
+    expect(parsed.views[0]).toEqual({ ...custom, name: 'Table view' })
+    expect(parsed.views[2]?.builtin).toBe(true)
+    expect(parsed.activeId).toBe('view-2')
+    expect(parsed.defaultViewId).toBeUndefined()
+
+    const withoutBuiltin = parseViewsState(JSON.stringify({
+      views: [{ id: 'view-1', name: 'Mine' }],
+      activeId: 'unknown',
+    }), 'All work')
+    expect(withoutBuiltin.views[0]).toEqual(createDefaultSavedView('All work'))
+    expect(withoutBuiltin.activeId).toBe('all')
+    expect(withoutBuiltin.views[1]).toMatchObject({ id: 'view-1', name: 'Mine' })
+
+    const withDefault = parseViewsState(JSON.stringify({
+      views: [{ id: 'view-1', name: 'Mine' }, { id: 'all', name: 'All', builtin: true }],
+      activeId: 'view-1',
+      defaultViewId: 'view-1',
+    }))
+    expect(withDefault.activeId).toBe('view-1')
+    expect(withDefault.defaultViewId).toBe('view-1')
+
+    const invalidActive = parseViewsState(JSON.stringify({
+      views: [{ id: 'all', name: 'All', builtin: true }],
+      activeId: 42,
+    }))
+    expect(invalidActive).toEqual({ views: [createDefaultSavedView('All')], activeId: 'all' })
+  })
+
+  it('loads and saves saved views through injected storage and swallows failures', () => {
+    const { storage, values } = memoryStorage()
+    expect(loadViewsState(storage, '全部条目')).toEqual(createDefaultViewsState('全部条目'))
+
+    const state = addSavedView(createDefaultViewsState(), 'View 1').state
+    saveViewsState(state, storage)
+    expect(values.get(MATTER_VIEWS_STORAGE_KEY)).toBe(JSON.stringify(state))
+    expect(loadViewsState(storage)).toEqual(state)
 
     const brokenRead: ViewStateStorage = {
       getItem: () => {
@@ -432,7 +518,7 @@ describe('view state persistence', () => {
       },
       setItem: () => {},
     }
-    expect(loadViewState(brokenRead)).toEqual(createDefaultViewState())
+    expect(loadViewsState(brokenRead, 'Blocked')).toEqual(createDefaultViewsState('Blocked'))
 
     const brokenWrite: ViewStateStorage = {
       getItem: () => null,
@@ -440,16 +526,82 @@ describe('view state persistence', () => {
         throw new Error('quota')
       },
     }
-    expect(() => saveViewState(state, brokenWrite)).not.toThrow()
+    expect(() => saveViewsState(state, brokenWrite)).not.toThrow()
   })
 
   it('round-trips through the module memory storage when no storage is passed', () => {
-    expect(loadViewState()).toEqual(createDefaultViewState())
-    const state: MatterViewState = { ...createDefaultViewState(), view: 'table', query: 'memory' }
-    saveViewState(state)
-    expect(loadViewState()).toEqual(state)
+    expect(loadViewsState()).toEqual(createDefaultViewsState())
+    const state = addSavedView(createDefaultViewsState(), 'Memory').state
+    saveViewsState(state)
+    expect(loadViewsState()).toEqual(state)
+  })
+
+  it('replaces the active view, selects, adds, renames, deletes, and sets defaults', () => {
+    let state = createDefaultViewsState()
+    const changed = replaceActiveView(state, { ...createDefaultViewState(), query: 'hello', view: 'board' })
+    expect(changed.views[0]).toMatchObject({ id: 'all', name: 'All items', builtin: true, query: 'hello', view: 'board' })
+    expect(changed.views[0]?.filter).not.toBe(state.views[0]?.filter)
+    expect(replaceActiveView(state, changeViewStateFixture()).activeId).toBe('all')
+
+    expect(selectSavedView(state, 'missing')).toBe(state)
+    state = selectSavedView(state, BUILTIN_VIEW_ID)
+    expect(state.activeId).toBe('all')
+
+    expect(nextSavedViewId(state.views)).toBe('view-1')
+    expect(nextSavedViewId([...state.views, { ...createDefaultSavedView('V1'), id: 'view-1', builtin: undefined }])).toBe('view-2')
+    expect(nextViewName(state.views, n => 'View ' + String(n))).toBe('View 2')
+    expect(nextViewName(
+      [{ ...createDefaultSavedView('View 2'), id: 'all' }],
+      n => 'View ' + String(n),
+    )).toBe('View 3')
+
+    const added = addSavedView(state, '  My view  ')
+    expect(added.view).toMatchObject({ id: 'view-1', name: 'My view' })
+    expect(added.view.builtin).toBeUndefined()
+    expect(added.state.views.map(view => view.id)).toEqual(['all', 'view-1'])
+    expect(added.state.activeId).toBe('view-1')
+    expect(added.state.views[1]?.filter).not.toBe(state.views[0]?.filter)
+
+    const fromFirst = addSavedView({ views: state.views, activeId: 'missing' }, 'Fallback')
+    expect(fromFirst.view.id).toBe('view-1')
+    const fromEmpty = addSavedView({ views: [], activeId: 'none' }, 'Empty')
+    expect(fromEmpty.view).toMatchObject({ id: 'view-1', name: 'Empty', view: 'list' })
+
+    expect(renameSavedView(added.state, 'view-1', '   ')).toBe(added.state)
+    expect(renameSavedView(added.state, 'missing', 'Name')).toBe(added.state)
+    const renamed = renameSavedView(added.state, 'view-1', '  Renamed  ')
+    expect(renamed.views[1]?.name).toBe('Renamed')
+    expect(renameSavedView(renamed, 'all', 'All work').views[0]?.name).toBe('All work')
+
+    expect(setDefaultSavedView(state, 'missing')).toBe(state)
+    const defaulted = setDefaultSavedView(added.state, 'view-1')
+    expect(defaulted.defaultViewId).toBe('view-1')
+
+    expect(deleteSavedView(state, 'all')).toBe(state)
+    expect(deleteSavedView(added.state, 'missing')).toBe(added.state)
+    const deletedActive = deleteSavedView(defaulted, 'view-1')
+    expect(deletedActive.views.map(view => view.id)).toEqual(['all'])
+    expect(deletedActive.activeId).toBe('all')
+    expect(deletedActive.defaultViewId).toBe('all')
+
+    const two = addSavedView(renamed, 'Second').state
+    const deletedInactive = deleteSavedView(two, 'view-1')
+    expect(deletedInactive.activeId).toBe(two.activeId)
+    expect(deletedInactive.defaultViewId).toBeUndefined()
+    const withoutBuiltin = {
+      views: [
+        { ...createDefaultViewState(), id: 'a', name: 'A' },
+        { ...createDefaultViewState(), id: 'b', name: 'B' },
+      ],
+      activeId: 'b',
+    }
+    expect(deleteSavedView(withoutBuiltin, 'b').activeId).toBe('a')
   })
 })
+
+function changeViewStateFixture(): MatterViewState {
+  return { ...createDefaultViewState(), query: 'next' }
+}
 
 describe('query pushdown and field access', () => {
   it('converts view state to an ItemQuery with AND where, orderBy, cursor, and limit', () => {
@@ -490,6 +642,15 @@ describe('query pushdown and field access', () => {
       include: ['progress'],
       cursor: 'c1',
     })
+
+    const priorityOnly: MatterViewState = {
+      ...base,
+      filter: { logic: 'and', conditions: [{ path: 'priority.level', op: 'eq', value: 'none' }] },
+    }
+    expect(toItemQuery(priorityOnly)).toEqual({
+      orderBy: [{ path: 'createdAt', dir: 'desc' }],
+      include: ['progress'],
+    })
   })
 
   it('reads built-in and capability field paths', () => {
@@ -503,6 +664,9 @@ describe('query pushdown and field access', () => {
     expect(readItemField(item, 'acceptance.criteria')).toEqual(['a', 'b'])
     expect(readItemField(item, 'missing.field')).toBeUndefined()
     expect(readItemField(item, 'unknown')).toBeUndefined()
+    expect(readItemField(item, 'priority.level')).toBe('none')
+    expect(readItemField({ ...item, fields: { priority: { level: 'urgent' } } }, 'priority.level')).toBe('urgent')
+    expect(readItemField({ ...item, fields: { priority: { level: 5 } } }, 'priority.level')).toBe('none')
   })
 
   it('formats field values for cells and group labels', () => {
@@ -625,6 +789,24 @@ describe('sorting', () => {
       .toEqual(['ITM-C', 'ITM-D', 'ITM-A', 'ITM-B', 'ITM-E'])
   })
 
+  it('sorts priority levels semantically from none to urgent', () => {
+    const priorities = ['urgent', 'none', 'medium', 'low', 'high'] as const
+    const ranked: Item[] = priorities.map((level, index) => ({
+      ...(items[0] as Item),
+      id: 'ITM-' + String(index),
+      fields: { priority: { level } },
+    }))
+    expect(sortItems(ranked, { path: 'priority.level', dir: 'asc' }).map(item => item.fields.priority?.level))
+      .toEqual(['none', 'low', 'medium', 'high', 'urgent'])
+    expect(sortItems(ranked, { path: 'priority.level', dir: 'desc' }).map(item => item.fields.priority?.level))
+      .toEqual(['urgent', 'high', 'medium', 'low', 'none'])
+    const same: Item[] = [
+      { ...(items[0] as Item), id: 'ITM-B', fields: { priority: { level: 'high' } } },
+      { ...(items[0] as Item), id: 'ITM-A', fields: { priority: { level: 'high' } } },
+    ]
+    expect(sortItems(same, { path: 'priority.level', dir: 'asc' }).map(item => item.id)).toEqual(['ITM-A', 'ITM-B'])
+  })
+
   it('returns zero when both ids and sort values are equal', () => {
     const first: Item = { ...items[0], id: 'ITM-X' }
     const second: Item = { ...items[0], id: 'ITM-X' }
@@ -701,6 +883,11 @@ describe('grouping', () => {
       ['early', 0],
     ])
     expect(groupItems(items, 'acceptance.criteria', { includeEmpty: true }).length).toBeGreaterThan(0)
+    const onlyEarly: Item[] = [{ ...items[0], id: 'ITM-E', fields: { milestone: { stage: 'early' } } }]
+    expect(groupItems(onlyEarly, 'milestone.stage', { descriptors: [enumDescriptor] }).map(group => group.key))
+      .toEqual(['early'])
+    expect(groupItems(onlyEarly, 'milestone.stage', { includeEmpty: true, descriptors: [enumDescriptor] })
+      .map(group => [group.key, group.items.length])).toEqual([['late', 0], ['early', 1]])
   })
 })
 

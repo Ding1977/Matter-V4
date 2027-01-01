@@ -62,3 +62,9 @@
 | `report.json` | 断言结果、几何 / 筛选 ghost 控件实测、深色与 390px 记录 |
 | `gates.txt` | `pnpm run check-all` 完整输出（退出码 0） |
 | `screenshots/` | 明暗主题、筛选面板、状态菜单、紧凑与 390px 截图 |
+
+## WP5 · Linear 第二轮验收（2027-01-02）
+
+- 顶部标签改为保存的视图（内置「全部条目」+ 新建 / 重命名 / 删除 / 设为默认）；七种形态切换移入显示面板顶部；列表行新增五档优先级图标；筛选面板改为可搜索 ghost 字段选择器 → 值菜单 → ghost 条件行。
+- 无头 Chrome（1440×900、390×844、深色）22 项断言全部通过；console error / pageerror 均为 0；报告见 `wp5-report.json`，门禁输出见 `wp5-gates.txt`。
+- 截图：`01-list-light.png`（保存视图 tabs + 优先级图标）、`02-display-panel.png`（七形态 tabs）、`03-filter-picker.png`（ghost 字段选择器）、`05-filter-status-values.png`（状态值菜单）、`06-filter-condition.png`（状态=待办 ghost 条件行）、`07-view-created.png`（新建视图）、`08-board-switched.png`（看板）、`11-390px.png`、`12-dark.png`。

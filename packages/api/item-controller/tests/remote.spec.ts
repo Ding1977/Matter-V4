@@ -111,6 +111,7 @@ describe('ItemRemoteService', () => {
       'geo',
       'schedule',
       'assignment',
+      'priority',
       'plain',
       'rich',
       'broken',

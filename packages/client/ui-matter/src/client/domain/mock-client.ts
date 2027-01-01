@@ -45,7 +45,7 @@ import { matchesFieldPredicate, readItemField } from './view-state.ts'
 export interface MockItemClientSeed {
   /** Items loaded into the in-memory store; defaults to three sample Items. */
   readonly items?: readonly Item[]
-  /** Capability descriptors exposed by the client; defaults to all twelve built-ins. */
+  /** Capability descriptors exposed by the client; defaults to all thirteen built-ins. */
   readonly capabilities?: readonly CapabilityDescriptor[]
 }
 
@@ -170,6 +170,15 @@ const DEFAULT_CAPABILITIES: readonly CapabilityDescriptor[] = [
     },
     version: 1,
   },
+  {
+    id: 'priority',
+    label: '优先级',
+    description: '事项的优先级',
+    fields: {
+      level: { type: 'enum', enum: ['none', 'low', 'medium', 'high', 'urgent'], default: 'none' },
+    },
+    version: 1,
+  },
 ]
 
 function defaultSeedItems(): Item[] {
@@ -182,10 +191,11 @@ function defaultSeedItems(): Item[] {
       createdAt: 1,
       updatedAt: 1,
       parentId: null,
-      capabilities: ['children', 'milestone', 'progress', 'schedule'],
+      capabilities: ['children', 'milestone', 'progress', 'schedule', 'priority'],
       fields: {
         milestone: { title: 'M1', targetDate: '2026-01-15' },
         schedule: { start: '2027-01-02', end: '2027-01-08' },
+        priority: { level: 'urgent' },
       },
     },
     {
@@ -196,9 +206,10 @@ function defaultSeedItems(): Item[] {
       createdAt: 2,
       updatedAt: 2,
       parentId: 'ITM-1',
-      capabilities: ['acceptance'],
+      capabilities: ['acceptance', 'priority'],
       fields: {
         acceptance: { criteria: ['demo:item runs'] },
+        priority: { level: 'high' },
       },
     },
     {
@@ -209,9 +220,10 @@ function defaultSeedItems(): Item[] {
       createdAt: 3,
       updatedAt: 3,
       parentId: 'ITM-1',
-      capabilities: ['assignment'],
+      capabilities: ['assignment', 'priority'],
       fields: {
         assignment: { assignee: 'BOT-1' },
+        priority: { level: 'medium' },
       },
     },
     {
@@ -222,10 +234,11 @@ function defaultSeedItems(): Item[] {
       createdAt: 4,
       updatedAt: 4,
       parentId: null,
-      capabilities: ['schedule', 'assignment'],
+      capabilities: ['schedule', 'assignment', 'priority'],
       fields: {
         schedule: { start: '2027-01-05', end: '2027-01-12' },
         assignment: { assignee: 'BOT-2' },
+        priority: { level: 'low' },
       },
     },
     {
@@ -236,9 +249,10 @@ function defaultSeedItems(): Item[] {
       createdAt: 5,
       updatedAt: 5,
       parentId: null,
-      capabilities: ['schedule'],
+      capabilities: ['schedule', 'priority'],
       fields: {
         schedule: { start: '2027-01-09', end: '2027-01-15' },
+        priority: { level: 'none' },
       },
     },
     {

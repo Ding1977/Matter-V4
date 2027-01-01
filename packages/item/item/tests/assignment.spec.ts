@@ -15,8 +15,8 @@ function setup() {
 describe('assignment capability', () => {
   it('registers as the twelfth builtin after schedule', () => {
     const { registry } = setup()
-    expect(registry.list()).toHaveLength(12)
-    expect(BUILTIN_CAPABILITIES).toHaveLength(12)
+    expect(registry.list()).toHaveLength(13)
+    expect(BUILTIN_CAPABILITIES).toHaveLength(13)
     expect(BUILTIN_CAPABILITIES[11]).toBe(assignmentCapability)
     expect(registry.get('assignment')).toEqual(assignmentCapability)
     expect(assignmentCapability).toMatchObject({

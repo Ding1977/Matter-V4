@@ -91,6 +91,23 @@
   height: 100%;
 }
 
+.prioritySlot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 28px;
+  line-height: 0;
+}
+
+.groupPrioritySpacer {
+  display: inline-flex;
+  flex: none;
+  width: 20px;
+  height: 16px;
+}
+
 .row[data-selected='true'] {
   background: var(--dsw-alias-interactive-bg-active);
 }
@@ -243,7 +260,7 @@
 
 .rowError {
   margin: 0;
-  padding: 0 8px 6px 44px;
+  padding: 0 8px 6px 64px;
   color: var(--dsw-alias-state-error-primary);
   font-size: 12px;
   line-height: 18px;

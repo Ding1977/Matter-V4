@@ -41,9 +41,11 @@ describe('createMockItemClient', () => {
     const assigned = result.items.find(item => item.id === 'ITM-3')
     expect(assigned?.capabilities).toContain('assignment')
     expect(assigned?.fields.assignment).toEqual({ assignee: 'BOT-1' })
+    expect(result.items.map(item => item.fields.priority?.level).filter(level => level !== undefined))
+      .toEqual(['urgent', 'high', 'medium', 'low', 'none'])
   })
 
-  it('exposes all twelve built-in capability descriptors', async () => {
+  it('exposes all thirteen built-in capability descriptors', async () => {
     const client = createMockItemClient()
     const descriptors = await client.capabilities()
     expect(descriptors.map(descriptor => descriptor.id)).toEqual([
@@ -59,6 +61,7 @@ describe('createMockItemClient', () => {
       'geo',
       'schedule',
       'assignment',
+      'priority',
     ])
     const progress = descriptors.find(descriptor => descriptor.id === 'progress')
     expect(progress?.dependsOn).toEqual(['children'])
@@ -71,6 +74,16 @@ describe('createMockItemClient', () => {
       label: '指派',
       description: '该 Item 当前归哪个 Bot 负责',
       fields: { assignee: { type: 'string' } },
+      version: 1,
+    })
+    const priority = descriptors.find(descriptor => descriptor.id === 'priority')
+    expect(priority).toEqual({
+      id: 'priority',
+      label: '优先级',
+      description: '事项的优先级',
+      fields: {
+        level: { type: 'enum', enum: ['none', 'low', 'medium', 'high', 'urgent'], default: 'none' },
+      },
       version: 1,
     })
   })
