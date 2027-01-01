@@ -7,6 +7,7 @@
     "@matter/item": "internal",
     "@matter/item-controller": "internal",
     "@matter/ui-matter": "internal",
-    "@matter/plugin-team": "internal"
+    "@matter/plugin-team": "internal",
+    "@matter/plugin-access": "internal"
   }
 }

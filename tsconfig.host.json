@@ -28,6 +28,9 @@
       "@matter/plugin-team": [
         "./packages/plugins/team/src/index.ts"
       ],
+      "@matter/plugin-access": [
+        "./packages/plugins/access/src/index.ts"
+      ],
       "@deepseek-ai/dsh-typert-protocol": [
         "./packages/api/item-controller/typert-protocol-shim.d.ts"
       ]
@@ -46,6 +49,9 @@
     },
     {
       "path": "./packages/plugins/team"
+    },
+    {
+      "path": "./packages/plugins/access"
     }
   ]
 }
