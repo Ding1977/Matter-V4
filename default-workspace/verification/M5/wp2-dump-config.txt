@@ -1,0 +1,70 @@
+# M5 WP2 isolated host mount and callback reachability verification
+
+- date: 2027-01-01T06:16:40.318Z
+- dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+- node: v24.13.1
+- isolated root: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m5-wp2-host
+- profile: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m5-wp2-host/dsh-home/profiles/m2a
+
+PASS dumpConfigExitZero: {"status":0}
+PASS dumpConfigStderrClean: {"stderr":""}
+PASS dumpConfigTypertLoaderPackages: {"typertLoaderBlock":"- id: typert-loader\n  name: '@deepseek-ai/dsh-typert-loader'\n  config:\n    packages:\n      - '@deepseek-ai/dsh-file-reference'\n      - '@matter/item-controller'\n      - '@matter/bot-controller'\n      - '@matter/external-controller'"}
+PASS dumpConfigExternalControllerRow: {"row":"- id: matter-external-controller\n  name: '@matter/external-controller/host'\n  config: {}"}
+PASS dumpConfigBotControllerRow: {"row":"- id: matter-bot-controller\n  name: '@matter/bot-controller/host'\n  config: {}"}
+
+## --dump-config excerpts
+
+status: 0
+
+```yaml
+- id: typert-loader
+  name: '@deepseek-ai/dsh-typert-loader'
+  config:
+    packages:
+      - '@deepseek-ai/dsh-file-reference'
+      - '@matter/item-controller'
+      - '@matter/bot-controller'
+      - '@matter/external-controller'
+# insert rows
+- id: matter-external-controller
+  name: '@matter/external-controller/host'
+  config: {}
+- id: matter-bot-controller
+  name: '@matter/bot-controller/host'
+  config: {}
+```
+
+stderr: ""
+
+PASS isolatedHostBoot: {"launched":true,"startupMs":1323,"startupLog":"dsh web: http://127.0.0.1:60732/?token=<redacted>"}
+PASS connectExchangesCookie: {"status":302,"setCookieCount":1}
+PASS rpcMatterExternalCreateExecutor: {"httpStatus":200,"result":{"ok":true,"value":{"id":"EXT-1","name":"WP2 Probe","type":"system","owner":"user:owner","createdAt":1798784201831,"updatedAt":1798784201831}}}
+PASS rpcMatterExternalListExecutors: {"httpStatus":200,"result":{"ok":true,"value":[{"id":"EXT-1","name":"WP2 Probe","type":"system","owner":"user:owner","createdAt":1798784201831,"updatedAt":1798784201831}]}}
+PASS callbackReachableWithoutCookieReturns401Json: {"status":401,"cacheControl":"no-store","body":{"code":"external/unauthorized","message":"external/unauthorized","details":{"reason":"missing-token"}}}
+PASS callbackWrongTokenReturns401InvalidToken: {"status":401,"body":{"code":"external/unauthorized","message":"external/unauthorized","details":{"reason":"invalid-token"}}}
+
+## Isolated host boot and HTTP probes
+
+```text
+startup: dsh web: http://127.0.0.1:60732/?token=<redacted>
+matterExternal/createExecutor: {"httpStatus":200,"result":{"ok":true,"value":{"id":"EXT-1","name":"WP2 Probe","type":"system","owner":"user:owner","createdAt":1798784201831,"updatedAt":1798784201831}}}
+matterExternal/listExecutors: {"httpStatus":200,"result":{"ok":true,"value":[{"id":"EXT-1","name":"WP2 Probe","type":"system","owner":"user:owner","createdAt":1798784201831,"updatedAt":1798784201831}]}}
+POST /api/matterExternal/callback (no token): status=401 body={"code":"external/unauthorized","message":"external/unauthorized","details":{"reason":"missing-token"}}
+POST /api/matterExternal/callback (wrong token): status=401 body={"code":"external/unauthorized","message":"external/unauthorized","details":{"reason":"invalid-token"}}
+```
+
+- result: ok
+
+## Checks
+
+- PASS dumpConfigExitZero: {"status":0}
+- PASS dumpConfigStderrClean: {"stderr":""}
+- PASS dumpConfigTypertLoaderPackages: {"typertLoaderBlock":"- id: typert-loader\n  name: '@deepseek-ai/dsh-typert-loader'\n  config:\n    packages:\n      - '@deepseek-ai/dsh-file-reference'\n      - '@matter/item-controller'\n      - '@matter/bot-controller'\n      - '@matter/external-controller'"}
+- PASS dumpConfigExternalControllerRow: {"row":"- id: matter-external-controller\n  name: '@matter/external-controller/host'\n  config: {}"}
+- PASS dumpConfigBotControllerRow: {"row":"- id: matter-bot-controller\n  name: '@matter/bot-controller/host'\n  config: {}"}
+- PASS isolatedHostBoot: {"launched":true,"startupMs":1323,"startupLog":"dsh web: http://127.0.0.1:60732/?token=<redacted>"}
+- PASS connectExchangesCookie: {"status":302,"setCookieCount":1}
+- PASS rpcMatterExternalCreateExecutor: {"httpStatus":200,"result":{"ok":true,"value":{"id":"EXT-1","name":"WP2 Probe","type":"system","owner":"user:owner","createdAt":1798784201831,"updatedAt":1798784201831}}}
+- PASS rpcMatterExternalListExecutors: {"httpStatus":200,"result":{"ok":true,"value":[{"id":"EXT-1","name":"WP2 Probe","type":"system","owner":"user:owner","createdAt":1798784201831,"updatedAt":1798784201831}]}}
+- PASS callbackReachableWithoutCookieReturns401Json: {"status":401,"cacheControl":"no-store","body":{"code":"external/unauthorized","message":"external/unauthorized","details":{"reason":"missing-token"}}}
+- PASS callbackWrongTokenReturns401InvalidToken: {"status":401,"body":{"code":"external/unauthorized","message":"external/unauthorized","details":{"reason":"invalid-token"}}}

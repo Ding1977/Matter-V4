@@ -22,6 +22,7 @@
 | `packages/bot/bot/` | `@matter/bot`：Bot / Run 实体、存储端口、服务、运行时、重试与升级 |
 | `packages/api/bot-controller/` | `@matter/bot-controller`：`matterBots` Remote、Bot home、DSH worker 与 host 插件 |
 | `packages/external/external/` | `@matter/external`：外部执行体与任务实体、存储端口、回执状态机、逾期扫描与升级 |
+| `packages/api/external-controller/` | `@matter/external-controller`：`matterExternal` Remote、`POST /api/matterExternal/callback` 回执路由、逾期 sweeper 与 host 插件 |
 | `plugins/` | DSH 宿主侧插件 row（`cordis.patch.yml` insert 一行挂上） |
 | `apps/` | 空（Web 用 DSH 的 Web；桌面用 DSH 桌面壳） |
 

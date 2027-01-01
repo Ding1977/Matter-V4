@@ -29,6 +29,13 @@
 - token：`generateReceiptToken()` 生成 32 字节随机 base64url（43 字符）；`hashReceiptToken(token)` 返回 SHA-256 hex。
 - 错误：`ExternalError` `{ code, message, details }`、`isExternalError` 与 `httpStatus` getter；`EXTERNAL_ERROR_CODES` 9 个：`external/invalid`、`external/executor-not-found`、`external/task-not-found`、`external/task-active`、`external/task-closed`、`external/transition-invalid`、`external/unauthorized`、`external/token-mismatch`、`external/internal`。
 
+### Controller 契约（`@matter/external-controller`）
+
+- `matterExternal` 7 个 owner-only Remote 方法：`createExecutor(request: CreateExecutorRequest)`、`getExecutor(executorId)`、`listExecutors()`、`dispatch(itemId, request: DispatchRequest)`、`getTask(taskId)`、`listTasks(request?)`、`events(request)`；`CreateExecutorRequest` / `DispatchRequest` 无 `actor` / `owner`；`dispatch` 返回 `{ task, receiptToken }`（明文 token 唯一出口）；DTO 见 `@matter/external-controller/types`。
+- 错误映射：`external/*` 9 码与 `ItemError` 经 `RemoteErrorDetailsMap` 声明合并并映射为 `RemoteError`；`resolveCaller` 无 invocation / `owner` → `user:owner`，预留 `member` / `bot`，未知 principal 抛 `UnknownPrincipalError`。
+- 回调路由：`POST /api/matterExternal/callback`，exact + `auth: 'anonymous'`；五步为方法（405 + `allow: POST`）→ Bearer token（401 `missing-token` / `invalid-token`）→ body ≤ 65536 字节（413）与 JSON（400）→ 字段/绑定（400 / 403 `token-mismatch`）→ `ReceiptService.applyReceipt`（200 `{ task }`，409 `task-closed` / `transition-invalid`）；错误体 `{ code, message, details }`，响应 `cache-control: no-store`。
+- Host 插件 `matter-external-controller`（`inject ['item']`）：内存 store 与三服务、`matterExternal` Remote、`startOverdueSweeper({ intervalMs?, now?, onError? })`（默认 1000ms，`unref()`）与回调路由；`webServer` 缺失或注册失败仅告警；插件释放移除路由并停定时器；`Config` 为 `{ defaultDeadlineMs?, overdueSweepMs?, now? }`。
+
 ## 语义
 
 - **状态机**：活跃态（`dispatched` / `accepted` / `in_progress`）可跳级进入 `completed` / `rejected` / `failed`，`in_progress → in_progress` 允许进度更新；终态新 `seq` 抛 `external/task-closed`，活跃态回退抛 `external/transition-invalid` 且不更新 `lastReceiptSeq`。
@@ -43,4 +50,4 @@
 
 - 只有内存 provider，无 SQLite 持久化与跨进程恢复。
 - 单宿主进程内同步串行处理，无锁、无并发竞争；多进程/多实例一致性留后续。
-- 不包含回调 HTTP 路由、定时 sweeper、Remote 方法或 UI 投影；由上层 controller 与客户端适配层提供。
+- 上层 `@matter/external-controller` 提供 Remote、回调路由、sweeper 与 host 插件；内存 provider 与单进程 sweeper，无跨进程恢复；回调路由按本地回环部署，token 轮换/撤销与非 owner Peer 留 M6；UI 投影由客户端适配层提供。
