@@ -1,18 +1,23 @@
 /**
- * Main Matter panel: header with title, subtitle, create action, and view
- * switcher; toolbar with search, filter, display, density, and create actions;
- * list, table, and board views over the same fetched items; and loading, empty,
- * and error states. The remote ItemClient is created on demand when no client
- * prop is supplied; tests inject a mock client.
+ * Main Matter panel: header with title, subtitle, create action, and a
+ * seven-segment view switcher; toolbar with search, filter, display, density,
+ * and create actions; list, table, board, progress, calendar, card, and map
+ * views over the same fetched items; session-local view state; and loading,
+ * empty, and error states. The remote ItemClient is created on demand when no
+ * client prop is supplied; tests inject a mock client.
  *
  * @module @matter/ui-matter/client/apply/views/MatterMainPage
  */
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react'
 import {
   Button,
   IconPlusOutlineRegular,
-  SegmentedTabs,
-  type SegmentedTab,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   CapabilityDescriptor,
@@ -22,6 +27,7 @@ import type {
   MatterViewState,
 } from '../../contract/index.ts'
 import {
+  ITEM_VIEW_KINDS,
   clearFilter,
   createRemoteItemClient,
   filterViewItems,
@@ -38,12 +44,16 @@ import {
 } from '../../domain/index.ts'
 import { createTranslator, type Translate } from '../locale.ts'
 import { BoardView } from './BoardView.tsx'
+import { CalendarView } from './CalendarView.tsx'
+import { CardView } from './CardView.tsx'
 import { DocumentDetailPage } from './DocumentDetailPage.tsx'
 import { ListView } from './ListView.tsx'
+import { MapView, type MapViewportState } from './MapView.tsx'
+import { ProgressView, type ProgressCanvasState } from './ProgressView.tsx'
 import { StateBox } from './StateBox.tsx'
 import { TableView } from './TableView.tsx'
 import { ViewToolbar } from './ViewToolbar.tsx'
-import { makeRequestId } from './view-helpers.tsx'
+import { makeRequestId, viewKindLabel } from './view-helpers.tsx'
 import css from './matter-main-page.module.css'
 
 const defaultTranslator = createTranslator()
@@ -132,6 +142,10 @@ export function MatterMainPage({
   const [openedItemId, setOpenedItemId] = useState<string | undefined>(
     () => (onOpenItem === undefined ? readOpenedItemIdFromLocation() : undefined),
   )
+  const [calendarMonth, setCalendarMonth] = useState<string | undefined>(undefined)
+  const [progressCanvas, setProgressCanvas] = useState<ProgressCanvasState | undefined>(undefined)
+  const [mapViewport, setMapViewport] = useState<MapViewportState | undefined>(undefined)
+  const [mapSelectedId, setMapSelectedId] = useState<string | undefined>(undefined)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [items, setItems] = useState<readonly Item[]>([])
   const [capabilities, setCapabilities] = useState<readonly CapabilityDescriptor[]>([])
@@ -181,14 +195,25 @@ export function MatterMainPage({
     [items, capabilities],
   )
 
-  const viewTabs = useMemo<readonly [SegmentedTab<MatterViewKind>, ...SegmentedTab<MatterViewKind>[]]>(
-    () => [
-      { value: 'list', label: t('view.list'), id: 'matter-view-list', panelId: 'matter-view-panel' },
-      { value: 'table', label: t('view.table'), id: 'matter-view-table', panelId: 'matter-view-panel' },
-      { value: 'board', label: t('view.board'), id: 'matter-view-board', panelId: 'matter-view-panel' },
-    ],
+  const viewTabs = useMemo<readonly { readonly kind: MatterViewKind; readonly label: string }[]>(
+    () => ITEM_VIEW_KINDS.map(kind => ({ kind, label: viewKindLabel(t, kind) })),
     [t],
   )
+
+  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number): void => {
+    let next: number | undefined
+    if (event.key === 'ArrowLeft') next = (index + ITEM_VIEW_KINDS.length - 1) % ITEM_VIEW_KINDS.length
+    else if (event.key === 'ArrowRight') next = (index + 1) % ITEM_VIEW_KINDS.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = ITEM_VIEW_KINDS.length - 1
+    if (next === undefined) return
+    event.preventDefault()
+    const nextKind = ITEM_VIEW_KINDS[next]
+    if (nextKind === undefined) return
+    setViewState(current => switchView(current, nextKind))
+    const tablist = event.currentTarget.parentElement
+    tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]').item(next)?.focus()
+  }
 
   const hasActiveFilter = viewState.query.trim() !== '' || viewState.filter.conditions.length > 0
 
@@ -300,6 +325,58 @@ export function MatterMainPage({
         />
       )
     }
+    if (viewState.view === 'progress') {
+      return (
+        <ProgressView
+          items={visibleItems}
+          descriptors={capabilities}
+          viewState={viewState}
+          onOpenItem={handleOpenItem}
+          canvas={progressCanvas}
+          onCanvasChange={setProgressCanvas}
+          t={t}
+        />
+      )
+    }
+    if (viewState.view === 'calendar') {
+      return (
+        <CalendarView
+          items={visibleItems}
+          descriptors={capabilities}
+          viewState={viewState}
+          onOpenItem={handleOpenItem}
+          month={calendarMonth}
+          onMonthChange={setCalendarMonth}
+          t={t}
+        />
+      )
+    }
+    if (viewState.view === 'card') {
+      return (
+        <CardView
+          items={visibleItems}
+          descriptors={capabilities}
+          viewState={viewState}
+          onOpenItem={handleOpenItem}
+          t={t}
+        />
+      )
+    }
+    if (viewState.view === 'map') {
+      return (
+        <MapView
+          items={visibleItems}
+          descriptors={capabilities}
+          viewState={viewState}
+          onOpenItem={handleOpenItem}
+          selectedId={mapSelectedId}
+          onSelect={setMapSelectedId}
+          viewport={mapViewport}
+          onViewportChange={setMapViewport}
+          t={t}
+        />
+      )
+    }
     return (
       <ListView
         items={visibleItems}
@@ -344,14 +421,30 @@ export function MatterMainPage({
                 {t('toolbar.create')}
               </Button>
             </div>
-            <div className={css.tabsWrap}>
-              <SegmentedTabs
-                items={viewTabs}
-                value={viewState.view}
-                onChange={(view) => { setViewState(current => switchView(current, view)) }}
-                label={t('view.switch_label')}
+            <div className={css.tabsWrap} data-view-tabs="">
+              <div
                 className={css.tabs}
-              />
+                role="tablist"
+                aria-label={t('view.switch_label')}
+              >
+                {viewTabs.map((tab, index) => (
+                  <button
+                    key={tab.kind}
+                    type="button"
+                    role="tab"
+                    id={'matter-view-' + tab.kind}
+                    className={css.tab}
+                    data-view-tab={tab.kind}
+                    aria-controls="matter-view-panel"
+                    aria-selected={viewState.view === tab.kind}
+                    tabIndex={viewState.view === tab.kind ? 0 : -1}
+                    onClick={() => { setViewState(current => switchView(current, tab.kind)) }}
+                    onKeyDown={(event) => { handleTabKeyDown(event, index) }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </header>
