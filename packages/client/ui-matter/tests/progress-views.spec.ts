@@ -28,7 +28,7 @@ function makeItem(
   return {
     id,
     title: `Item ${id}`,
-    status: options.status ?? 'open',
+    status: options.status ?? 'todo',
     rev: 1,
     createdAt: 1,
     updatedAt: 1,
@@ -175,12 +175,12 @@ describe('toProgressViewModel rows, bars, and dependencies', () => {
     }),
     makeItem('ITM-3', {
       parentId: 'ITM-2',
-      status: 'open',
+      status: 'todo',
       fields: { schedule: { start: '2027-01-05' } },
     }),
     makeItem('ITM-4', {
       parentId: 'missing-parent',
-      status: 'open',
+      status: 'todo',
       fields: { cycle: { start: '2027-01-25', end: '2027-01-01' } },
     }),
     makeItem('ITM-5', {
@@ -273,7 +273,7 @@ describe('toProgressViewModel rows, bars, and dependencies', () => {
     expect(view.invalidRangeCount).toBe(1)
     expect(view.unscheduled.map(row => row.id)).toEqual(['ITM-2', 'ITM-5'])
 
-    expect(view.groups.map(group => group.key)).toEqual(['open', 'in_progress', 'done', 'canceled'])
+    expect(view.groups.map(group => group.key)).toEqual(['todo', 'in_progress', 'done', 'canceled'])
     expect(view.groups.map(group => group.rows.map(row => row.id))).toEqual([
       ['ITM-3', 'ITM-4', 'ITM-6'],
       ['ITM-1'],
@@ -337,8 +337,8 @@ describe('toProgressViewModel rows, bars, and dependencies', () => {
       includeEmptyGroups: true,
     })
     expect(view.rows.map(row => row.depth)).toEqual([1, 1, 0])
-    expect(view.groups.map(group => group.key)).toEqual(['open', 'in_progress', 'done', 'canceled'])
-    expect(view.groups[1]?.rows).toEqual([])
+    expect(view.groups.map(group => group.key)).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
+    expect(view.groups[0]?.rows).toEqual([])
 
     const descriptors: CapabilityDescriptor[] = [{
       id: 'tag',

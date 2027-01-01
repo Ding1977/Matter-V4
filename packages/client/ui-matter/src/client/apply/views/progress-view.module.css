@@ -334,7 +334,8 @@
   corner-shape: round;
 }
 
-.bar[data-status='open'] {
+.bar[data-status='backlog'],
+.bar[data-status='todo'] {
   background: var(--dsw-alias-bg-layer-2);
   border-color: var(--dsw-alias-border-l2);
   color: var(--dsw-alias-label-secondary);
@@ -345,12 +346,18 @@
   color: var(--dsw-alias-label-primary-foreground);
 }
 
+.bar[data-status='in_review'] {
+  background: var(--dsw-alias-state-warn-primary);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
 .bar[data-status='done'] {
   background: var(--dsw-alias-state-success-primary);
   color: var(--dsw-alias-label-primary-foreground);
 }
 
-.bar[data-status='canceled'] {
+.bar[data-status='canceled'],
+.bar[data-status='duplicate'] {
   background: transparent;
   border-color: var(--dsw-alias-border-l2);
   color: var(--dsw-alias-label-tertiary);

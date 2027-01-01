@@ -42,7 +42,7 @@ describe('matter-item-controller host plugin', () => {
     ])
 
     const created = await remote?.create({ title: 'Host Item' })
-    expect(created).toMatchObject({ id: 'ITM-1', title: 'Host Item', status: 'open' })
+    expect(created).toMatchObject({ id: 'ITM-1', title: 'Host Item', status: 'todo' })
     expect(kernel?.get('ITM-1')).toMatchObject({ title: 'Host Item' })
   })
 

@@ -17,7 +17,7 @@ import {
 function makeItem(
   id: string,
   fields: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {},
-  status: ItemStatus = 'open',
+  status: ItemStatus = 'todo',
 ): Item {
   return {
     id,
@@ -177,10 +177,10 @@ describe('toMapViewModel', () => {
 
     expect(view.unlocated).toEqual([
       { id: 'ITM-C', title: 'Item ITM-C', status: 'done', missing: ['lng'] },
-      { id: 'ITM-D', title: 'Item ITM-D', status: 'open', missing: ['lat'] },
-      { id: 'ITM-E', title: 'Item ITM-E', status: 'open', missing: ['lat', 'lng'] },
-      { id: 'ITM-F', title: 'Item ITM-F', status: 'open', missing: ['lat'] },
-      { id: 'ITM-G', title: 'Item ITM-G', status: 'open', missing: ['lat'] },
+      { id: 'ITM-D', title: 'Item ITM-D', status: 'todo', missing: ['lat'] },
+      { id: 'ITM-E', title: 'Item ITM-E', status: 'todo', missing: ['lat', 'lng'] },
+      { id: 'ITM-F', title: 'Item ITM-F', status: 'todo', missing: ['lat'] },
+      { id: 'ITM-G', title: 'Item ITM-G', status: 'todo', missing: ['lat'] },
     ])
     expect(view.missingGeoFields).toBe(4)
     expect(view.clusters).toEqual([])

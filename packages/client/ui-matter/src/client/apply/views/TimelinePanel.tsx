@@ -77,10 +77,13 @@ function formatTime(time: number): string {
 }
 
 function itemStatusLabel(t: Translate, status: string | undefined): string {
-  if (status === 'open') return t('status.open')
+  if (status === 'backlog') return t('status.backlog')
+  if (status === 'todo') return t('status.todo')
   if (status === 'in_progress') return t('status.in_progress')
+  if (status === 'in_review') return t('status.in_review')
   if (status === 'done') return t('status.done')
   if (status === 'canceled') return t('status.canceled')
+  if (status === 'duplicate') return t('status.duplicate')
   return status ?? ''
 }
 

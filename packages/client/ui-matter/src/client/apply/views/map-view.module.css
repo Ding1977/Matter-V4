@@ -88,7 +88,8 @@
   pointer-events: auto;
 }
 
-.point[data-status='open'] {
+.point[data-status='backlog'],
+.point[data-status='todo'] {
   background: var(--dsw-alias-label-tertiary);
 }
 
@@ -96,11 +97,20 @@
   background: var(--dsw-alias-state-business-primary);
 }
 
+.point[data-status='in_review'] {
+  background: var(--dsw-alias-state-warn-primary);
+}
+
 .point[data-status='done'] {
   background: var(--dsw-alias-state-success-primary);
 }
 
 .point[data-status='canceled'] {
+  background: var(--dsw-alias-state-error-primary);
+  opacity: 0.75;
+}
+
+.point[data-status='duplicate'] {
   background: var(--dsw-alias-label-tertiary);
   opacity: 0.75;
 }

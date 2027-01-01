@@ -23,7 +23,7 @@ function baseItem(overrides: Partial<Item> = {}): Item {
   return {
     id: 'ITM-20',
     title: 'Migration doc',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 10,
     updatedAt: 20,
@@ -51,7 +51,7 @@ function decisionItem(id: string, parentId: string | null, fields: Record<string
   return {
     id,
     title: `Decision ${id}`,
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 10,
     updatedAt: 11,

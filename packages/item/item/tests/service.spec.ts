@@ -4,7 +4,7 @@ import type { EventSink, ItemEventKind } from '../src/events.ts'
 import { CapabilityRegistry } from '../src/registry.ts'
 import { ItemService, type ItemServiceOptions } from '../src/service.ts'
 import { MemoryItemStore } from '../src/store.ts'
-import type { Capability } from '../src/types.ts'
+import { ALLOWED_TRANSITIONS, ITEM_STATUSES, type Capability, type ItemStatus } from '../src/types.ts'
 
 const CHILDREN: Capability = {
   id: 'children',
@@ -101,7 +101,7 @@ describe('ItemService.create', () => {
     expect(item).toMatchObject({
       id: 'ITM-1',
       title: 'Task',
-      status: 'open',
+      status: 'todo',
       rev: 1,
       createdAt: 100,
       updatedAt: 100,
@@ -317,7 +317,7 @@ describe('ItemService.list', () => {
     expect(service.list({ parentId: null }).items.map(i => i.id)).toEqual([root.id])
     expect(service.list({ parentId: root.id }).items.map(i => i.id)).toEqual([childA.id, childB.id])
     expect(service.list({ status: 'done' }).items.map(i => i.id)).toEqual([childB.id])
-    expect(service.list({ status: ['open', 'done'] }).items.map(i => i.id)).toEqual([root.id, childB.id])
+    expect(service.list({ status: ['todo', 'done'] }).items.map(i => i.id)).toEqual([root.id, childB.id])
     expect(service.list({ capability: 'cycle' }).items.map(i => i.id)).toEqual([childA.id, childB.id])
   })
 
@@ -467,20 +467,64 @@ describe('ItemService.update', () => {
     expect(updated.parentId).toBe(a.id)
   })
 
-  it('enforces allowed transitions and reopening', () => {
+  it('lists the seven statuses in canonical order and defaults new Items to todo', () => {
+    expect(ITEM_STATUSES).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
     const { service } = setup()
+    expect(service.create({ title: 'default', actor: 'system' }).status).toBe('todo')
+    for (const status of ITEM_STATUSES) {
+      expect(service.create({ title: status, status, actor: 'system' }).status).toBe(status)
+    }
+  })
+
+  it('rejects unknown statuses on create and update', () => {
+    const { service } = setup()
+    expect(codeOf(() => service.create({ title: 'x', status: 'nope' as ItemStatus, actor: 'system' }))).toEqual({
+      code: 'item/invalid',
+      details: { field: 'status', reason: 'unknown status nope' },
+    })
     const item = service.create({ title: 'x', actor: 'system' })
-    const invalid = codeOf(() => service.update(item.id, { status: 'done', actor: 'system' }))
-    expect(invalid.code).toBe('item/transition-invalid')
-    expect(invalid.details).toEqual({ itemId: item.id, from: 'open', to: 'done' })
+    expect(codeOf(() => service.update(item.id, { status: 'nope' as ItemStatus, actor: 'system' }))).toEqual({
+      code: 'item/invalid',
+      details: { field: 'status', reason: 'unknown status nope' },
+    })
+  })
 
-    service.update(item.id, { status: 'in_progress', actor: 'system' })
-    service.update(item.id, { status: 'done', actor: 'system' })
-    expect(service.update(item.id, { status: 'in_progress', actor: 'system' }).status).toBe('in_progress')
+  it('enforces the full 7x7 transition matrix', () => {
+    for (const from of ITEM_STATUSES) {
+      for (const to of ITEM_STATUSES) {
+        const { service } = setup()
+        const item = service.create({ title: `${from}->${to}`, status: from, actor: 'system' })
+        if (from === to) {
+          const updated = service.update(item.id, { status: to, actor: 'system' })
+          expect(updated.status).toBe(from)
+          expect(updated.rev).toBe(item.rev + 1)
+        } else if (ALLOWED_TRANSITIONS[from].includes(to)) {
+          const updated = service.update(item.id, { status: to, actor: 'system' })
+          expect(updated.status).toBe(to)
+        } else {
+          expect(codeOf(() => service.update(item.id, { status: to, actor: 'system' }))).toEqual({
+            code: 'item/transition-invalid',
+            details: { itemId: item.id, from, to },
+          })
+        }
+      }
+    }
+  })
 
-    const other = service.create({ title: 'y', actor: 'system' })
-    service.update(other.id, { status: 'canceled', actor: 'system' })
-    expect(service.update(other.id, { status: 'open', actor: 'system' }).status).toBe('open')
+  it('supports terminal-state reopening and todo pause transitions', () => {
+    const { service } = setup()
+    const done = service.create({ title: 'done', status: 'done', actor: 'system' })
+    expect(service.update(done.id, { status: 'todo', actor: 'system' }).status).toBe('todo')
+    const done2 = service.create({ title: 'done2', status: 'done', actor: 'system' })
+    expect(service.update(done2.id, { status: 'in_progress', actor: 'system' }).status).toBe('in_progress')
+    const canceled = service.create({ title: 'canceled', status: 'canceled', actor: 'system' })
+    expect(service.update(canceled.id, { status: 'backlog', actor: 'system' }).status).toBe('backlog')
+    const canceled2 = service.create({ title: 'canceled2', status: 'canceled', actor: 'system' })
+    expect(service.update(canceled2.id, { status: 'todo', actor: 'system' }).status).toBe('todo')
+    const duplicate = service.create({ title: 'duplicate', status: 'duplicate', actor: 'system' })
+    expect(service.update(duplicate.id, { status: 'todo', actor: 'system' }).status).toBe('todo')
+    const inProgress = service.create({ title: 'paused', status: 'in_progress', actor: 'system' })
+    expect(service.update(inProgress.id, { status: 'todo', actor: 'system' }).status).toBe('todo')
   })
 
   it('rejects a missing parent and parent cycles', () => {

@@ -50,7 +50,7 @@ const items: Item[] = [
   {
     id: 'ITM-1',
     title: 'Alpha task',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 100,
     updatedAt: 110,
@@ -143,7 +143,7 @@ describe('view state defaults and transitions', () => {
     expect(ITEM_VIEW_KINDS).toEqual(['list', 'table', 'board', 'progress', 'calendar', 'card', 'map'])
     expect(VIEW_FILTER_LOGICS).toEqual(['and', 'or'])
     expect(PREDICATE_OPS).toEqual(['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'contains'])
-    expect(STATUS_GROUP_ORDER).toEqual(['open', 'in_progress', 'done', 'canceled'])
+    expect(STATUS_GROUP_ORDER).toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
     expect(BUILTIN_FIELD_PATHS).toEqual(['title', 'status', 'id', 'updatedAt'])
     expect(DEFAULT_VIEW_PROPERTIES).toEqual(['title', 'status', 'id', 'updatedAt'])
     expect(MATTER_VIEW_STATE_STORAGE_KEY).toBe('matter.view.v1')
@@ -204,7 +204,7 @@ describe('view state defaults and transitions', () => {
     let state = createDefaultViewState()
     state = setFilterLogic(state, 'or')
     expect(state.filter.logic).toBe('or')
-    state = addFilterCondition(state, { path: 'status', op: 'eq', value: 'open' })
+    state = addFilterCondition(state, { path: 'status', op: 'eq', value: 'todo' })
     state = addFilterCondition(state, { path: 'title', op: 'contains', value: 'a' })
     expect(state.filter.conditions).toHaveLength(2)
 
@@ -226,7 +226,7 @@ describe('view state defaults and transitions', () => {
     let state = createDefaultViewState()
     state = switchView(state, 'table')
     state = setFilterLogic(state, 'or')
-    state = addFilterCondition(state, { path: 'status', op: 'eq', value: 'open' })
+    state = addFilterCondition(state, { path: 'status', op: 'eq', value: 'todo' })
     state = setSearchQuery(state, 'alpha')
     state = setGroupBy(state, 'none')
     state = setSort(state, { path: 'title', dir: 'asc' })
@@ -238,7 +238,7 @@ describe('view state defaults and transitions', () => {
       view: 'table',
       groupBy: 'status',
       sort: { path: 'createdAt', dir: 'desc' },
-      filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'open' }] },
+      filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'todo' }] },
       query: 'alpha',
       properties: ['title', 'status', 'id', 'updatedAt'],
       compact: false,
@@ -264,7 +264,7 @@ describe('view state persistence', () => {
       filter: {
         logic: 'or',
         conditions: [
-          { path: 'status', op: 'eq', value: 'open' },
+          { path: 'status', op: 'eq', value: 'todo' },
           { path: 'acceptance.criteria', op: 'contains', value: 'a' },
         ],
       },
@@ -408,7 +408,7 @@ describe('query pushdown and field access', () => {
 
     const orFilter: MatterViewState = {
       ...base,
-      filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'open' }] },
+      filter: { logic: 'or', conditions: [{ path: 'status', op: 'eq', value: 'todo' }] },
     }
     expect(toItemQuery(orFilter, { limit: 10 })).toEqual({
       orderBy: [{ path: 'createdAt', dir: 'desc' }],
@@ -426,7 +426,7 @@ describe('query pushdown and field access', () => {
     const item = items[0] as Item
     expect(readItemField(item, 'id')).toBe('ITM-1')
     expect(readItemField(item, 'title')).toBe('Alpha task')
-    expect(readItemField(item, 'status')).toBe('open')
+    expect(readItemField(item, 'status')).toBe('todo')
     expect(readItemField(item, 'rev')).toBe(1)
     expect(readItemField(item, 'createdAt')).toBe(100)
     expect(readItemField(item, 'updatedAt')).toBe(110)
@@ -461,15 +461,15 @@ describe('search and filtering', () => {
     expect(matchesFilter(item, { logic: 'and', conditions: [] })).toBe(true)
     expect(matchesFilter(item, {
       logic: 'and',
-      conditions: [{ path: 'status', op: 'eq', value: 'open' }, { path: 'title', op: 'contains', value: 'Alpha' }],
+      conditions: [{ path: 'status', op: 'eq', value: 'todo' }, { path: 'title', op: 'contains', value: 'Alpha' }],
     })).toBe(true)
     expect(matchesFilter(item, {
       logic: 'and',
-      conditions: [{ path: 'status', op: 'eq', value: 'open' }, { path: 'status', op: 'eq', value: 'done' }],
+      conditions: [{ path: 'status', op: 'eq', value: 'todo' }, { path: 'status', op: 'eq', value: 'done' }],
     })).toBe(false)
     expect(matchesFilter(item, {
       logic: 'or',
-      conditions: [{ path: 'status', op: 'eq', value: 'done' }, { path: 'status', op: 'eq', value: 'open' }],
+      conditions: [{ path: 'status', op: 'eq', value: 'done' }, { path: 'status', op: 'eq', value: 'todo' }],
     })).toBe(true)
     expect(matchesFilter(item, {
       logic: 'or',
@@ -479,12 +479,12 @@ describe('search and filtering', () => {
     const check = (predicate: FieldPredicate): boolean =>
       matchesFilter(item, { logic: 'and', conditions: [predicate] })
 
-    expect(check({ path: 'status', op: 'eq', value: 'open' })).toBe(true)
+    expect(check({ path: 'status', op: 'eq', value: 'todo' })).toBe(true)
     expect(check({ path: 'status', op: 'eq', value: 'done' })).toBe(false)
     expect(check({ path: 'status', op: 'ne', value: 'done' })).toBe(true)
-    expect(check({ path: 'status', op: 'ne', value: 'open' })).toBe(false)
-    expect(check({ path: 'status', op: 'in', value: ['open', 'done'] })).toBe(true)
-    expect(check({ path: 'status', op: 'in', value: 'open' })).toBe(false)
+    expect(check({ path: 'status', op: 'ne', value: 'todo' })).toBe(false)
+    expect(check({ path: 'status', op: 'in', value: ['todo', 'done'] })).toBe(true)
+    expect(check({ path: 'status', op: 'in', value: 'todo' })).toBe(false)
     expect(check({ path: 'acceptance.criteria', op: 'contains', value: 'a' })).toBe(true)
     expect(check({ path: 'acceptance.criteria', op: 'contains', value: 'z' })).toBe(false)
     expect(check({ path: 'title', op: 'contains', value: 'Alpha' })).toBe(true)
@@ -515,7 +515,7 @@ describe('search and filtering', () => {
   it('filters Items client-side by search and filter together', () => {
     const state = {
       query: 'alpha',
-      filter: { logic: 'and' as const, conditions: [{ path: 'status', op: 'eq' as const, value: 'open' }] },
+      filter: { logic: 'and' as const, conditions: [{ path: 'status', op: 'eq' as const, value: 'todo' }] },
     }
     expect(filterViewItems(items, state).map(item => item.id)).toEqual(['ITM-1'])
     expect(filterViewItems(items, { query: 'nothing', filter: state.filter })).toEqual([])
@@ -570,12 +570,12 @@ describe('grouping', () => {
 
   it('groups by status in fixed order, optionally including empty statuses', () => {
     const subset = [items[0] as Item]
-    expect(groupItems(subset, 'status').map(group => group.key)).toEqual(['open'])
+    expect(groupItems(subset, 'status').map(group => group.key)).toEqual(['todo'])
     expect(groupItems(subset, 'status', { includeEmpty: true }).map(group => group.key))
-      .toEqual(['open', 'in_progress', 'done', 'canceled'])
+      .toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
     const all = groupItems(items, 'status')
     expect(all.map(group => [group.key, group.items.length])).toEqual([
-      ['open', 1],
+      ['todo', 1],
       ['in_progress', 1],
       ['done', 1],
       ['canceled', 1],

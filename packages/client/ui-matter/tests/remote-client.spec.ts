@@ -66,7 +66,7 @@ function sseResponse(chunks: readonly string[]): Response {
 const ITEM: Item = {
   id: 'ITM-1',
   title: 'Parent',
-  status: 'open',
+  status: 'todo',
   rev: 1,
   createdAt: 1,
   updatedAt: 1,
@@ -123,7 +123,7 @@ describe('createRemoteItemClient RPC requests', () => {
       .toEqual({ items: [ITEM_VIEW] })
     expect(await client.create({
       title: 'New',
-      status: 'open',
+      status: 'todo',
       capabilities: ['progress'],
       fields: { progress: {} },
       actor: 'user:owner',
@@ -179,7 +179,7 @@ describe('createRemoteItemClient RPC requests', () => {
     expect(rpcBody(requests[5] as RecordedRequest).payload.args).toEqual({
       request: {
         title: 'New',
-        status: 'open',
+        status: 'todo',
         capabilities: ['progress'],
         fields: { progress: {} },
         requestId: 'req-1',

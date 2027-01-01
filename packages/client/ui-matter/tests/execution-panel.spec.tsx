@@ -35,7 +35,7 @@ function assignedItem(assignee = 'BOT-1'): Item {
   return {
     id: 'ITM-1',
     title: 'Matter V4',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 1,
     updatedAt: 1,
@@ -131,7 +131,7 @@ describe('ExecutionPanel', () => {
     const item: Item = {
       id: 'ITM-1',
       title: 'Matter V4',
-      status: 'open',
+      status: 'todo',
       rev: 1,
       createdAt: 1,
       updatedAt: 1,
@@ -153,7 +153,7 @@ describe('ExecutionPanel', () => {
       items: [{
         id: 'ITM-1',
         title: 'Matter V4',
-        status: 'open',
+        status: 'todo',
         rev: 1,
         createdAt: 1,
         updatedAt: 1,

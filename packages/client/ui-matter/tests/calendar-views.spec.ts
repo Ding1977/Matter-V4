@@ -16,7 +16,7 @@ function day(date: string): number {
 function makeItem(
   id: string,
   fields: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {},
-  status: ItemStatus = 'open',
+  status: ItemStatus = 'todo',
 ): Item {
   return {
     id,
@@ -105,8 +105,8 @@ describe('toCalendarViewModel month grid', () => {
     expect(overflowCell?.overflow).toBe(2)
 
     expect(view.undated).toEqual([
-      { id: 'U1', title: 'Item U1', status: 'open', milestone: false },
-      { id: 'U2', title: 'Item U2', status: 'open', milestone: false },
+      { id: 'U1', title: 'Item U1', status: 'todo', milestone: false },
+      { id: 'U2', title: 'Item U2', status: 'todo', milestone: false },
     ])
   })
 

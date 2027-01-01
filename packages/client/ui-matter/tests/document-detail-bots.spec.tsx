@@ -33,7 +33,7 @@ function makeItem(overrides: Partial<Item> = {}): Item {
   return {
     id: 'ITM-1',
     title: 'Matter V4',
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: BASE,
     updatedAt: BASE,
@@ -160,7 +160,7 @@ describe('DocumentDetailPage bots integration', () => {
         at: BASE,
         actor: 'user:owner',
         changed: ['fields.assignment'],
-        item: { status: 'open', fields: { assignment: { assignee: 'BOT-1' } } },
+        item: { status: 'todo', fields: { assignment: { assignee: 'BOT-1' } } },
       },
     }] as unknown as StoredEvent[]
     await click(mounted.container.querySelector('[data-assignee-chip]'))
@@ -176,7 +176,7 @@ describe('DocumentDetailPage bots integration', () => {
     logs.decisions = [{
       id: 'ITM-2',
       title: '升级：Matter V4',
-      status: 'open',
+      status: 'todo',
       rev: 1,
       createdAt: BASE,
       updatedAt: BASE,

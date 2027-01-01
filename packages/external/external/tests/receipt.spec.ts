@@ -406,16 +406,19 @@ describe('ReceiptService idempotency, ordering, and transitions', () => {
   })
 
   it('skips completed Item advancement when the Item is missing or not in_progress', () => {
-    const canceled = setup()
-    const canceledItem = createItem(canceled.domain, 'Canceled', { status: 'canceled' })
-    const canceledTask = canceled.domain.taskService.dispatch(canceledItem.id, { executorId: 'EXT-1' }, 'user:owner')
-    const eventsBefore = canceled.domain.itemEvents.length
-    canceled.domain.receiptService.applyReceipt(canceledTask.receiptToken, {
-      taskId: canceledTask.task.id,
-      seq: 1,
-      status: 'completed',
-    })
-    expect(canceled.domain.itemEvents.length).toBe(eventsBefore)
+    for (const status of ['canceled', 'in_review'] as const) {
+      const skipped = setup()
+      const skippedItem = createItem(skipped.domain, status, { status })
+      const skippedTask = skipped.domain.taskService.dispatch(skippedItem.id, { executorId: 'EXT-1' }, 'user:owner')
+      const eventsBefore = skipped.domain.itemEvents.length
+      skipped.domain.receiptService.applyReceipt(skippedTask.receiptToken, {
+        taskId: skippedTask.task.id,
+        seq: 1,
+        status: 'completed',
+      })
+      expect(skipped.domain.itemEvents.length).toBe(eventsBefore)
+      expect(skipped.domain.items.get(skippedItem.id)?.status).toBe(status)
+    }
 
     const missing = setup()
     const missingItem = createItem(missing.domain, 'Missing')
@@ -476,7 +479,7 @@ describe('ReceiptService escalation on rejected, failed, and overdue', () => {
     expect(rejected.escalationItemId).toBeDefined()
     const decision = domain.items.get(rejected.escalationItemId ?? '')
     expect(decision).toMatchObject({
-      status: 'open',
+      status: 'todo',
       parentId: null,
       capabilities: ['decision'],
     })

@@ -129,24 +129,22 @@ Matter V4 只有一个核心实体 **Item**。Item 的能力（children / cycle 
 
 ### 3.4 状态机（ItemStatus）
 
-首版最小词表（**已定**，可扩展）：
+七态词表（**已定**，顺序固定）：`ITEM_STATUSES = ['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate']`；新建 Item 默认 `todo`（[M7 规格](m7-list-view-spec.md) §4.1）。
 
-```
-open ──► in_progress ──► done
-  │           │             ▲
-  │           ▼             │
-  └──────► canceled ◄───────┘
-```
+| from \ to | backlog | todo | in_progress | in_review | done | canceled | duplicate |
+|---|---|---|---|---|---|---|---|
+| `backlog` | — | ✅ | ✅ | — | — | ✅ | ✅ |
+| `todo` | ✅ | — | ✅ | — | — | ✅ | ✅ |
+| `in_progress` | — | ✅ | — | ✅ | ✅ | ✅ | ✅ |
+| `in_review` | — | ✅ | ✅ | — | ✅ | ✅ | ✅ |
+| `done` | — | ✅ | ✅ | — | — | — | — |
+| `canceled` | ✅ | ✅ | — | — | — | — | — |
+| `duplicate` | — | ✅ | — | — | — | — | — |
 
-| 转换 | 允许 |
-|---|---|
-| `open → in_progress` · `open → canceled` | ✅ |
-| `in_progress → done` · `in_progress → canceled` | ✅ |
-| `done → in_progress`（重开） | ✅ 直接 `update` 改状态，无单独动作（§12 Q17） |
-| `canceled → open` | ✅ 重开 |
-| 其余 | 拒绝 `item/transition-invalid` |
+- 重开直接 `update` 改状态，无单独动作（§12 Q17）：`done → todo | in_progress`、`canceled → backlog | todo`、`duplicate → todo`。
+- 未列出的转换拒绝 `item/transition-invalid`（details `{ itemId, from, to }`）；同状态 `update` 是 no-op、不报错。不设 `done` 的交付物 close gate（§12 Q2）。
 
-**分层（已定）**：内核 `status` 只表达生命周期，四态写死、不接受插件扩展；业务状态（等谁拍板、卡在哪、评审中）由 capability 字段承载，内核不预留、不校验。v3 的七态词表（backlog / todo / in_progress / in_review / done / canceled / duplicate）不沿用。
+**分层（已定）**：内核 `status` 只表达生命周期，七态写死、不接受插件扩展；业务状态（等谁拍板、卡在哪、评审中）仍由 capability 字段承载（如 `decision.state`），内核不预留、不校验。
 
 ### 3.5 fields 命名空间与校验
 
@@ -203,7 +201,7 @@ open ──► in_progress ──► done
 
 | 方法 | 输入 | 输出 | 失败（错误码） | 说明 |
 |---|---|---|---|---|
-| `create(input)` | `{ title, status?, parentId?, capabilities?, fields?, actor, requestId? }` | `Item` | `item/invalid`、`item/parent-not-found`、`item/cycle` | 默认 `status: open`；`rev: 1`；发 `item/created` |
+| `create(input)` | `{ title, status?, parentId?, capabilities?, fields?, actor, requestId? }` | `Item` | `item/invalid`、`item/parent-not-found`、`item/cycle` | 默认 `status: todo`；`rev: 1`；发 `item/created` |
 | `get(id, options?)` | `id`、`{ include? }` | `ItemView \| undefined` | — | `include` 附带派生值（§5.5） |
 | `list(query?)` | `ItemQuery`（§5.4） | `{ items: ItemView[], next? }` | `item/invalid` | 条件 AND；缺省按 `createdAt` + `id` 升序 |
 | `update(id, patch)` | `{ title?, status?, parentId?, expectedRev?, actor }` | `Item` | `item/not-found`、`item/conflict`、`item/transition-invalid`、`item/cycle`、`item/invalid` | `rev+1`；发 `item/updated` |
@@ -286,7 +284,7 @@ M3 的表格排序、看板分组、日历按日期都依赖按 capability 字�
 | `phase` | `name: string`、`start: date`、`end: date` | — | — | 阶段（时间段） |
 | `milestone` | `title: string`、`targetDate: date` | — | — | 里程碑（时间点） |
 | `acceptance` | `criteria: string[]` | — | — | 验收标准 |
-| `progress` | — | `children` | `{ done, total, ratio }`（由 children 的 status 计算） | 进度（派生值，不落库） |
+| `progress` | — | `children` | `{ done, total, ratio }`；`done` 只数 `status === 'done'` 的子项，`total` 含全部子项 | 进度（派生值，不落库） |
 | `dependency` | `blockedBy: string[]` | — | — | 被哪些 Item 阻塞（单方向，元素为 Item id） |
 | `geo` | `lat: number(-90..90)`、`lng: number(-180..180)`、`label: string` | — | — | 经纬度坐标与可选展示名 |
 | `schedule` | `start: date`、`end: date` | — | — | Item 自身的计划起止 |
@@ -353,8 +351,8 @@ register(def) ──► 可用（registry 里） ──► attach(item, id) ─�
 
 | 类 | 用例 |
 |---|---|
-| Item 基本 | create（默认值、rev=1、事件）；get/list（过滤）；update（title、status 合法/非法、expectedRev 冲突、rev 递增） |
-| 状态机 | 所有合法转换；所有非法转换拒绝 `item/transition-invalid` |
+| Item 基本 | create（默认 `todo`、显式七态、rev=1、事件）；get/list（过滤）；update（title、status 合法/非法、expectedRev 冲突、rev 递增） |
+| 状态机 | 穷举 7×7 转换矩阵：表内成功，表外拒绝 `item/transition-invalid`，同状态 no-op；终态重开路径 |
 | Item 树 | parentId 设置；成环拒绝 `item/cycle`；不存在父 `item/parent-not-found` |
 | Capability registry | register/get/list；重复注册拒绝；unregister（在用拒绝、未用通过）；invalid def |
 | attach/detach | 依赖缺失拒绝；已挂重复拒绝；摘被依赖拒绝；摘后清字段；事件 |
@@ -387,7 +385,7 @@ register(def) ──► 可用（registry 里） ──► attach(item, id) ─�
 | # | 决策 | 决定 |
 |---|---|---|
 | Q1 | id 形式 | `ITM-<n>`，由内核单调计数器分配；端口不分配 id |
-| Q2 | 状态词表 | 最小四态，内核不扩展；业务状态放 capability 字段 |
+| Q2 | 状态词表 | 七态 `backlog / todo / in_progress / in_review / done / canceled / duplicate`，新建默认 `todo`；显式转换矩阵，不设 `done` close gate；内核不扩展，业务状态放 capability 字段 |
 | Q3 | capability id 命名空间 | 内置用裸 id；插件用 `<plugin>:<name>` |
 | Q4 | 依赖注册顺序 | `dependsOn` 必须指向已注册 capability |
 | Q5 | parentId 与 children | 允许不带 `children` 的 Item 有子项 |
@@ -402,7 +400,7 @@ register(def) ──► 可用（registry 里） ──► attach(item, id) ─�
 | Q14 | `actor` | 每个写方法必填，取 `bot:<id>` / `user:<id>` / `system` |
 | Q15 | 端口写操作 | 原子：Item 与事件同成功同失败 |
 | Q16 | 查询表达式 | `where` + `orderBy` + `<capabilityId>.<field>` 路径（§5.4） |
-| Q17 | 重开语义 | `update` 直接改状态，无单独动作 |
+| Q17 | 重开语义 | `update` 直接改状态，无单独动作：`done → todo | in_progress`、`canceled → backlog | todo`、`duplicate → todo` |
 | Q18 | M1 的远程范围 | 契约 JSON-safe + 序列化测试；Typert 契约生成、SSE、controller 包在 M2a |
 | Q19 | 事件远程通道 | SSE + `since` 重放；行级可见性由 controller 过滤 |
 | Q20 | `actor` 来源 | 服务端从认证上下文推导；远程 DTO 不暴露 `actor` 输入 |

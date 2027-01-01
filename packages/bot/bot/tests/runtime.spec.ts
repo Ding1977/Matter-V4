@@ -134,15 +134,50 @@ describe('BotRuntime success path', () => {
     expect(stored.createdAt).toBeGreaterThan(0)
   })
 
-  it('does not change Item status when it is not open or not in_progress', async () => {
-    const { runtime, items, itemEvents, item, dispatch } = setup()
-    items.update(item.id, { status: 'in_progress', actor: 'user:owner' })
-    const doneItem = items.update(item.id, { status: 'done', actor: 'user:owner' })
-    const before = itemEvents.length
-    dispatch(doneItem)
+  it('starts in_progress from todo or backlog on the first attempt', async () => {
+    for (const status of ['todo', 'backlog'] as const) {
+      const { runtime, items, item, dispatch } = setup()
+      items.update(item.id, { status, actor: 'user:owner' })
+      dispatch()
+      await runtime.whenIdle()
+      expect(items.get(item.id)?.status).toBe('done')
+    }
+  })
+
+  it('does not change Item status when it is not todo, backlog, or in_progress', async () => {
+    for (const status of ['in_review', 'done', 'canceled', 'duplicate'] as const) {
+      const { runtime, items, itemEvents, bot, dispatch } = setup()
+      const created = items.create({
+        title: 'Terminal',
+        status,
+        capabilities: ['assignment'],
+        fields: { assignment: { assignee: bot.id } },
+        actor: 'user:owner',
+      })
+      const before = itemEvents.length
+      dispatch(created)
+      await runtime.whenIdle()
+      expect(items.get(created.id)?.status).toBe(status)
+      expect(itemEvents.length).toBe(before)
+    }
+  })
+
+  it('keeps failed attempts in place without rewriting in_review', async () => {
+    const { runtime, items, item, bot, dispatch } = setup({
+      maxAttempts: 2,
+      worker: { run: () => Promise.resolve(fail({ code: 'worker/failed', message: 'x' })) },
+    })
+    const review = items.create({
+      title: 'Review',
+      status: 'in_review',
+      capabilities: ['assignment'],
+      fields: { assignment: { assignee: bot.id } },
+      actor: 'user:owner',
+    })
+    dispatch(review)
     await runtime.whenIdle()
-    expect(items.get(doneItem.id)?.status).toBe('done')
-    expect(itemEvents.length).toBe(before)
+    expect(items.get(review.id)?.status).toBe('in_review')
+    void item
   })
 
   it('ignores missing or non-queued Run ids passed to enqueue', async () => {
@@ -236,7 +271,7 @@ describe('BotRuntime retries and escalation', () => {
     expect(decision).toMatchObject({
       id: 'ITM-2',
       title: '升级：Task',
-      status: 'open',
+      status: 'todo',
       parentId: null,
       capabilities: ['decision'],
       fields: {

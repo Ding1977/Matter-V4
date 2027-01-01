@@ -114,7 +114,7 @@ export class TaskService {
     }
     this.tasks.insertTask(task, [event])
     this.tasks.putTokenHash(hashReceiptToken(receiptToken), id)
-    if (item.status === 'open') this.items.update(item.id, { status: 'in_progress', actor })
+    if (item.status === 'todo' || item.status === 'backlog') this.items.update(item.id, { status: 'in_progress', actor })
     return { task, receiptToken }
   }
 

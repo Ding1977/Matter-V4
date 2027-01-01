@@ -16,7 +16,7 @@ const DETAILS: { readonly [K in ItemErrorCode]: ItemErrorDetailMap[K] } = {
   'item/not-found': { itemId: 'ITM-1' },
   'item/invalid': { field: 'title', reason: 'too long' },
   'item/conflict': { itemId: 'ITM-1', rev: 3 },
-  'item/transition-invalid': { itemId: 'ITM-1', from: 'open', to: 'done' },
+  'item/transition-invalid': { itemId: 'ITM-1', from: 'todo', to: 'done' },
   'item/cycle': { itemId: 'ITM-1', parentId: 'ITM-2' },
   'item/parent-not-found': { parentId: 'ITM-9' },
   'item/field-unknown': { capabilityId: 'cycle', field: 'nope' },

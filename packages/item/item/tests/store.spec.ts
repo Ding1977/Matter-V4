@@ -8,7 +8,7 @@ function makeItem(id: string, overrides: Partial<Item> = {}): Item {
   return {
     id,
     title: id,
-    status: 'open',
+    status: 'todo',
     rev: 1,
     createdAt: 1,
     updatedAt: 1,
@@ -113,7 +113,7 @@ describe('MemoryItemStore', () => {
   it('filters by status single and array', () => {
     const store = seed()
     expect(store.query({ status: 'done' }).items.map(i => i.id)).toEqual(['ITM-3'])
-    expect(store.query({ status: ['open', 'in_progress'] }).items.map(i => i.id)).toEqual(['ITM-1', 'ITM-2', 'ITM-4'])
+    expect(store.query({ status: ['todo', 'in_progress'] }).items.map(i => i.id)).toEqual(['ITM-1', 'ITM-2', 'ITM-4'])
   })
 
   it('filters by capability single and array requiring all', () => {
@@ -133,7 +133,7 @@ describe('MemoryItemStore', () => {
     expect(idsFor([{ path: 'cycle.count', op: 'gte', value: 5 }])).toEqual(['ITM-4'])
     expect(idsFor([{ path: 'cycle.count', op: 'lt', value: 5 }])).toEqual([])
     expect(idsFor([{ path: 'cycle.count', op: 'lte', value: 5 }])).toEqual(['ITM-4'])
-    expect(idsFor([{ path: 'status', op: 'in', value: ['open', 'done'] }]).length).toBe(3)
+    expect(idsFor([{ path: 'status', op: 'in', value: ['todo', 'done'] }]).length).toBe(3)
     expect(idsFor([{ path: 'cycle.tags', op: 'contains', value: 'x' }])).toEqual(['ITM-4'])
     expect(idsFor([{ path: 'cycle.label', op: 'contains', value: 'lph' }])).toEqual(['ITM-4'])
     expect(idsFor([{ path: 'cycle.count', op: 'gt', value: '4' }])).toEqual([])
@@ -183,7 +183,7 @@ describe('MemoryItemStore', () => {
 
   it('pages stably with custom orderBy and ties', () => {
     const store = new MemoryItemStore()
-    for (const id of ['ITM-3', 'ITM-1', 'ITM-2']) store.insert(makeItem(id, { status: 'open' }), [])
+    for (const id of ['ITM-3', 'ITM-1', 'ITM-2']) store.insert(makeItem(id, { status: 'todo' }), [])
     const first = store.query({ orderBy: [{ path: 'status', dir: 'desc' }], limit: 2 })
     expect(first.items.map(i => i.id)).toEqual(['ITM-1', 'ITM-2'])
     const second = store.query({ orderBy: [{ path: 'status', dir: 'desc' }], limit: 2, cursor: first.next })

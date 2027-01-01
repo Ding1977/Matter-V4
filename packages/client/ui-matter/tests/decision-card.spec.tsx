@@ -387,7 +387,7 @@ describe('DecisionPanel', () => {
     const decision = (id: string, parentId: string | null, fields: Record<string, unknown>): Item => ({
       id,
       title: 'Decision ' + id,
-      status: 'open',
+      status: 'todo',
       rev: 1,
       createdAt: 1,
       updatedAt: 2,

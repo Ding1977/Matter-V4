@@ -71,7 +71,7 @@ const ITEM_VIEW: ItemView = {
 
 const ITEM_QUERY: ItemQuery = {
   parentId: null,
-  status: ['open', 'done'],
+  status: ['todo', 'done'],
   capability: ['children'],
   where: [{ path: 'cycle.start', op: 'gte', value: '2026-01-01' }],
   orderBy: [{ path: 'createdAt', dir: 'desc' }],
@@ -84,7 +84,7 @@ const DETAIL_SHAPES: { [K in ItemErrorCode]: ItemErrorDetailMap[K] } = {
   'item/not-found': { itemId: 'ITM-1' },
   'item/invalid': { reason: 'empty' },
   'item/conflict': { itemId: 'ITM-1', rev: 1 },
-  'item/transition-invalid': { itemId: 'ITM-1', from: 'open', to: 'done' },
+  'item/transition-invalid': { itemId: 'ITM-1', from: 'todo', to: 'done' },
   'item/cycle': { itemId: 'ITM-1', parentId: 'ITM-2' },
   'item/parent-not-found': { parentId: 'ITM-9' },
   'item/field-unknown': { capabilityId: 'cycle', field: 'nope' },
@@ -192,7 +192,7 @@ describe('public contract JSON safety', () => {
   it('round-trips all write inputs', () => {
     const createInput: CreateInput = {
       title: 'New Item',
-      status: 'open',
+      status: 'todo',
       parentId: null,
       capabilities: ['children', 'cycle'],
       fields: {

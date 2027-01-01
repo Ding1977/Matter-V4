@@ -53,7 +53,7 @@ describe('CardView', () => {
     expect(container.querySelectorAll('[data-matter-card]')).toHaveLength(13)
     const groups = Array.from(container.querySelectorAll('[data-matter-group]'))
     expect(groups.map(group => group.getAttribute('data-matter-group')))
-      .toEqual(['open', 'in_progress', 'done', 'canceled'])
+      .toEqual(['todo', 'in_progress', 'done', 'canceled'])
     expect(container.querySelector('[data-matter-group="in_progress"]')?.textContent)
       .toContain(en['status.in_progress'])
     expect(container.querySelector('[data-matter-group="in_progress"]')?.textContent).toContain('(3)')

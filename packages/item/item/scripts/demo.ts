@@ -50,7 +50,7 @@ events.on('capability/detached', payload => {
   console.log(`[事件] capability/detached item=${payload.itemId} capability=${payload.capabilityId} actor=${payload.actor}`)
 })
 
-// 3. 创建父 Item（status 默认 open）
+// 3. 创建父 Item（status 默认 todo）
 printSection('创建后')
 const parent = service.create({ title: '开一家店', actor: ACTOR })
 console.log(`父 Item: ${parent.id} 「${parent.title}」 status=${parent.status}`)
@@ -69,7 +69,7 @@ if (withCapabilities === undefined) throw new Error(`找不到父 Item ${parent.
 console.log(`父 Item 已挂能力: ${formatCapabilities(withCapabilities)}`)
 console.log(`父 Item 字段: ${formatFields(withCapabilities)}`)
 
-// 5. 创建两个子 Item：一个已完成，一个默认 open
+// 5. 创建两个子 Item：一个已完成，一个默认 todo
 printSection('创建子项')
 const childDone = service.create({ title: '选址', parentId: parent.id, status: 'done', actor: ACTOR })
 const childOpen = service.create({ title: '装修', parentId: parent.id, actor: ACTOR })

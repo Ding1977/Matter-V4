@@ -7,18 +7,29 @@
  */
 import type { ItemQuery } from './query.ts'
 
-/** Lifecycle status of an Item. Business states live in capability fields. */
-export const ITEM_STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
+/** Lifecycle status of an Item, in canonical display order. Business states live in capability fields. */
+export const ITEM_STATUSES = [
+  'backlog',
+  'todo',
+  'in_progress',
+  'in_review',
+  'done',
+  'canceled',
+  'duplicate',
+] as const
 
 /** One lifecycle status value. */
 export type ItemStatus = (typeof ITEM_STATUSES)[number]
 
-/** Allowed lifecycle transitions. */
+/** Allowed lifecycle transitions; same-status updates are no-ops and unlisted targets are rejected. */
 export const ALLOWED_TRANSITIONS: Readonly<Record<ItemStatus, readonly ItemStatus[]>> = {
-  open: ['in_progress', 'canceled'],
-  in_progress: ['done', 'canceled'],
-  done: ['in_progress'],
-  canceled: ['open'],
+  backlog: ['todo', 'in_progress', 'canceled', 'duplicate'],
+  todo: ['backlog', 'in_progress', 'canceled', 'duplicate'],
+  in_progress: ['todo', 'in_review', 'done', 'canceled', 'duplicate'],
+  in_review: ['todo', 'in_progress', 'done', 'canceled', 'duplicate'],
+  done: ['todo', 'in_progress'],
+  canceled: ['backlog', 'todo'],
+  duplicate: ['todo'],
 }
 
 /** Who performed a write: `bot:<id>`, `user:<id>`, or `system`. */

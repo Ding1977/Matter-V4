@@ -41,7 +41,7 @@ describe('FilterPanel', () => {
 
     const oneCondition: ViewFilter = {
       logic: 'or',
-      conditions: [{ path: 'status', op: 'eq', value: 'open' }],
+      conditions: [{ path: 'status', op: 'eq', value: 'todo' }],
     }
     await mounted.render(createElement(FilterPanel, { filter: oneCondition, fields, onChange, t }))
     await click(byText(mounted.container, 'button', en['filter.clear']))
@@ -66,7 +66,7 @@ describe('FilterPanel', () => {
     await click(byText(document.body, '[role="menuitem"]', en['field.status']))
     expect(onChange).toHaveBeenLastCalledWith({
       logic: 'and',
-      conditions: [{ path: 'status', op: 'eq', value: 'open' }],
+      conditions: [{ path: 'status', op: 'eq', value: 'backlog' }],
     })
 
     await mounted.render(createElement(FilterPanel, { filter: oneCondition, fields, onChange, t }))
@@ -74,7 +74,7 @@ describe('FilterPanel', () => {
     await click(byText(document.body, '[role="menuitem"]', en['filter.op.ne']))
     expect(onChange).toHaveBeenLastCalledWith({
       logic: 'or',
-      conditions: [{ path: 'status', op: 'ne', value: 'open' }],
+      conditions: [{ path: 'status', op: 'ne', value: 'todo' }],
     })
 
     await mounted.render(createElement(FilterPanel, { filter: oneCondition, fields, onChange, t }))
@@ -82,7 +82,7 @@ describe('FilterPanel', () => {
     await click(byText(document.body, '[role="menuitem"]', en['filter.logic_and']))
     expect(onChange).toHaveBeenLastCalledWith({
       logic: 'and',
-      conditions: [{ path: 'status', op: 'eq', value: 'open' }],
+      conditions: [{ path: 'status', op: 'eq', value: 'todo' }],
     })
 
     await mounted.render(createElement(FilterPanel, { filter: oneCondition, fields, onChange, t }))

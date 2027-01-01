@@ -77,7 +77,7 @@ export class ItemService {
     }
 
     const title = this.checkTitle(input.title)
-    const status: ItemStatus = input.status ?? 'open'
+    const status: ItemStatus = input.status ?? 'todo'
     if (!ITEM_STATUSES.includes(status)) {
       throw new ItemError('item/invalid', { field: 'status', reason: `unknown status ${String(status)}` })
     }
@@ -355,7 +355,7 @@ export class ItemService {
   private createSignature(input: CreateInput): string {
     return stableStringify({
       title: input.title,
-      status: input.status ?? 'open',
+      status: input.status ?? 'todo',
       parentId: input.parentId ?? null,
       capabilities: input.capabilities ?? [],
       fields: input.fields ?? {},

@@ -11,6 +11,7 @@ import type {
   RunPage,
   RunQuery,
 } from '@matter/bot'
+import { ALLOWED_TRANSITIONS, ITEM_STATUSES } from '@matter/item'
 import type {
   AttachInput,
   CapabilityDescriptor,
@@ -80,6 +81,8 @@ export type {
   RunSucceededPayload,
   RunEscalatedPayload,
 } from '@matter/bot'
+
+export { ALLOWED_TRANSITIONS, ITEM_STATUSES }
 
 export type {
   Item,

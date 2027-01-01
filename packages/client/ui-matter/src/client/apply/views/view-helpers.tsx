@@ -48,7 +48,7 @@ export interface CapabilityFieldOption {
 }
 
 /**
- * Whether a raw group key is one of the four lifecycle statuses.
+ * Whether a raw group key is one of the seven lifecycle statuses.
  * @param value - raw group key.
  * @returns true when the key names an Item status.
  */
@@ -63,10 +63,13 @@ export function isItemStatus(value: string): value is ItemStatus {
  * @returns localized status label.
  */
 export function statusLabel(t: Translate, status: ItemStatus): string {
-  if (status === 'open') return t('status.open')
+  if (status === 'backlog') return t('status.backlog')
+  if (status === 'todo') return t('status.todo')
   if (status === 'in_progress') return t('status.in_progress')
+  if (status === 'in_review') return t('status.in_review')
   if (status === 'done') return t('status.done')
-  return t('status.canceled')
+  if (status === 'canceled') return t('status.canceled')
+  return t('status.duplicate')
 }
 
 /**
@@ -76,7 +79,9 @@ export function statusLabel(t: Translate, status: ItemStatus): string {
  */
 export function statusDotState(status: ItemStatus): StateDotState {
   if (status === 'in_progress') return 'ongoing'
+  if (status === 'in_review') return 'warning'
   if (status === 'done') return 'done'
+  if (status === 'canceled') return 'error'
   return 'idle'
 }
 

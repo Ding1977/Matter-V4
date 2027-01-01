@@ -60,7 +60,7 @@ export const acceptanceCapability: Capability = {
   version: 1,
 }
 
-/** Derived completion ratio computed from child Item statuses. */
+/** Derived completion ratio: only `done` children count as done; every child status counts in `total`. */
 export const progressCapability: Capability = {
   id: 'progress',
   label: 'Progress',

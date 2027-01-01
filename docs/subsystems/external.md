@@ -23,7 +23,7 @@
 ### 服务、纯函数与错误
 
 - `ExecutorService`：`createExecutor(input)`（校验 name / type / description / endpoint，分配 `EXT-<n>`，写 `owner`）、`getExecutor`（不存在或格式非法返回 `null`）、`listExecutors`（`createdAt`、`id` 升序）。
-- `TaskService`：`dispatch(itemId, input, actor)`（校验 Item、执行体、同 Item 活跃任务与参数，写入 `dispatched` 任务、token 哈希与 `external/dispatched`，Item `open → in_progress`）、`getTask`（不存在或格式非法返回 `null`）、`listTasks`、`events`。
+- `TaskService`：`dispatch(itemId, input, actor)`（校验 Item、执行体、同 Item 活跃任务与参数，写入 `dispatched` 任务、token 哈希与 `external/dispatched`，Item `todo | backlog → in_progress`）、`getTask`（不存在或格式非法返回 `null`）、`listTasks`、`events`。
 - `ReceiptService`：`applyReceipt(token, input, { now? }?)`（token → 字段 → `taskId` 匹配 → `seq` 幂等 → 终态 / 逾期 / 转换合法性 → 原子写入 → Item 推进与升级）、`sweepOverdue(now?)`（扫描并标记逾期任务）。
 - `buildExternalEscalationDecision(item, task, reason)`：返回 `{ title, capabilities ['decision'], fields { kind: 'decision', prompt, options ['retry','cancel'], recommended: 'retry' }, actor: 'system' }`；无 `sessionId` 与 `parentId`。
 - token：`generateReceiptToken()` 生成 32 字节随机 base64url（43 字符）；`hashReceiptToken(token)` 返回 SHA-256 hex。
@@ -44,11 +44,11 @@
 ## 语义
 
 - **状态机**：活跃态（`dispatched` / `accepted` / `in_progress`）可跳级进入 `completed` / `rejected` / `failed`，`in_progress → in_progress` 允许进度更新；终态新 `seq` 抛 `external/task-closed`，活跃态回退抛 `external/transition-invalid` 且不更新 `lastReceiptSeq`。
-- **派单与 Item 推进**：`dispatch` 按 Item 存在、执行体存在、无活跃任务、参数合法顺序校验；`external/task-active` details 带 `{ itemId, taskId }`；`external/dispatched` 事件 payload 含 `actor`、`at`、`executorId`、`deadlineAt`、`instructions?`，不含 token；Item `open → in_progress` actor 为调用人；不修改 `assignment`、不创建 Run。
+- **派单与 Item 推进**：`dispatch` 按 Item 存在、执行体存在、无活跃任务、参数合法顺序校验；`external/task-active` details 带 `{ itemId, taskId }`；`external/dispatched` 事件 payload 含 `actor`、`at`、`executorId`、`deadlineAt`、`instructions?`，不含 token；Item `todo | backlog → in_progress` actor 为调用人，`in_review` / `done` / `canceled` / `duplicate` 派单只建任务不改状态；不修改 `assignment`、不创建 Run。
 - **回执幂等与乱序**：`seq <= task.lastReceiptSeq` 返回当前任务 no-op，不改状态、`lastReceiptSeq` 或事件流；更大 `seq` 回执 actor 固定 `external:<executorId>`；`summary` 截断到 4096 UTF-8 字节；`evidence` 仅 `completed` 允许且逐项校验 `kind` / `label` / `value`；未知字段拒绝 `external/invalid`；`taskId` 与 token 绑定不符抛 `external/token-mismatch`。
 - **逾期与回执前检查**：`deadlineAt <= now` 且任务活跃即逾期；回执到达时先转 `overdue` 并升级，再以 `external/task-closed`（details `status: 'overdue'`）拒绝；`sweepOverdue(now?)` 扫描所有活跃任务并标记逾期；逾期判定使用可注入时钟。
 - **升级**：`rejected` / `failed` / `overdue` 各触发一次 `decision` Item 创建（actor `system`、`options ['retry','cancel']`、`recommended 'retry'`、prompt 含 Item、结果、`taskId`、`executorId` 与摘要）；成功记 `escalationItemId` 并追加 `external/escalated`；失败在终态事件 payload 记 `escalationError`；已有 `escalationItemId` 不重复创建；`rejected` / `failed` / `overdue` 不改 Item 状态。
-- **完成推进**：`completed` 回执把 Item 从 `in_progress` 推进到 `done`（actor `external:<executorId>`）；Item 不在 `in_progress` 或不存在时不更新。
+- **完成推进**：`completed` 回执把 Item 从 `in_progress` 推进到 `done`（actor `external:<executorId>`）；Item 不在 `in_progress` 或不存在时不更新；升级 decision Item 默认 `todo`。
 - **原子与分页**：`insertTask` / `putTask` 先校验目标 ids 与 `updatedAt` 再原子写任务与事件，失败不追加事件；`listTasks` 按 `createdAt`、`id` 降序，游标为 base64url JSON；`readEvents` 按 `seq` 升序，`since` 取 `seq > since`，`next` 为末条 `seq`；token 哈希索引拒绝重复哈希。
 
 ## 已知限制
