@@ -169,7 +169,7 @@ describe('MatterMainPage', () => {
     await mounted.unmount()
   })
 
-  it('shows the empty state and creates an item from the create action', async () => {
+  it('shows the empty state and creates an item from the dialog', async () => {
     const client = makeClient([])
     const createSpy = vi.spyOn(client, 'create')
     const mounted = await mount(createElement(MatterMainPage, {
@@ -181,11 +181,23 @@ describe('MatterMainPage', () => {
     expect(mounted.container.querySelector('[data-matter-state="empty"]')).not.toBeNull()
     expect(mounted.container.textContent).toContain(en['state.empty_title'])
     await click(byText(mounted.container, 'button', en['toolbar.create']))
+    const dialog = document.body.querySelector('[role="dialog"]')
+    expect(dialog).not.toBeNull()
+    const input = dialog?.querySelector('input[aria-label="Title"]') as HTMLInputElement
+    expect(document.activeElement).toBe(input)
+    await type(input, 'New A')
+    await click(byText(dialog, 'button', en['list.create_submit']))
+    await flush()
     await flush()
     expect(createSpy).toHaveBeenCalledWith(expect.objectContaining({
-      title: en['toolbar.create_title'],
+      title: 'New A',
+      status: 'todo',
+      actor: 'user:local',
+      requestId: expect.any(String),
     }))
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
     expect(mounted.container.querySelectorAll('[data-matter-row]')).toHaveLength(1)
+    expect(mounted.container.querySelector('[data-matter-row]')?.getAttribute('data-selected')).toBe('true')
     await mounted.unmount()
   })
 
@@ -199,13 +211,15 @@ describe('MatterMainPage', () => {
     }))
     await flush()
     const callsBefore = listSpy.mock.calls.length
+    await click(mounted.container.querySelector('button[aria-label="Search items"]'))
+    await flush()
     await type(mounted.container.querySelector('[data-search-field] input'), 'zzzz')
     expect(mounted.container.querySelector('[data-matter-state="empty"]')).not.toBeNull()
     expect(mounted.container.textContent).toContain(en['state.empty_filtered_title'])
     expect(listSpy).toHaveBeenCalledTimes(callsBefore)
     await click(byText(mounted.container, 'button', en['state.clear_filter']))
     expect(mounted.container.querySelectorAll('[data-matter-row]')).toHaveLength(4)
-    expect(mounted.container.querySelector('[data-search-field] input')?.getAttribute('value')).toBe('')
+    expect((mounted.container.querySelector('[data-search-field] input') as HTMLInputElement).value).toBe('')
     await mounted.unmount()
   })
 
@@ -227,6 +241,7 @@ describe('MatterMainPage', () => {
     expect(mounted.container.querySelector('button[aria-label="Filter · 1"]')).not.toBeNull()
     const valueInput = dialog?.querySelector('input[aria-label="Value"]') as HTMLInputElement | null
     await type(valueInput, 'SSE')
+    await flush()
     expect(mounted.container.querySelectorAll('[data-matter-row]')).toHaveLength(1)
     expect(mounted.container.querySelector('[data-matter-row]')?.getAttribute('data-matter-row')).toBe('ITM-12')
     await pressKey(document, 'Escape')
@@ -252,15 +267,12 @@ describe('MatterMainPage', () => {
     await click(byText(document.body, '[role="menuitem"]', en['display.group_none']))
     expect(mounted.container.querySelector('[data-matter-group]')).toBeNull()
 
-    await click(dialog?.querySelector('button[role="switch"]'))
+    await click(dialog?.querySelector('button[aria-label="Compact mode"]'))
     expect(mounted.container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('compact')
 
     await click(byText(dialog, 'button', en['display.reset']))
     expect(mounted.container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('normal')
     expect(mounted.container.querySelector('[data-matter-group="todo"]')).not.toBeNull()
-
-    await click(mounted.container.querySelector('button[aria-label="Compact mode"]'))
-    expect(mounted.container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('compact')
 
     await pointerDown(document.body)
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()

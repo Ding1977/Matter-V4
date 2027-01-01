@@ -202,4 +202,9 @@
     width: 36px;
     height: 36px;
   }
+
+  .footerBtn.footerBtn,
+  .resetBtn.resetBtn {
+    height: 36px;
+  }
 }

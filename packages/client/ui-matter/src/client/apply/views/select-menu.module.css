@@ -21,6 +21,13 @@
   outline-offset: -2px;
 }
 
+.triggerIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
 .triggerLabel {
   flex: 1 1 auto;
   min-width: 0;

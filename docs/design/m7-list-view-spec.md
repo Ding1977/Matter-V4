@@ -320,6 +320,7 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 | `list.create_cancel` | Cancel | 取消 |
 | `list.create_pending` | Creating… | 创建中… |
 | `list.create_title_required` | Title cannot be empty | 标题不能为空 |
+| `list.create_title_too_long` | Title must be at most 500 characters | 标题不能超过 500 个字符 |
 | `list.rename_label` | Rename item | 重命名条目 |
 | `list.status_menu_label` | Change status | 更改状态 |
 | `list.status_button_label` | Change status: {status} | 更改状态：{status} |
@@ -329,6 +330,9 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 | `list.created_hidden` | Created {id}; hidden by current filters | 已创建 {id}，当前筛选下不可见 |
 | `list.conflict_error` | Item changed elsewhere; loaded the latest version, try again | 条目已在别处更新，已载入最新版本，请重试 |
 | `list.save_error` | Could not save | 保存失败 |
+| `list.error_denied` | You do not have permission to change items | 没有权限修改条目 |
+| `list.error_not_found` | Item no longer exists | 条目已不存在 |
+| `display.show_empty_groups` | Show empty groups | 显示空分组 |
 | `field.assignee` | Assignee | 负责人 |
 | `field.schedule` | Schedule | 排期 |
 | `field.progress` | Progress | 进度 |

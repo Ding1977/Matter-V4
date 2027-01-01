@@ -20,6 +20,8 @@ export interface SelectMenuOption {
   readonly value: string
   /** Localized label shown in the trigger and menu row. */
   readonly label: string
+  /** Optional leading glyph shown in the trigger and menu row. */
+  readonly icon?: ReactNode
   /** Whether the option refuses selection. */
   readonly disabled?: boolean
 }
@@ -61,6 +63,7 @@ export function SelectMenu({
   const items: MenuEntry[] = options.map(option => ({
     id: option.value,
     label: option.label,
+    ...(option.icon === undefined ? {} : { icon: option.icon }),
     ...(option.disabled === true ? { disabled: true } : {}),
   }))
   const anchor = (
@@ -75,6 +78,7 @@ export function SelectMenu({
       disabled={disabled}
       onClick={() => { setOpen(currentOpen => !currentOpen) }}
     >
+      {current?.icon === undefined ? null : <span className={css.triggerIcon}>{current.icon}</span>}
       <span className={css.triggerLabel}>{current?.label ?? ''}</span>
       <span className={css.chevron}><IconChevronDownOutlineRegular size={14} /></span>
     </Button>

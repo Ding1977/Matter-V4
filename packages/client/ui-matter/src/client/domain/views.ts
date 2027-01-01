@@ -4,8 +4,18 @@
  * later feed slot components.
  */
 import { ITEM_STATUSES } from '../contract/index.ts'
-import type { CapabilityDescriptor, Item, ItemStatus, OrderKey, ViewGroupBy } from '../contract/index.ts'
+import type {
+  CapabilityDescriptor,
+  Item,
+  ItemStatus,
+  ItemView,
+  ListPropertyId,
+  OrderKey,
+  ViewGroupBy,
+} from '../contract/index.ts'
 import {
+  DEFAULT_LIST_PROPERTIES,
+  LIST_PROPERTY_ORDER,
   formatFieldValue,
   groupItems,
   readItemField,
@@ -15,6 +25,17 @@ import {
 
 const BOARD_STATUSES: readonly ItemStatus[] = ITEM_STATUSES
 
+/** Color tokens for the seven status glyphs. */
+export const STATUS_GLYPH_COLOR: Readonly<Record<ItemStatus, string>> = {
+  backlog: 'var(--dsw-alias-label-secondary)',
+  todo: 'var(--dsw-alias-state-done-primary)',
+  in_progress: 'var(--dsw-alias-state-business-primary)',
+  in_review: 'var(--dsw-alias-state-warn-primary)',
+  done: 'var(--dsw-alias-state-success-primary)',
+  canceled: 'var(--dsw-alias-state-error-primary)',
+  duplicate: 'var(--dsw-alias-label-tertiary)',
+}
+
 /** One row in the list view. */
 export interface ListRowViewModel {
   /** Item id. */
@@ -23,8 +44,16 @@ export interface ListRowViewModel {
   readonly title: string
   /** Item lifecycle status. */
   readonly status: ItemStatus
-  /** Last update time, present when `includeUpdatedAt` is true. */
+  /** Raw assignee Bot id when visible and assigned. */
+  readonly assignee?: string
+  /** Formatted schedule range `MM-DD – MM-DD` when visible and scheduled. */
+  readonly schedule?: string
+  /** Formatted progress `done/total` when visible and computable. */
+  readonly progress?: string
+  /** Last update timestamp when visible. */
   readonly updatedAt?: number
+  /** Creation timestamp when visible. */
+  readonly createdAt?: number
 }
 
 /** One group of list rows. */
@@ -47,8 +76,8 @@ export interface ListViewModel {
 
 /** Options for {@link toListViewModel}. */
 export interface ListViewModelOptions {
-  /** Include `updatedAt` on each row for row metadata. */
-  readonly includeUpdatedAt?: boolean
+  /** Visible trailing metadata ids in fixed order; defaults to the list defaults. */
+  readonly listProperties?: readonly ListPropertyId[]
   /** Group rows by status or a capability field; `none` or omitted keeps a flat list. */
   readonly groupBy?: ViewGroupBy
   /** Include empty status columns or descriptor enum values when grouping. */
@@ -91,13 +120,77 @@ export interface TableViewModelOptions {
   readonly sort?: OrderKey
 }
 
-function listRowOf(item: Item, includeUpdatedAt: boolean): ListRowViewModel {
-  return {
-    id: item.id,
-    title: item.title,
-    status: item.status,
-    ...(includeUpdatedAt ? { updatedAt: item.updatedAt } : {}),
+function shortMonthDay(timestamp: number): string {
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return ''
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0')
+  const day = String(date.getUTCDate()).padStart(2, '0')
+  return `${month}-${day}`
+}
+
+function readAssignee(item: Item): string | undefined {
+  const value = item.fields.assignment?.assignee
+  return typeof value === 'string' && value !== '' ? value : undefined
+}
+
+function scheduleMonthDay(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value === '') return undefined
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return undefined
+  return shortMonthDay(date.getTime())
+}
+
+function readSchedule(item: Item): string | undefined {
+  const start = scheduleMonthDay(item.fields.schedule?.start)
+  const end = scheduleMonthDay(item.fields.schedule?.end)
+  if (start === undefined && end === undefined) return undefined
+  if (start === undefined) return end
+  if (end === undefined) return start
+  return `${start} – ${end}`
+}
+
+function readProgress(item: ItemView): string | undefined {
+  const raw = item.derived?.progress
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const done = (raw as Record<string, unknown>).done
+  const total = (raw as Record<string, unknown>).total
+  if (typeof done !== 'number' || typeof total !== 'number' || total === 0) return undefined
+  return `${String(done)}/${String(total)}`
+}
+
+/**
+ * Read one list row metadata value as display text: raw assignee id, schedule
+ * `MM-DD – MM-DD` in UTC, progress `done/total`, or `MM-DD` timestamp.
+ */
+export function readListProperty(item: ItemView, property: ListPropertyId): string | undefined {
+  if (property === 'assignee') return readAssignee(item)
+  if (property === 'schedule') return readSchedule(item)
+  if (property === 'progress') return readProgress(item)
+  if (property === 'updatedAt') return shortMonthDay(item.updatedAt)
+  return shortMonthDay(item.createdAt)
+}
+
+function listRowOf(item: ItemView, properties: readonly ListPropertyId[]): ListRowViewModel {
+  const row: {
+    id: string
+    title: string
+    status: ItemStatus
+    assignee?: string
+    schedule?: string
+    progress?: string
+    updatedAt?: number
+    createdAt?: number
+  } = { id: item.id, title: item.title, status: item.status }
+  for (const property of LIST_PROPERTY_ORDER) {
+    if (!properties.includes(property)) continue
+    if (property === 'updatedAt') row.updatedAt = item.updatedAt
+    else if (property === 'createdAt') row.createdAt = item.createdAt
+    else {
+      const value = readListProperty(item, property)
+      if (value !== undefined) row[property] = value
+    }
   }
+  return row
 }
 
 /**
@@ -105,11 +198,11 @@ function listRowOf(item: Item, includeUpdatedAt: boolean): ListRowViewModel {
  * grouping by status or a capability field.
  */
 export function toListViewModel(
-  items: readonly Item[],
+  items: readonly ItemView[],
   options: ListViewModelOptions = {},
 ): ListViewModel {
-  const includeUpdatedAt = options.includeUpdatedAt === true
-  const rows = items.map(item => listRowOf(item, includeUpdatedAt))
+  const properties = options.listProperties ?? DEFAULT_LIST_PROPERTIES
+  const rows = items.map(item => listRowOf(item, properties))
   const groupBy = options.groupBy
   if (groupBy === undefined || groupBy === 'none') return { rows }
   const groups = groupItems(items, groupBy, {
@@ -118,7 +211,7 @@ export function toListViewModel(
   }).map(group => ({
     key: group.key,
     label: group.label,
-    rows: group.items.map(item => listRowOf(item, includeUpdatedAt)),
+    rows: group.items.map(item => listRowOf(item as ItemView, properties)),
   }))
   return { rows, groups }
 }

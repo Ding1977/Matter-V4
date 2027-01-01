@@ -32,7 +32,7 @@ export interface StateBoxProps {
   readonly t: Translate
 }
 
-const SKELETON_WIDTHS = ['wide', 'medium', 'short'] as const
+const SKELETON_WIDTHS = [42, 56, 34, 48, 38] as const
 
 /**
  * Render one loading, empty, or error state.
@@ -54,11 +54,11 @@ export function StateBox({
       <div className={clsx(css.state, page && css.page)} data-matter-state="loading" role="status" aria-live="polite">
         <span className={css.srOnly}>{t('state.loading')}</span>
         <div className={css.skeleton} aria-hidden="true">
-          {SKELETON_WIDTHS.map(width => (
-            <div key={width} className={clsx(css.skeletonRow, compact && css.skeletonRowCompact)}>
+          {SKELETON_WIDTHS.map((width, index) => (
+            <div key={index} className={clsx(css.skeletonRow, compact && css.skeletonRowCompact)}>
               <span className={css.skeletonMark} />
               <span className={css.skeletonId} />
-              <span className={clsx(css.skeletonTitle, width === 'wide' ? css.skeletonTitleWide : width === 'medium' ? css.skeletonTitleMedium : css.skeletonTitleShort)} />
+              <span className={css.skeletonTitle} style={{ width: width + '%' }} />
               <span className={css.skeletonMeta} />
             </div>
           ))}

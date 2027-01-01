@@ -6,8 +6,9 @@ import { createTranslator, en } from '../src/client/apply/locale.ts'
 import { BoardView } from '../src/client/apply/views/BoardView.tsx'
 import { ListView } from '../src/client/apply/views/ListView.tsx'
 import { StateBox } from '../src/client/apply/views/StateBox.tsx'
+import { StatusGlyph } from '../src/client/apply/views/StatusGlyph.tsx'
 import { TableView } from '../src/client/apply/views/TableView.tsx'
-import { createDefaultViewState } from '../src/client/domain/index.ts'
+import { STATUS_GLYPH_COLOR, STATUS_GROUP_ORDER, createDefaultViewState } from '../src/client/domain/index.ts'
 import type { MatterViewState, ViewGroupBy } from '../src/client/contract/index.ts'
 import { byText, click, mount } from './component-harness.tsx'
 import { TEST_CAPABILITIES, TEST_ITEMS } from './fixtures.tsx'
@@ -198,6 +199,20 @@ describe('BoardView', () => {
     expect(columns[1]?.textContent).toContain(en['board.empty_column'])
     expect(columns[3]?.querySelector('[data-matter-card="ITM-10"]')).not.toBeNull()
     await mounted.unmount()
+  })
+})
+
+describe('StatusGlyph', () => {
+  it('renders seven distinct 14px glyphs with token colors', () => {
+    const markup = STATUS_GROUP_ORDER.map(status => renderToStaticMarkup(createElement(StatusGlyph, { status })))
+    expect(new Set(markup).size).toBe(7)
+    for (const [index, status] of STATUS_GROUP_ORDER.entries()) {
+      const html = markup[index] ?? ''
+      expect(html).toContain('width="14"')
+      expect(html).toContain('height="14"')
+      expect(html).toContain(STATUS_GLYPH_COLOR[status])
+      expect(html).toContain('aria-hidden="true"')
+    }
   })
 })
 

@@ -1,28 +1,27 @@
 /**
- * Main Matter panel: header with title, subtitle, create action, and a
- * seven-segment view switcher; toolbar with search, filter, display, density,
- * and create actions; list, table, board, progress, calendar, card, and map
- * views over the same fetched items; session-local view state; and loading,
- * empty, and error states. The remote ItemClient is created on demand when no
- * client prop is supplied; tests inject a mock client.
+ * Main Matter panel: header with title, subtitle, and a seven-segment view
+ * switcher; toolbar with count, search, filter, display, refresh, and create
+ * actions; list, table, board, progress, calendar, card, and map views over
+ * the same fetched items; persisted view state (localStorage v2); create-item
+ * dialog, inline status/title writes, refresh with silent error bar; and
+ * loading, empty, filtered-empty, and error states.
  *
  * @module @matter/ui-matter/client/apply/views/MatterMainPage
  */
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
-import {
-  Button,
-  IconPlusOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   CapabilityDescriptor,
   Item,
   ItemClient,
+  ItemStatus,
+  ItemView,
   MatterViewKind,
   MatterViewState,
 } from '../../contract/index.ts'
@@ -39,6 +38,7 @@ import {
   switchView,
   toAvailableTableColumns,
   toItemQuery,
+  toggleCollapsedGroup,
   toggleSortDir,
   type ViewStateStorage,
 } from '../../domain/index.ts'
@@ -46,6 +46,7 @@ import { createTranslator, type Translate } from '../locale.ts'
 import { BoardView } from './BoardView.tsx'
 import { CalendarView } from './CalendarView.tsx'
 import { CardView } from './CardView.tsx'
+import { CreateItemDialog } from './CreateItemDialog.tsx'
 import { DocumentDetailPage } from './DocumentDetailPage.tsx'
 import { ListView } from './ListView.tsx'
 import { MapView, type MapViewportState } from './MapView.tsx'
@@ -69,6 +70,11 @@ export interface MatterMainPageProps {
   readonly storage?: ViewStateStorage
   /** Open one item by id; omitted syncs the `?item=` query parameter best-effort. */
   readonly onOpenItem?: (id: string) => void
+}
+
+interface CreateDialogState {
+  readonly requestId: string
+  readonly presetStatus?: ItemStatus
 }
 
 function resolveStorage(explicit: ViewStateStorage | undefined): ViewStateStorage | undefined {
@@ -122,6 +128,14 @@ function syncOpenedItemLocation(itemId: string | undefined): void {
   }
 }
 
+function errorCodeOf(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code?: unknown }).code
+    if (typeof code === 'string') return code
+  }
+  return ''
+}
+
 /**
  * Render the Matter main panel with the active view, toolbar, and states.
  * @param props - optional translator, Item client, view-state storage, and item opener.
@@ -147,9 +161,19 @@ export function MatterMainPage({
   const [mapViewport, setMapViewport] = useState<MapViewportState | undefined>(undefined)
   const [mapSelectedId, setMapSelectedId] = useState<string | undefined>(undefined)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [items, setItems] = useState<readonly Item[]>([])
+  const [items, setItems] = useState<readonly ItemView[]>([])
   const [capabilities, setCapabilities] = useState<readonly CapabilityDescriptor[]>([])
   const [reloadToken, setReloadToken] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshError, setRefreshError] = useState<string | undefined>(undefined)
+  const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
+  const [rowErrors, setRowErrors] = useState<Readonly<Record<string, string>>>({})
+  const [createDialog, setCreateDialog] = useState<CreateDialogState | null>(null)
+  const [createPending, setCreatePending] = useState(false)
+  const [createError, setCreateError] = useState<string | undefined>(undefined)
+  const skipFetchKeyRef = useRef<string | undefined>(undefined)
+  const pendingScrollIdRef = useRef<string | undefined>(undefined)
+  const rootRef = useRef<HTMLElement>(null)
   const client = providedClient ?? fallbackClient
 
   useEffect(() => {
@@ -164,8 +188,14 @@ export function MatterMainPage({
 
   useEffect(() => {
     if (client === undefined) return
+    if (skipFetchKeyRef.current === queryKey) {
+      skipFetchKeyRef.current = undefined
+      setStatus('ready')
+      return
+    }
     let cancelled = false
     setStatus('loading')
+    setRefreshError(undefined)
     const load = async (): Promise<void> => {
       try {
         const [capabilityList, result] = await Promise.all([
@@ -184,6 +214,17 @@ export function MatterMainPage({
     void load()
     return () => { cancelled = true }
   }, [client, queryKey, reloadToken])
+
+  useEffect(() => {
+    const id = pendingScrollIdRef.current
+    if (id === undefined) return
+    if (status !== 'ready') return
+    const row = rootRef.current?.querySelector<HTMLElement>('[data-matter-row="' + id + '"]')
+    if (row !== null && row !== undefined) {
+      if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' })
+      pendingScrollIdRef.current = undefined
+    }
+  }, [items, status])
 
   const visibleItems = useMemo(() => {
     const filtered = filterViewItems(items, viewState)
@@ -221,21 +262,171 @@ export function MatterMainPage({
     setReloadToken(value => value + 1)
   }
 
-  const handleCreate = (): void => {
-    if (client === undefined) return
-    const create = async (): Promise<void> => {
-      try {
-        await client.create({
-          title: t('toolbar.create_title'),
-          actor: LOCAL_ACTOR,
-          requestId: makeRequestId(),
-        })
-        setReloadToken(value => value + 1)
-      } catch (_error) {
-        setStatus('error')
+  const applyUpdatedItem = (updated: Item): void => {
+    setItems(current => current.map(item => {
+      if (item.id !== updated.id) return item
+      return item.derived === undefined ? updated : { ...updated, derived: item.derived }
+    }))
+  }
+
+  const syncFetchedItem = (fetched: ItemView): void => {
+    setItems(current => current.map(item => {
+      if (item.id !== fetched.id) return item
+      const derived = fetched.derived ?? item.derived
+      return derived === undefined ? fetched : { ...fetched, derived }
+    }))
+  }
+
+  const setRowError = (id: string, message: string | undefined): void => {
+    setRowErrors(current => {
+      if (message === undefined) {
+        if (!(id in current)) return current
+        const next = { ...current }
+        delete next[id]
+        return next
       }
+      return { ...current, [id]: message }
+    })
+  }
+
+  const refreshList = async (state: MatterViewState): Promise<void> => {
+    if (client === undefined) return
+    setRefreshing(true)
+    setRefreshError(undefined)
+    try {
+      const [capabilityList, result] = await Promise.all([
+        client.capabilities(),
+        client.list(toItemQuery(state)),
+      ])
+      setCapabilities(capabilityList)
+      setItems(result.items)
+      setStatus('ready')
+    } catch (_error) {
+      if (items.length > 0) setRefreshError(t('list.refresh_error'))
+      else setStatus('error')
+    } finally {
+      setRefreshing(false)
     }
-    void create()
+  }
+
+  const handleRefresh = (): void => {
+    if (refreshing) return
+    void refreshList(viewState)
+  }
+
+  const handleUpdateStatus = async (item: Item, target: ItemStatus): Promise<boolean> => {
+    if (client === undefined) return false
+    setRowError(item.id, undefined)
+    try {
+      const updated = await client.update(item.id, {
+        status: target,
+        expectedRev: item.rev,
+        actor: LOCAL_ACTOR,
+      })
+      applyUpdatedItem(updated)
+      return true
+    } catch (error) {
+      const code = errorCodeOf(error)
+      if (code === 'item/conflict' || code === 'item/transition-invalid') {
+        try {
+          const latest = await client.get(item.id, { include: ['progress'] })
+          if (latest !== undefined) syncFetchedItem(latest)
+        } catch (_ignored) {
+          // A failed resync leaves the row error and the current revision in place.
+        }
+        setRowError(item.id, t('list.conflict_error'))
+      } else if (code === 'remote-access/denied') {
+        setRowError(item.id, t('list.error_denied'))
+      } else if (code === 'item/not-found') {
+        setRowError(item.id, t('list.error_not_found'))
+        void refreshList(viewState)
+      } else {
+        setRowError(item.id, t('list.save_error'))
+      }
+      return false
+    }
+  }
+
+  const handleUpdateTitle = async (item: Item, title: string): Promise<boolean> => {
+    if (client === undefined) return false
+    setRowError(item.id, undefined)
+    try {
+      const updated = await client.update(item.id, {
+        title,
+        expectedRev: item.rev,
+        actor: LOCAL_ACTOR,
+      })
+      applyUpdatedItem(updated)
+      return true
+    } catch (error) {
+      const code = errorCodeOf(error)
+      if (code === 'item/conflict') {
+        try {
+          const latest = await client.get(item.id, { include: ['progress'] })
+          if (latest !== undefined) syncFetchedItem(latest)
+        } catch (_ignored) {
+          // A failed resync leaves the draft and row error in place.
+        }
+        setRowError(item.id, t('list.conflict_error'))
+      } else if (code === 'remote-access/denied') {
+        setRowError(item.id, t('list.error_denied'))
+      } else if (code === 'item/not-found') {
+        setRowError(item.id, t('list.error_not_found'))
+        void refreshList(viewState)
+      } else {
+        setRowError(item.id, t('list.save_error'))
+      }
+      return false
+    }
+  }
+
+  const handleOpenCreate = (presetStatus?: ItemStatus): void => {
+    setCreateError(undefined)
+    setCreatePending(false)
+    setCreateDialog({
+      requestId: makeRequestId(),
+      ...(presetStatus === undefined ? {} : { presetStatus }),
+    })
+  }
+
+  const handleCloseCreate = (): void => {
+    if (createPending) return
+    setCreateDialog(null)
+    setCreateError(undefined)
+  }
+
+  const handleCreateSubmit = async (input: { readonly title: string; readonly status: ItemStatus }): Promise<void> => {
+    if (client === undefined || createDialog === null || createPending) return
+    setCreatePending(true)
+    setCreateError(undefined)
+    const state = viewState
+    try {
+      const created = await client.create({
+        title: input.title,
+        status: input.status,
+        actor: LOCAL_ACTOR,
+        requestId: createDialog.requestId,
+      })
+      const hidden = filterViewItems([created], state).length === 0
+      const nextState = hidden ? setSearchQuery(clearFilter(state), '') : state
+      const nextKey = JSON.stringify(toItemQuery(nextState))
+      const currentKey = JSON.stringify(toItemQuery(state))
+      if (hidden && nextKey !== currentKey) skipFetchKeyRef.current = nextKey
+      const result = await client.list(toItemQuery(nextState))
+      setItems(result.items)
+      if (hidden) setViewState(nextState)
+      setSelectedId(created.id)
+      pendingScrollIdRef.current = created.id
+      setCreateDialog(null)
+      setCreatePending(false)
+      setCreateError(undefined)
+    } catch (error) {
+      const code = errorCodeOf(error)
+      if (code === 'remote-access/denied') setCreateError(t('list.error_denied'))
+      else if (code === 'item/conflict') setCreateError(t('list.conflict_error'))
+      else setCreateError(t('list.save_error'))
+      setCreatePending(false)
+    }
   }
 
   const handleOpenItem = (id: string): void => {
@@ -278,6 +469,19 @@ export function MatterMainPage({
         />
       )
     }
+    if (items.length === 0) {
+      return (
+        <StateBox
+          kind="empty"
+          page
+          t={t}
+          title={t('state.empty_title')}
+          description={t('state.empty_description')}
+          actionLabel={t('toolbar.create')}
+          onAction={() => { handleOpenCreate() }}
+        />
+      )
+    }
     if (visibleItems.length === 0) {
       if (hasActiveFilter) {
         return (
@@ -292,15 +496,6 @@ export function MatterMainPage({
           />
         )
       }
-      return (
-        <StateBox
-          kind="empty"
-          page
-          t={t}
-          title={t('state.empty_title')}
-          description={t('state.empty_description')}
-        />
-      )
     }
     if (viewState.view === 'table') {
       return (
@@ -383,6 +578,17 @@ export function MatterMainPage({
         viewState={viewState}
         descriptors={capabilities}
         onOpenItem={handleOpenItem}
+        selectedId={selectedId}
+        busy={refreshing}
+        rowErrors={rowErrors}
+        onUpdateStatus={handleUpdateStatus}
+        onUpdateTitle={handleUpdateTitle}
+        onToggleGroup={(key) => {
+          setViewState(current => toggleCollapsedGroup(current, key))
+        }}
+        onCreateInGroup={(presetStatus) => {
+          handleOpenCreate(presetStatus)
+        }}
         t={t}
       />
     )
@@ -400,26 +606,13 @@ export function MatterMainPage({
   }
 
   return (
-    <main className={css.root} data-matter-main="items">
+    <main ref={rootRef} className={css.root} data-matter-main="items">
       <div className={css.frame}>
         <header className={css.header}>
           <div className={css.headerBar}>
             <div className={css.heading}>
               <h1 className={css.title}>{t('panel.title')}</h1>
               <p className={css.intro}>{t('panel.description')}</p>
-            </div>
-            <div className={css.headerActions}>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                className={css.createBtn}
-                icon={<IconPlusOutlineRegular size={14} />}
-                disabled={client === undefined}
-                onClick={handleCreate}
-              >
-                {t('toolbar.create')}
-              </Button>
             </div>
             <div className={css.tabsWrap} data-view-tabs="">
               <div
@@ -454,9 +647,21 @@ export function MatterMainPage({
           availableColumns={availableColumns}
           capabilities={capabilities}
           onViewStateChange={setViewState}
-          onCreate={handleCreate}
+          onCreate={() => { handleOpenCreate() }}
+          onRefresh={handleRefresh}
+          refreshing={refreshing}
           t={t}
         />
+        {refreshError !== undefined
+          ? (
+            <div className={css.refreshError} role="alert">
+              <span>{refreshError}</span>
+              <button type="button" className={css.retryBtn} onClick={handleRefresh}>
+                {t('state.retry')}
+              </button>
+            </div>
+          )
+          : null}
         <section
           className={css.body}
           id="matter-view-panel"
@@ -466,6 +671,19 @@ export function MatterMainPage({
           {renderBody()}
         </section>
       </div>
+      {createDialog !== null
+        ? (
+          <CreateItemDialog
+            open
+            presetStatus={createDialog.presetStatus}
+            pending={createPending}
+            error={createError}
+            onSubmit={(input) => { void handleCreateSubmit(input) }}
+            onClose={handleCloseCreate}
+            t={t}
+          />
+        )
+        : null}
     </main>
   )
 }

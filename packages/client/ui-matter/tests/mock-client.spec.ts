@@ -16,13 +16,25 @@ import {
 } from '../src/client/domain/index.ts'
 
 describe('createMockItemClient', () => {
-  it('seeds three sample Items with a parent and two children', async () => {
+  it('seeds seven sample Items covering all statuses, assignment, schedule, and progress', async () => {
     const client = createMockItemClient()
-    const result = await client.list()
-    expect(result.items).toHaveLength(3)
+    const result = await client.list({ include: ['progress'] })
+    expect(result.items).toHaveLength(7)
+    expect(new Set(result.items.map(item => item.status))).toEqual(new Set([
+      'backlog',
+      'todo',
+      'in_progress',
+      'in_review',
+      'done',
+      'canceled',
+      'duplicate',
+    ]))
     const parent = result.items.find(item => item.id === 'ITM-1')
     expect(parent?.capabilities).toContain('children')
     expect(parent?.capabilities).toContain('milestone')
+    expect(parent?.capabilities).toContain('schedule')
+    expect(parent?.fields.schedule).toEqual({ start: '2027-01-02', end: '2027-01-08' })
+    expect(parent?.derived?.progress).toEqual({ done: 1, total: 2, ratio: 0.5 })
     const children = result.items.filter(item => item.parentId === 'ITM-1')
     expect(children).toHaveLength(2)
     expect(children.some(child => child.status === 'done')).toBe(true)
@@ -72,13 +84,24 @@ describe('createMockItemClient', () => {
     expect(single?.derived?.progress).toEqual({ done: 1, total: 2, ratio: 0.5 })
   })
 
-  it('filters list by parentId, status, and capability', async () => {
+  it('filters list by parentId, status, capability, where, and orderBy', async () => {
     const client = createMockItemClient()
-    expect((await client.list({ parentId: null })).items.map(item => item.id)).toEqual(['ITM-1'])
-    expect((await client.list({ parentId: 'ITM-1' })).items).toHaveLength(2)
+    expect((await client.list({ parentId: null })).items.map(item => item.id))
+      .toEqual(['ITM-1', 'ITM-4', 'ITM-5', 'ITM-6', 'ITM-7'])
+    expect((await client.list({ parentId: 'ITM-1' })).items.map(item => item.id)).toEqual(['ITM-2', 'ITM-3'])
     expect((await client.list({ status: 'done' })).items.map(item => item.id)).toEqual(['ITM-2'])
     expect((await client.list({ capability: ['children', 'milestone'] })).items.map(item => item.id))
       .toEqual(['ITM-1'])
+    expect((await client.list({
+      where: [
+        { path: 'status', op: 'in', value: ['todo', 'in_review'] },
+        { path: 'schedule.end', op: 'gte', value: '2027-01-15' },
+      ],
+    })).items.map(item => item.id)).toEqual(['ITM-5'])
+    expect((await client.list({ orderBy: [{ path: 'title', dir: 'asc' }] })).items[0]?.title).toBe('Client shell')
+    expect((await client.list({ orderBy: [{ path: 'status', dir: 'asc' }] })).items
+      .map(item => item.id))
+      .toEqual(['ITM-4', 'ITM-6', 'ITM-2', 'ITM-7', 'ITM-1', 'ITM-5', 'ITM-3'])
   })
 
   it('supports create, update, attach, setFields, and detach', async () => {
@@ -89,7 +112,7 @@ describe('createMockItemClient', () => {
       fields: { milestone: { title: 'Launch' } },
       actor: 'system',
     })
-    expect(created.id).toBe('ITM-4')
+    expect(created.id).toBe('ITM-8')
     expect(created.status).toBe('todo')
     expect(created.rev).toBe(1)
 
@@ -139,13 +162,70 @@ describe('createMockItemClient', () => {
 })
 
 describe('createMockItemClient construction and views', () => {
-  it('breaks createdAt ties by id when listing', async () => {
+  it('breaks createdAt ties by id when listing and supports multi-key orderBy', async () => {
     const items: Item[] = [
       { id: 'ITM-B', title: 'B', status: 'todo', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
       { id: 'ITM-A', title: 'A', status: 'todo', rev: 1, createdAt: 5, updatedAt: 5, parentId: null, capabilities: [], fields: {} },
     ]
     const client = createMockItemClient({ items })
     expect((await client.list()).items.map(item => item.id)).toEqual(['ITM-A', 'ITM-B'])
+    expect((await client.list({
+      orderBy: [{ path: 'createdAt', dir: 'asc' }, { path: 'title', dir: 'desc' }],
+    })).items.map(item => item.id)).toEqual(['ITM-B', 'ITM-A'])
+  })
+
+  it('orders equal and missing sort values deterministically by id', async () => {
+    const make = (id: string, start?: string): Item => ({
+      id,
+      title: id,
+      status: 'todo',
+      rev: 1,
+      createdAt: 1,
+      updatedAt: 1,
+      parentId: null,
+      capabilities: start === undefined ? [] : ['schedule'],
+      fields: start === undefined ? {} : { schedule: { start } },
+    })
+    const client = createMockItemClient({
+      items: [make('ITM-B', '2027-01-01'), make('ITM-A'), make('ITM-C', '2027-01-01'), make('ITM-D', '2026-12-01'), make('ITM-E')],
+    })
+    expect((await client.list({ orderBy: [{ path: 'schedule.start', dir: 'asc' }] })).items.map(item => item.id))
+      .toEqual(['ITM-D', 'ITM-B', 'ITM-C', 'ITM-A', 'ITM-E'])
+    expect((await client.list({ orderBy: [{ path: 'status', dir: 'desc' }] })).items.map(item => item.id))
+      .toEqual(['ITM-A', 'ITM-B', 'ITM-C', 'ITM-D', 'ITM-E'])
+  })
+
+  it('replays idempotent creates by requestId and rejects mismatched reuse', async () => {
+    const client = createMockItemClient({ items: [] })
+    const first = await client.create({ title: 'A', actor: 'system', requestId: 'req-1' })
+    const second = await client.create({ title: 'A', actor: 'system', requestId: 'req-1' })
+    expect(second.id).toBe(first.id)
+    expect((await client.list()).items).toHaveLength(1)
+    await expect(client.create({ title: 'B', actor: 'system', requestId: 'req-1' }))
+      .rejects.toMatchObject({ code: 'item/conflict', details: { itemId: first.id, rev: 1 } })
+    const plain = await client.create({ title: 'Plain', actor: 'system' })
+    expect(plain.id).toBe('ITM-2')
+  })
+
+  it('surfaces kernel error codes on writes and allows same-status updates', async () => {
+    const client = createMockItemClient()
+    await expect(client.update('ITM-1', { title: 'Stale', expectedRev: 99, actor: 'system' }))
+      .rejects.toMatchObject({ code: 'item/conflict', details: { itemId: 'ITM-1', rev: 1 } })
+    await expect(client.update('ITM-3', { status: 'done', actor: 'system' }))
+      .rejects.toMatchObject({ code: 'item/transition-invalid', details: { itemId: 'ITM-3', from: 'todo', to: 'done' } })
+    await expect(client.update('ITM-404', { title: 'X', actor: 'system' }))
+      .rejects.toMatchObject({ code: 'item/not-found', details: { itemId: 'ITM-404' } })
+    await expect(client.create({ title: 'X', status: 'nope' as never, actor: 'system' }))
+      .rejects.toMatchObject({ code: 'item/invalid' })
+    await expect(client.create({ title: '   ', actor: 'system' }))
+      .rejects.toMatchObject({ code: 'item/invalid' })
+    await expect(client.list({ limit: 0 })).rejects.toMatchObject({ code: 'item/invalid' })
+    const same = await client.update('ITM-1', { status: 'in_progress', actor: 'system' })
+    expect(same.status).toBe('in_progress')
+    expect(same.rev).toBe(2)
+    const moved = await client.update('ITM-3', { status: 'in_progress', expectedRev: 1, actor: 'system' })
+    expect(moved.status).toBe('in_progress')
+    expect(moved.rev).toBe(2)
   })
 
   it('applies descriptor defaults and enforces required fields', async () => {
