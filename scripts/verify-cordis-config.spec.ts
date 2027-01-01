@@ -29,4 +29,9 @@ describe('verify-cordis-config', () => {
     expect(rows).toEqual([{ id: 'demo', package: '@demo/plugin', config: { enabled: true } }])
     expect(checkCordisConfig(rows ?? [], names)).toEqual([])
   })
+
+  it('accepts a package export subpath such as /host', () => {
+    expect(checkCordisConfig([{ id: 'demo', package: '@demo/plugin/host', config: {} }], names)).toEqual([])
+    expect(checkCordisConfig([{ id: 'demo', package: '@demo/missing/host' }], names)[0]).toContain('not in the workspace')
+  })
 })

@@ -28,4 +28,8 @@ describe('verify-package-paths', () => {
   it('allows the dsh- prefix in package names', () => {
     expect(checkPackagePath({ ...pkg, rel: 'agent', manifest: { name: '@deepseek-ai/dsh-agent', exports: {} } }, () => true)).toEqual([])
   })
+
+  it('allows the plugin- prefix in package names', () => {
+    expect(checkPackagePath({ ...pkg, rel: 'team', manifest: { name: '@matter/plugin-team', exports: {} } }, () => true)).toEqual([])
+  })
 })

@@ -11,7 +11,9 @@ export function checkPackagePath(pkg: PackageInfo, exists: (path: string) => boo
   const errors: string[] = []
   const name = pkg.manifest.name ?? ''
   const segment = name.split('/').at(-1) ?? ''
-  const expected = segment.startsWith('dsh-') ? segment.slice(4) : segment
+  let expected = segment
+  if (segment.startsWith('dsh-')) expected = segment.slice(4)
+  else if (segment.startsWith('plugin-')) expected = segment.slice('plugin-'.length)
   if (expected !== '' && expected !== basename(pkg.rel)) {
     errors.push(`directory ${basename(pkg.rel)} does not match package name ${name}`)
   }

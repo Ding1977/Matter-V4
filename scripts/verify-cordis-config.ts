@@ -13,6 +13,14 @@ export interface CordisPlugin {
   config?: unknown
 }
 
+/** Resolve a row package specifier (including a `/host` export subpath) to a workspace package. */
+function inWorkspace(name: string, names: Set<string>): boolean {
+  if (names.has(name)) return true
+  const separate = name.lastIndexOf('/')
+  if (separate <= 0) return false
+  return names.has(name.slice(0, separate))
+}
+
 /** Validate a Cordis config's plugin rows against the workspace packages. */
 export function checkCordisConfig(plugins: CordisPlugin[], names: Set<string>): string[] {
   const errors: string[] = []
@@ -25,7 +33,7 @@ export function checkCordisConfig(plugins: CordisPlugin[], names: Set<string>): 
     if (ids.has(id)) errors.push(`duplicate plugin id ${id}`)
     ids.add(id)
     if (name === '') errors.push(`plugin ${id}: package must be a non-empty string`)
-    else if (!names.has(name)) errors.push(`plugin ${id}: package ${name} is not in the workspace`)
+    else if (!inWorkspace(name, names)) errors.push(`plugin ${id}: package ${name} is not in the workspace`)
     if (plugin.config !== undefined && (plugin.config === null || typeof plugin.config !== 'object' || Array.isArray(plugin.config))) {
       errors.push(`plugin ${id}: config must be an object`)
     }

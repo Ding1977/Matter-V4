@@ -1,0 +1,52 @@
+# M6 WP1 isolated host plugin mount verification
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+plugin: @matter/plugin-team (packages/plugins/team)
+
+## A. Official offline add / remove channel
+PASS officialAddExitZero :: {"status":0,"stderrTail":""}
+PASS officialAddRegistersDependencyAndBundle :: {"dependencyKey":["@matter/plugin-team"],"bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team"]}
+### --dump-config excerpt after add
+```yaml
+- id: matter-plugin-team
+  name: '@matter/plugin-team/host'
+  config: {}
+# == <isolated-root>/dsh-home/profiles/m2a/cordis.patch.yml
+```
+PASS dumpConfigShowsPluginRowAfterAdd :: {"status":0,"stderr":""}
+PASS officialHostBootAndCookie :: {"startupMs":1377,"connectStatus":302,"setCookieCount":1}
+PASS fiveMatterTeamsMethodsReachableAfterAdd :: {"created":{"id":"TEAM-1","name":"M6 WP1 Team","description":"Offline mount verification","owner":"user:owner","members":[],"createdAt":1798797228775,"updatedAt":1798797228775},"fetched":{"id":"TEAM-1","name":"M6 WP1 Team","description":"Offline mount verification","owner":"user:owner","members":[],"createdAt":1798797228775,"updatedAt":1798797228775},"added":{"id":"TEAM-1","name":"M6 WP1 Team","description":"Offline mount verification","owner":"user:owner","members":["user:alice"],"createdAt":1798797228775,"updatedAt":1798797228783},"listedAfterAdd":[{"id":"TEAM-1","name":"M6 WP1 Team","description":"Offline mount verification","owner":"user:owner","members":["user:alice"],"createdAt":1798797228775,"updatedAt":1798797228783}],"removedMember":{"id":"TEAM-1","name":"M6 WP1 Team","description":"Offline mount verification","owner":"user:owner","members":[],"createdAt":1798797228775,"updatedAt":1798797228787},"listedFinal":[{"id":"TEAM-1","name":"M6 WP1 Team","description":"Offline mount verification","owner":"user:owner","members":[],"createdAt":1798797228775,"updatedAt":1798797228787}]}
+PASS teamErrorMapsThroughGateway :: {"httpStatus":200,"error":{"code":"team/conflict","message":"team/conflict","details":{"name":"M6 WP1 Team"}}}
+
+PASS officialHostStoppedAfterAddProbe :: {"code":0,"signal":null}
+# note: pnpm 10.34.9 rejects --offline on remove; using offline-safe remove <pkg>
+PASS officialRemoveExitZero :: {"status":0,"stderrTail":""}
+PASS officialRemoveClearsDependencyAndBundle :: {"dependencyKey":[],"bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"]}
+PASS dumpConfigRowDisappearsAfterRemove :: {"status":0,"row":""}
+PASS namespaceUnavailableAfterRemove :: {"httpStatus":404,"error":{"parseError":"not found"}}
+PASS officialHostStoppedAfterRemoveProbe :: {"code":0,"signal":null}
+
+## B. assemble.mjs plugin mount and disabled patch
+PASS assembleLinksPluginAndAddsBundle :: {"bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team"]}
+PASS assembleDumpConfigShowsRow :: {"status":0,"stderr":""}
+PASS assembleMountedPluginServesRpc :: {"created":{"id":"TEAM-1","name":"Assembled Team","owner":"user:owner","members":[],"createdAt":1798797231440,"updatedAt":1798797231440},"listCount":1}
+PASS assembleTypertLoaderRegistersPluginContract :: {"typertLoaderError":false}
+PASS assembleEnabledHostStopped :: {"code":0,"signal":null}
+### --dump-config excerpt with disabled: true
+```yaml
+- id: matter-plugin-team
+  name: '@matter/plugin-team/host'
+  config: {}
+  disabled: true
+# == <isolated-root>-assemble/dsh-home/profiles/m2a/cordis.patch.yml
+```
+PASS disabledPatchVisibleInDumpConfig :: {"status":0,"excerpt":"- id: matter-plugin-team\n  name: '@matter/plugin-team/host'\n  config: {}\n  disabled: true\n# == <isolated-root>-assemble/dsh-home/profiles/m2a/cordis.patch.yml"}
+PASS disabledPluginDoesNotActivate :: {"httpStatus":200,"error":{"code":"gateway/service-unavailable","message":"typert gateway: matterTeams/listTeams: active Service \"matterTeamsRemote\" is unavailable","details":{"endpoint":"matterTeams/listTeams"}}}
+PASS disabledHostStopped :: {"code":0,"signal":null}
+
+## C. assemble.mjs disabledPlugins parameter
+PASS assembleDisabledPluginsEmitsDisabledRow :: {"status":0,"row":"- id: matter-plugin-team\n  name: '@matter/plugin-team/host'\n  config: {}\n  disabled: true\n# == <isolated-root>-disabled/dsh-home/profiles/m2a/cordis.patch.yml"}
+
+PASS isolatedRootsCleaned :: {"roots":["<isolated-root>","<isolated-root>","<isolated-root>"],"cleaned":[true,true,true]}
+
+M6 WP1 summary: 22/22 checks passed, ok=true

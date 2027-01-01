@@ -1,6 +1,6 @@
 # M6 · 插件化（团队、权限、评论、通知、集成）· 技术规格
 
-- 状态：设计稿（M6 规格；插件包、权限最小实现与挂摘真机验证尚未实现）
+- 状态：设计稿（M6 规格；WP1 已实现插件接入与团队插件 `@matter/plugin-team`，WP2–WP6 尚未实现）
 - 日期：2027-01-01
 - 基线：matter-v4 `main`（2027-01-01，M5 合并后）；DSH 宿主 `0.4.0-rc.1`（`/tmp/dsh-bots-rc1-cli/node_modules/@deepseek-ai`，cordis 4.3.0）
 - 依据：[产品规划](product-plan.md) §3、§4、§5、§6（M6 行）、§7、§8、§9；[Matter V4 定位](agent-first.md) §9、§10；[Item 内核规格](item-kernel-spec.md) §3、§4、§6、§12；[M2a 远程契约层](remote-contract.md)；[M2b 决策与时间线](m2b-decision-spec.md)；[M3a 呈现层](m3a-presentation-spec.md)；[M3b 呈现层](m3b-presentation-spec.md)；[M4 bots](m4-bots-spec.md)；[M5 外部执行体](m5-external-spec.md)；[前端规划](frontend-plan.md) §10；[阶段真机验证](../cookbook/stage-verification.md) M6 小节；DSH 0.4.0-rc.1 包只读核查（`dsh-typert-protocol`、`dsh-client-connection`、`dsh-api-remote-access`、`dsh-api-gateway`、`dsh-plugin-manager`、`dsh-app-boot`、`dsh-package-manifest`、`dsh-host-authentication-token`、`dsh-experimental-liveshare`、`dsh-client-ui-account-notifications`、`dsh-schedule`、`dsh-mcp-client`、`dsh-experimental-forge`）
@@ -10,7 +10,7 @@
 
 | 项 | 值 |
 |---|---|
-| 状态 | 设计稿（M6 规格；只写规格与文档，不含实现代码；写完后由 WP1–WP6 落地） |
+| 状态 | 设计稿（M6 规格；WP1 已实现插件接入与团队插件，WP2–WP6 待落地） |
 | 日期 | 2027-01-01 |
 | 代码基线 | `main`（2027-01-01，M5 合并后）；`@matter/item` 有 12 个内置 capability（含 `assignment`）；`@matter/item-controller` 有 `matterItems` 11 个方法、SSE `GET /api/v1/events` 与 `resolveCaller`（已预留 `member` / `bot` 分支但只认 owner）；`@matter/bot` / `@matter/bot-controller` 与 `@matter/external` / `@matter/external-controller` 已交付；`@matter/ui-matter` 有七视图、文档详情四页签、三/四源 Timeline 与 Bots 面板，客户端 bundle 约 7.7MB |
 | DSH 调研基线 | `dsh 0.4.0-rc.1`；插件 profile/bundle/patch、`dsh plugin` 本地离线 add/remove、`PrincipalMap` 声明合并、`ctx.connection.createPeer`、`ctx.connection.authentication.register`、`ctx.remoteAccess.registerPolicy` 与 Gateway 非 owner `remoteAccess.decide` 均已按源码/类型/本机探针实际核对（§4、§5、§12） |
@@ -106,7 +106,7 @@ M6 **零改动内核**：`@matter/item`、`@matter/item-controller`、`@matter/b
 ```
 
 - 挂载（官方通道）：先构建插件包（`pnpm --filter @matter/plugin-<name> build`），再执行 `dsh plugin --profile <name> add --offline link:<repo>/packages/plugins/<name>`；命令把包以 symlink 加入 profile 的 `node_modules`、登记依赖并把包名追加到 `dsh.profile.bundles`；bundle 的 `cordis.patch.yml` 插入对应行。也可在已组装的隔离 profile 的 `cordis.patch.yml` 里直接写等价 `insert` 行（与既有 `assemble.mjs` 对 controller 的挂法一致）。
-- 摘除：`dsh plugin --profile <name> remove --offline @matter/plugin-<name>` 移除依赖与 bundle 选择；或保留依赖仅停用：在 profile `cordis.patch.yml` 写 `- id: matter-plugin-<name>\n  disabled: true`。`dsh --profile <name> --dump-config` 必须显示插入 / 停用变化。
+- 摘除：`dsh plugin --profile <name> remove @matter/plugin-<name>` 移除依赖与 bundle 选择（pnpm 10.34.9 的 `remove` 不接受 `--offline`，移除只改本地 lockfile / node_modules，无需网络）；或保留依赖仅停用：在 profile `cordis.patch.yml` 写 `- id: matter-plugin-<name>\n  disabled: true`。`dsh --profile <name> --dump-config` 必须显示插入 / 停用变化。
 - 隔离宿主验证始终使用独立 `HOME` / `DSH_HOME` / profile，不触碰真实 `~/.dsh`；每阶段重启宿主从干净内存 store 开始（M6 不测内存持久化）。
 
 ### 4.4 与既有 controller、宿主与视图槽位的关系
@@ -249,7 +249,7 @@ M5 的 `POST /api/matterExternal/callback` 保持 exact 路由 + `auth: 'anonymo
 | 项 | 结论 |
 |---|---|
 | DSH 宿主 | `0.4.0-rc.1`（`cordis 4.3.0`、`dsh-typert-protocol 0.4.0-rc.1`）；权限最小实现只用已有服务/接口：`@deepseek-ai/cordis`（Plugin Context / 服务）、`@deepseek-ai/dsh-typert-protocol`（`@Remote`、`PrincipalMap`、`RemoteErrorDetailsMap`）、`ctx.connection.createPeer`、`ctx.connection.authentication.register`、`ctx.remoteAccess.registerPolicy` / `decide` / `invalidate`；不新增 DSH 包、不要求 DSH 新 API、不 fork |
-| 插件挂摘通道 | `dsh plugin --profile <name> add --offline link:<abs dir>` / `remove --offline <pkg>` 已用本机探针验证离线可用并保留既有 profile bundles / patch；`dsh --profile <name> --dump-config` 显示 `insert` 行与 `disabled: true`；bundle manifest `dsh.manifestVersion: 1` + `dsh.bundle.patch` 生效；隔离 profile 沿用 `assemble.mjs` 的 `dsh-base` + `dsh-web-app` 组合并追加插件 bundle |
+| 插件挂摘通道 | `dsh plugin --profile <name> add --offline link:<abs dir>` / `remove <pkg>`（pnpm 10.34.9 的 `remove` 不接受 `--offline`）已用本机探针验证离线可用并保留既有 profile bundles / patch；`dsh --profile <name> --dump-config` 显示 `insert` 行与 `disabled: true`；bundle manifest `dsh.manifestVersion: 1` + `dsh.bundle.patch` 生效；隔离 profile 沿用 `assemble.mjs` 的 `dsh-base` + `dsh-web-app` 组合并追加插件 bundle |
 | DSH 权限先例 | `dsh-host-authentication-token`（`ConnectionAuthentication.register` + `createPeer`）、`dsh-experimental-liveshare`（`PrincipalMap` 合并 + `share-viewer` 主体 + `registerPolicy` + `createPeer`）、`dsh-api-gateway`（非 owner `remoteAccess.decide` 与 `remote-access/denied`）、`dsh-api-remote-access`（policy binding / snapshot / `allows`）均已核对类型与实现 |
 | 新工作区包 | `@matter/plugin-team`（`packages/plugins/team`）、`@matter/plugin-access`（`packages/plugins/access`）、`@matter/plugin-comments`（`packages/plugins/comments`）、`@matter/plugin-notifications`（`packages/plugins/notifications`）、`@matter/plugin-integration`（`packages/plugins/integration`，可选示例）；每个包依赖 `@matter/item`（需要时）与 `zod 4.6.6`，peer `@deepseek-ai/cordis ~4.3.0` / `@deepseek-ai/dsh-typert-protocol >=0.3.0-rc.2 <0.5.0`，开发依赖复用根版本 |
 | 根接线 | `tsconfig.host.json` 加 5 个 paths 与 references；根 `scripts/generate-typert.mjs` 自动发现 workspace 的 Typert 包（实现 PR 确认产生 5 个新包产物）；`packages/api/item-controller/scripts/m2a-host/assemble.mjs` 增加可选 `plugins` / `disabledPlugins` 参数（仅验证用；不改变既有 `withBots` / `withExternal` / `withUiMatter` / `withScriptedLlm` 行为）；每个新包 `README.md` 与 `docs/subsystems/` 不强制新子系统页（插件领域小，README 承载契约；若实现 PR 认为需要则新增并登记） |
