@@ -39,7 +39,8 @@ function makeClient(items = TEST_ITEMS) {
 describe('MatterMainPage', () => {
   it('renders the header, toolbar, and loading skeleton before data arrives', () => {
     const html = renderToStaticMarkup(createElement(MatterMainPage, { t: createTranslator() }))
-    expect(html).toContain(en['panel.description'])
+    expect(html).toContain(en['panel.title'])
+    expect(html).toContain(en['toolbar.create'])
     expect(html).toContain('data-matter-toolbar')
     expect(html).toContain('data-matter-state="loading"')
     expect(html).toContain(en['view.list'])
@@ -59,7 +60,9 @@ describe('MatterMainPage', () => {
     const { container } = mounted
     expect(container.querySelector('[data-matter-view="list"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(4)
-    expect(container.querySelector('[data-matter-toolbar]')?.textContent).toContain('4 items')
+    expect(container.querySelector('[data-matter-toolbar] button[aria-label="Display"]')).not.toBeNull()
+    expect(container.querySelector('[data-matter-toolbar]')?.textContent).not.toContain('4 items')
+    expect(container.querySelector('[data-matter-group="todo"] [data-group-count]')?.textContent).toBe('1')
     const listCount = listSpy.mock.calls.length
     expect(listCount).toBe(1)
 

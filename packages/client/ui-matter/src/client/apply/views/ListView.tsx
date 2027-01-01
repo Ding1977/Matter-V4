@@ -1,7 +1,7 @@
 /**
- * List view: status-grouped rows at 44px (32px compact) with seven-state status
- * glyph buttons, inline status menu, inline title rename, trailing metadata
- * properties, persisted group collapse, group create actions, and loading,
+ * List view: status-grouped rows at 36px (30px compact) with seven-state status
+ * glyph buttons, inline status menu, inline title rename, right-aligned fixed
+ * metadata columns, persisted group collapse, group create actions, and loading,
  * empty, filtered-empty, and error states.
  *
  * @module @matter/ui-matter/client/apply/views/ListView
@@ -29,6 +29,7 @@ import {
   type MatterViewState,
 } from '../../contract/index.ts'
 import {
+  LIST_PROPERTY_ORDER,
   STATUS_GROUP_ORDER,
   collapsedGroupKey,
   toListViewModel,
@@ -407,45 +408,67 @@ export function ListView({
       : [...current, fullKey]))
   }
 
-  const renderTrailing = (row: ListRowViewModel): ReactNode => {
-    const parts: ReactNode[] = []
-    if (row.assignee !== undefined) {
-      parts.push(
-        <span key="assignee" className={css.pill} data-row-property="assignee">{row.assignee}</span>,
-      )
-    }
-    if (row.schedule !== undefined) {
-      parts.push(
-        <span key="schedule" className={css.meta} data-row-property="schedule">{row.schedule}</span>,
-      )
-    }
-    if (row.progress !== undefined) {
-      parts.push(
-        <span key="progress" className={css.meta} data-row-property="progress">{row.progress}</span>,
-      )
-    }
-    if (row.updatedAt !== undefined) {
-      const date = formatShortDate(row.updatedAt)
-      if (date !== '') {
-        parts.push(
-          <span key="updatedAt" className={css.meta} data-row-property="updatedAt">
-            {t('list.updated_at', { date })}
-          </span>,
-        )
+  const renderTrailing = (row: ListRowViewModel): ReactNode => LIST_PROPERTY_ORDER.map(property => {
+    if (!viewState.listProperties.includes(property)) return null
+    if (property === 'assignee') {
+      const assignee = row.assignee
+      if (assignee === undefined) {
+        return <span key={property} className={css.propCell} data-row-property={property} data-empty="true" aria-hidden="true" />
       }
+      return (
+        <span
+          key={property}
+          className={clsx(css.propCell, css.assigneePill)}
+          data-row-property={property}
+          title={t('field.assignee')}
+        >
+          {assignee}
+        </span>
+      )
     }
-    if (row.createdAt !== undefined) {
-      const date = formatShortDate(row.createdAt)
-      if (date !== '') {
-        parts.push(
-          <span key="createdAt" className={css.meta} data-row-property="createdAt">
-            {t('list.created_at', { date })}
-          </span>,
-        )
+    if (property === 'schedule') {
+      if (row.schedule === undefined) {
+        return <span key={property} className={css.propCell} data-row-property={property} data-empty="true" aria-hidden="true" />
       }
+      return (
+        <span key={property} className={css.propCell} data-row-property={property} title={t('field.schedule')}>
+          {row.schedule}
+        </span>
+      )
     }
-    return parts
-  }
+    if (property === 'progress') {
+      if (row.progress === undefined) {
+        return <span key={property} className={css.propCell} data-row-property={property} data-empty="true" aria-hidden="true" />
+      }
+      return (
+        <span key={property} className={css.propCell} data-row-property={property} title={t('field.progress')}>
+          {row.progress}
+        </span>
+      )
+    }
+    const timestamp = property === 'updatedAt' ? row.updatedAt : row.createdAt
+    if (timestamp === undefined) {
+      return <span key={property} className={css.propCell} data-row-property={property} data-empty="true" aria-hidden="true" />
+    }
+    const date = formatShortDate(timestamp)
+    if (date === '') {
+      return <span key={property} className={css.propCell} data-row-property={property} data-empty="true" aria-hidden="true" />
+    }
+    const label = property === 'updatedAt'
+      ? t('list.updated_at', { date })
+      : t('list.created_at', { date })
+    return (
+      <span
+        key={property}
+        className={clsx(css.propCell, css.dateCell)}
+        data-row-property={property}
+        title={label}
+        aria-label={label}
+      >
+        {date}
+      </span>
+    )
+  })
 
   const openMenu = (item: Item, anchor: HTMLElement, event: ReactMouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation()
@@ -509,7 +532,7 @@ export function ListView({
           {editingThis
             ? (
               <div className={css.hit} data-row-hit={row.id}>
-                <span className={css.id}>{row.id}</span>
+                <span className={css.id} data-row-id="">{row.id}</span>
                 <input
                   ref={editInputRef}
                   type="text"
@@ -572,7 +595,7 @@ export function ListView({
                   }
                 }}
               >
-                <span className={css.id}>{row.id}</span>
+                <span className={css.id} data-row-id="">{row.id}</span>
                 <span
                   className={css.title}
                   onDoubleClick={(event) => {
@@ -628,28 +651,30 @@ export function ListView({
                     <button
                       type="button"
                       className={css.groupHead}
+                      data-group-toggle=""
                       aria-expanded={!collapsed}
                       aria-label={toggleLabel}
                       onClick={() => {
                         toggleGroup(group.key)
                       }}
                     >
-                      <span className={css.groupCaret} aria-hidden="true">
+                      <span className={css.groupCaret} data-group-caret="" aria-hidden="true">
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
                           <path d="m2 3.5 3 3 3-3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </span>
                       {statusGroupKey === undefined
                         ? null
-                        : <span className={css.groupIcon} aria-hidden="true"><StatusGlyph status={statusGroupKey} /></span>}
+                        : <span className={css.groupIcon} data-group-icon="" aria-hidden="true"><StatusGlyph status={statusGroupKey} /></span>}
                       <span className={css.groupLabel}>{label}</span>
-                      <span className={css.groupCount}>{'(' + String(group.rows.length) + ')'}</span>
+                      <span className={css.groupCount} data-group-count="">{String(group.rows.length)}</span>
                     </button>
                     {statusGroupKey !== undefined && onCreateInGroup !== undefined
                       ? (
                         <button
                           type="button"
                           className={css.groupAdd}
+                          data-group-add=""
                           aria-label={t('list.group_add', { status: label })}
                           title={t('list.group_add', { status: label })}
                           onClick={(event) => {

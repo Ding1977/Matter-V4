@@ -1,5 +1,5 @@
 /* Loading skeleton, empty, and error states: centered column, 24px padding
-   (48px 24px page-level), 40px icon slot, and 44px skeleton row axis. */
+   (48px 24px page-level), 40px icon slot, and 36px skeleton row axis. */
 
 .state {
   display: flex;
@@ -81,14 +81,14 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
-  padding: 6px 8px;
+  min-height: 36px;
+  padding: 0 8px;
   box-sizing: border-box;
 }
 
 .skeletonRowCompact {
-  min-height: 32px;
-  padding: 4px 8px;
+  min-height: 30px;
+  padding: 0 8px;
 }
 
 .skeletonMark {

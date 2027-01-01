@@ -1,25 +1,27 @@
-/* List view: 44px rows (32px compact), 6x8 padding, no row separators,
-   rounded 8px rows, 34px group headers on layer-1, 28px status hit area,
-   56px id column, trailing metadata properties, inline title editor, and
-   the portaled 208px status menu. */
+/* List view aligned to Linear: 36px rows (30px compact), 6px row and group
+   bar radius, 30px layer-1 group bars with a full-width hit that includes the
+   add button, 28px status hit area, 56px id column, right-aligned fixed-width
+   metadata columns, inline title editor, and the portaled 208px status menu. */
 
 .root {
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: calc(var(--page-max, 960px) + 2 * var(--page-inset, 16px));
+  margin-inline: auto;
   min-width: 0;
   box-sizing: border-box;
   color: var(--dsw-alias-label-primary);
   font-size: var(--dsh-content-font-size);
-  container: matter-list / inline-size;
 }
 
 .body {
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding: 0 calc(var(--page-inset, 16px) - 8px);
+  padding: 0 calc(var(--page-inset, 16px) - 8px) 24px;
   list-style: none;
+  container: matter-list / inline-size;
 }
 
 .rows {
@@ -45,6 +47,12 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
+  min-height: 30px;
+  padding: 3px 8px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  transition: background-color 120ms ease;
 }
 
 .rowItem {
@@ -60,10 +68,10 @@
   gap: 8px;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 6px 8px;
+  min-height: 36px;
+  padding: 0 8px;
   box-sizing: border-box;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -71,13 +79,7 @@
 }
 
 .compact {
-  min-height: 32px;
-  padding: 4px 8px;
-}
-
-.compact .statusBtn,
-.compact .statusSlot {
-  margin-block: -2px;
+  min-height: 30px;
 }
 
 .row[data-selected='true'] {
@@ -93,9 +95,10 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
+  transition: background-color 120ms ease;
 }
 
 .statusSlot {
@@ -125,7 +128,7 @@
   min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -160,35 +163,56 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   min-width: 0;
   font-size: var(--dsw-font-markdown-small-font-size);
   line-height: 18px;
 }
 
-.pill {
+.propCell {
   display: inline-flex;
   flex: none;
   align-items: center;
-  max-width: 140px;
+  justify-content: flex-end;
   height: 20px;
-  padding: 0 7px;
-  box-sizing: border-box;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--dsw-font-markdown-small-font-size);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  line-height: 18px;
+}
+
+.propCell[data-row-property='assignee'] {
+  width: 56px;
+}
+
+.propCell[data-row-property='schedule'] {
+  width: 96px;
+}
+
+.propCell[data-row-property='progress'] {
+  width: 32px;
+}
+
+.propCell[data-row-property='updatedAt'],
+.propCell[data-row-property='createdAt'] {
+  width: 36px;
+}
+
+.assigneePill {
+  justify-content: center;
+  padding: 0 6px;
+  box-sizing: border-box;
   border: 0.5px solid var(--dsw-alias-border-l2);
   border-radius: 999px;
   background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-secondary);
   font-size: 11.5px;
-  line-height: 18px;
-}
-
-.meta {
-  color: var(--dsw-alias-label-tertiary);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .titleInput {
@@ -198,7 +222,7 @@
   padding: 0 8px;
   box-sizing: border-box;
   border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 6px;
   background: var(--dsw-alias-bg-layer-1);
   color: var(--dsw-alias-label-primary);
   font-family: var(--dsw-font-family);
@@ -218,22 +242,21 @@
 .groupHead {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 34px;
-  padding: 4px 10px;
+  min-height: 22px;
+  padding: 0;
   box-sizing: border-box;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
-  background: var(--dsw-alias-bg-layer-1);
+  border-radius: 6px;
+  background: transparent;
   color: var(--dsw-alias-label-secondary);
   font: inherit;
   font-size: var(--dsh-content-font-size-secondary);
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .groupCaret {
@@ -241,8 +264,8 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 12px;
-  height: 12px;
+  width: 28px;
+  height: 16px;
   color: var(--dsw-alias-label-tertiary);
 }
 
@@ -274,14 +297,11 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 2px;
-  box-sizing: border-box;
+  margin-left: 2px;
   color: var(--dsw-alias-label-tertiary);
   font-size: var(--dsw-font-markdown-small-font-size);
   font-variant-numeric: tabular-nums;
+  line-height: 18px;
 }
 
 .groupAdd {
@@ -289,14 +309,15 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 6px;
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-tertiary);
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .statusMenu.statusMenu {
@@ -328,7 +349,7 @@
   padding: 0 8px;
   box-sizing: border-box;
   border: 0;
-  border-radius: var(--dsw-radius-sm);
+  border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -391,7 +412,10 @@
     background: var(--dsw-alias-interactive-bg-active);
   }
 
-  .groupHead:hover,
+  .groupHeadRow:hover {
+    background: var(--dsw-alias-interactive-bg-active);
+  }
+
   .groupAdd:hover,
   .statusBtn:hover {
     background: var(--dsw-alias-interactive-bg-hover);
@@ -434,7 +458,7 @@
 }
 
 @media (pointer: coarse) {
-  .groupHead {
+  .groupHeadRow {
     min-height: 36px;
   }
 
@@ -450,7 +474,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .row,
-  .groupHead,
+  .groupHeadRow,
   .groupCaret svg,
   .statusBtn,
   .groupAdd {

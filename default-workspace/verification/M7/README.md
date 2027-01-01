@@ -1,5 +1,7 @@
 # M7 · 七态与列表视图真机验证证据（WP3）
 
+> WP4 · 列表视图 Linear 对齐的验收证据（58 项断言全过、明暗主题 / 筛选面板 / 对齐截图）见 [linear-aligned/README.md](linear-aligned/README.md)。
+
 验证日期：2027-01-01
 
 一句话结论：M7 WP3 通过——隔离 Web 宿主已用新产物重启并重新 seed 七态数据，无头 Chrome 经真实 UI 与真实 RPC 跑完 §6.5 / §9.4 清单，52 项断言全部通过、退出码 `0`；无 pageerror、无 console error、无外部网络请求（仅 1 条宿主的 BlockNote viewport warning）。真机暴露并修复 3 处前端缺陷：CSS Modules 复合选择器未被作用域化（工具栏图标 28×28 失效）、新建弹窗遮罩层级高于 DSH 菜单导致状态下拉不可点、紧凑行高 36px 而非 32px。

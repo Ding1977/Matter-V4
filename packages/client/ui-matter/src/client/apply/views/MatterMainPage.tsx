@@ -16,6 +16,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
+import { IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   CapabilityDescriptor,
   Item,
@@ -609,11 +610,19 @@ export function MatterMainPage({
     <main ref={rootRef} className={css.root} data-matter-main="items">
       <div className={css.frame}>
         <header className={css.header}>
-          <div className={css.headerBar}>
-            <div className={css.heading}>
-              <h1 className={css.title}>{t('panel.title')}</h1>
-              <p className={css.intro}>{t('panel.description')}</p>
-            </div>
+          <div className={css.titleRow}>
+            <h1 className={css.title}>{t('panel.title')}</h1>
+            <button
+              type="button"
+              className={css.createBtn}
+              data-create-button=""
+              onClick={() => { handleOpenCreate() }}
+            >
+              <IconPlusOutlineRegular size={14} />
+              <span>{t('toolbar.create')}</span>
+            </button>
+          </div>
+          <div className={css.viewBar}>
             <div className={css.tabsWrap} data-view-tabs="">
               <div
                 className={css.tabs}
@@ -639,19 +648,17 @@ export function MatterMainPage({
                 ))}
               </div>
             </div>
+            <ViewToolbar
+              viewState={viewState}
+              availableColumns={availableColumns}
+              capabilities={capabilities}
+              onViewStateChange={setViewState}
+              onRefresh={handleRefresh}
+              refreshing={refreshing}
+              t={t}
+            />
           </div>
         </header>
-        <ViewToolbar
-          count={visibleItems.length}
-          viewState={viewState}
-          availableColumns={availableColumns}
-          capabilities={capabilities}
-          onViewStateChange={setViewState}
-          onCreate={() => { handleOpenCreate() }}
-          onRefresh={handleRefresh}
-          refreshing={refreshing}
-          t={t}
-        />
         {refreshError !== undefined
           ? (
             <div className={css.refreshError} role="alert">

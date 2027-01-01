@@ -1,8 +1,7 @@
 /**
- * Filter panel: condition list with field, operator, value, and combination
- * logic. Fields come from built-in paths plus capability descriptors; each row
- * can be edited or removed, and new conditions append with the first field's
- * default operator.
+ * Filter panel aligned to Linear: an Add filter input row, AND / OR logic,
+ * either an attribute list with icons for quick field add or the editable
+ * condition rows (field, operator, value, remove), and a clear action footer.
  *
  * @module @matter/ui-matter/client/apply/views/FilterPanel
  */
@@ -15,11 +14,22 @@ import {
   Input,
   Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  Boxes,
+  Calendar,
+  ChevronRight,
+  Gauge,
+  Hash,
+  Type,
+  User,
+} from 'lucide-react'
 import type { FieldPredicate, PredicateOp, ViewFilter } from '../../contract/index.ts'
 import type { Translate } from '../locale.ts'
 import { SelectMenu } from './SelectMenu.tsx'
+import { StatusGlyph } from './StatusGlyph.tsx'
 import {
   conditionValueDisplay,
+  isItemStatus,
   opLabel,
   toPredicateValue,
   type FilterFieldSpec,
@@ -38,6 +48,16 @@ export interface FilterPanelProps {
   readonly t: Translate
 }
 
+function fieldIcon(path: string): ReactNode {
+  if (path === 'status') return <StatusGlyph status="todo" />
+  if (path === 'title') return <Type size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (path === 'id') return <Hash size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (path.endsWith('.assignee')) return <User size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (path.startsWith('schedule.')) return <Calendar size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (path === 'progress' || path.endsWith('.progress')) return <Gauge size={14} strokeWidth={1.5} aria-hidden="true" />
+  return <Boxes size={14} strokeWidth={1.5} aria-hidden="true" />
+}
+
 /**
  * Render the filter condition builder.
  * @param props - filter value, field specs, change callback, and translator.
@@ -52,13 +72,15 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
         position === index ? { ...condition, ...patch } : condition),
     })
   }
-  const addCondition = (): void => {
-    if (first === undefined) return
-    const initialValue = first.kind === 'select' ? (first.options[0]?.value ?? '') : ''
+  const addConditionFor = (spec: FilterFieldSpec): void => {
+    const initialValue = spec.kind === 'select' ? (spec.options[0]?.value ?? '') : ''
     onChange({
       ...filter,
-      conditions: [...filter.conditions, { path: first.path, op: first.defaultOp, value: initialValue }],
+      conditions: [...filter.conditions, { path: spec.path, op: spec.defaultOp, value: initialValue }],
     })
+  }
+  const addCondition = (): void => {
+    if (first !== undefined) addConditionFor(first)
   }
   const removeCondition = (index: number): void => {
     onChange({ ...filter, conditions: filter.conditions.filter((_condition, position) => position !== index) })
@@ -70,6 +92,15 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
   return (
     <div className={css.panel} data-matter-panel="filter">
       <div className={css.section}>
+        <button
+          type="button"
+          className={css.addFilter}
+          data-filter-add=""
+          onClick={addCondition}
+        >
+          <IconPlusOutlineRegular size={14} />
+          <span className={css.addFilterText}>{t('filter.add')}</span>
+        </button>
         <div className={css.logicRow}>
           <span className={css.logicLabel}>{t('filter.logic_label')}</span>
           <SelectMenu
@@ -85,18 +116,48 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
           <span className={css.conditionCount}>{t('filter.condition_count', { count: filter.conditions.length })}</span>
         </div>
         {filter.conditions.length === 0
-          ? <p className={css.hint}>{t('filter.empty')}</p>
+          ? (
+            <>
+              <p className={css.hint}>{t('filter.empty')}</p>
+              {fields.length === 0
+                ? null
+                : (
+                  <ul className={css.fieldList} aria-label={t('filter.field')}>
+                    {fields.map(field => (
+                      <li key={field.path}>
+                        <button
+                          type="button"
+                          className={css.fieldRow}
+                          data-filter-field={field.path}
+                          onClick={() => { addConditionFor(field) }}
+                        >
+                          <span className={css.fieldIcon} data-filter-field-icon="">{fieldIcon(field.path)}</span>
+                          <span className={css.fieldLabel} data-filter-field-label="">{field.label}</span>
+                          <span className={css.fieldChevron} aria-hidden="true">
+                            <ChevronRight size={14} strokeWidth={1.5} />
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+            </>
+          )
           : (
             <div className={css.conditions}>
               {filter.conditions.map((condition, index) => {
                 const spec = fields.find(field => field.path === condition.path) ?? first
                 if (spec === undefined) return null
                 return (
-                  <div className={css.filterRow} key={condition.path + '-' + String(index)}>
+                  <div className={css.filterRow} key={condition.path + '-' + String(index)} data-filter-condition="">
                     <SelectMenu
                       label={t('filter.field')}
                       value={spec.path}
-                      options={fields.map(field => ({ value: field.path, label: field.label }))}
+                      options={fields.map(field => ({
+                        value: field.path,
+                        label: field.label,
+                        icon: fieldIcon(field.path),
+                      }))}
                       onChange={(value) => {
                         const nextSpec = fields.find(field => field.path === value) ?? spec
                         const nextValue = nextSpec.kind === 'select' ? (nextSpec.options[0]?.value ?? '') : ''
@@ -116,7 +177,15 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
                         <SelectMenu
                           label={t('filter.value')}
                           value={conditionValueDisplay(condition.value)}
-                          options={[{ value: '', label: t('filter.choose_value') }, ...spec.options]}
+                          options={[
+                            { value: '', label: t('filter.choose_value') },
+                            ...spec.options.map(option => ({
+                              ...option,
+                              ...(spec.path === 'status' && isItemStatus(option.value)
+                                ? { icon: <StatusGlyph status={option.value} /> }
+                                : {}),
+                            })),
+                          ]}
                           onChange={(value) => { patchCondition(index, { value: toPredicateValue(spec, value) }) }}
                           className={css.filterSelect}
                         />
@@ -150,19 +219,9 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
             </div>
           )}
       </div>
-      <div className={css.footer}>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className={css.footerBtn}
-          icon={<IconPlusOutlineRegular size={14} />}
-          onClick={addCondition}
-        >
-          {t('filter.add')}
-        </Button>
-        {filter.conditions.length > 0
-          ? (
+      {filter.conditions.length > 0
+        ? (
+          <div className={css.footer}>
             <Button
               type="button"
               variant="ghost"
@@ -173,9 +232,9 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
             >
               {t('filter.clear')}
             </Button>
-          )
-          : null}
-      </div>
+          </div>
+        )
+        : null}
     </div>
   )
 }

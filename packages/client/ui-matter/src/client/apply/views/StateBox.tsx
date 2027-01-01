@@ -1,6 +1,6 @@
 /**
  * Shared loading, empty, and error state surface for the main views: skeleton
- * rows on the 44px/32px axis for loading, a centered icon/title/description
+ * rows on the 36px/30px axis for loading, a centered icon/title/description
  * block for empty and error, and an optional action button.
  *
  * @module @matter/ui-matter/client/apply/views/StateBox

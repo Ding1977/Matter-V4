@@ -38,8 +38,11 @@ describe('ListView', () => {
       .toEqual(['todo', 'in_progress', 'done'])
     expect(mounted.container.querySelectorAll('[data-matter-row]')).toHaveLength(4)
     expect(groups[1]?.textContent).toContain(en['status.in_progress'])
-    expect(groups[1]?.textContent).toContain('(2)')
-    expect(mounted.container.textContent).toContain(en['list.updated_at'].replace('{date}', '12-31'))
+    expect(groups[1]?.querySelector('[data-group-count]')?.textContent).toBe('2')
+    const updatedCells = Array.from(mounted.container.querySelectorAll('[data-row-property="updatedAt"]'))
+    expect(updatedCells.map(cell => cell.textContent)).toContain('12-31')
+    expect(updatedCells.map(cell => cell.getAttribute('title')))
+      .toContain(en['list.updated_at'].replace('{date}', '12-31'))
 
     await click(mounted.container.querySelector('[data-matter-group="in_progress"] button'))
     expect(mounted.container.querySelectorAll('[data-matter-row]')).toHaveLength(2)

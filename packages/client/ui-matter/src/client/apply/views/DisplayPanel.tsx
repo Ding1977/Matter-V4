@@ -1,8 +1,8 @@
 /**
- * Display settings panel: grouping, sorting with direction, empty groups,
- * compact density, list row property chips (or table/board property chips for
- * other views), and display reset. Dropdowns, switches, and pills use the
- * official DSH primitives.
+ * Display settings panel aligned to Linear: List / Board tabs in list view,
+ * grouping and ordering rows, empty groups and compact switches, a List
+ * options section, a grid of display property chips, and reset. Dropdowns,
+ * switches, and pills use the official DSH primitives.
  *
  * @module @matter/ui-matter/client/apply/views/DisplayPanel
  */
@@ -83,6 +83,33 @@ export function DisplayPanel({
 
   return (
     <div className={css.panel} data-matter-panel="display">
+      {listMode
+        ? (
+          <div className={css.panelTabs} role="tablist" aria-label={t('display.title')}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              className={css.panelTab}
+              data-display-tab="list"
+            >
+              {t('view.list')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-disabled="true"
+              tabIndex={-1}
+              className={css.panelTab}
+              data-display-tab="board"
+              title={t('display.board_unavailable')}
+            >
+              {t('view.board')}
+            </button>
+          </div>
+        )
+        : null}
       <div className={css.section}>
         <div className={css.row}>
           <span className={css.rowLabel}>{t('display.group_by')}</span>
@@ -100,7 +127,7 @@ export function DisplayPanel({
             <Tooltip side="bottom" portal label={sortDirLabel}>
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 className={css.dirBtn}
                 aria-label={sortDirLabel}
@@ -127,6 +154,9 @@ export function DisplayPanel({
             onChange={(next) => { onChange(setShowEmptyGroups(state, next)) }}
           />
         </div>
+      </div>
+      <div className={css.section}>
+        <h3 className={css.sectionTitle}>{t('display.list_options')}</h3>
         <div className={css.row}>
           <span className={css.rowLabel}>{t('display.compact')}</span>
           <Switch
