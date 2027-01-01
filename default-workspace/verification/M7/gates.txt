@@ -10,6 +10,7 @@ npx vitest run packages/client/ui-matter/tests/build-client.spec.ts → OK（1 t
 node .playwright-mcp/web-host/start-web-host.mjs → OK（重启隔离宿主并 seed 七态 14 条；--dump-config 九行齐全；新 URL 写入 host-url.txt）
 node .playwright-mcp/web-host/check-web-host.mjs → OK（12/12 检查通过；七态分组 / 行属性 / 七视图 / 详情 / 决策 / 外部 / Bot / Bots 面板；无 pageerror / console error / 外部请求）
 node default-workspace/verification/M7/run-m7-browser.mjs → OK（退出码 0；52/52 检查通过；无 pageerror / console error / 外部请求；GIF 1200x750 / 146 帧 / 14.6s / 2991621 bytes）
+pnpm run typecheck:packages → OK（12 个包 tsconfig.test.json 通过；含 build-client.d.mts 声明）
 pnpm run check-all → OK（exit 0；77 个 gate ✓，45 个 lane skipped，0 失败；含 doc-quick、hygiene、packages、package-coverage、doc-sync、tests、governance、build、lint、unit、test；临时移开未跟踪 docs/plans/frontend-generation-lab.md 后运行，移回后 sha256 一致：1d60642a5985408585fbc099a2ca645e376859fbff35426da5a98d3eba5c9965）
 
 check-all 输出摘要（最后一屏）：
