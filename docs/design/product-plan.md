@@ -65,6 +65,7 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 | M4 · bots | Bot 实体 + dispatch/assign + 回写 Timeline | 一个 bot 能接活、推进、写回证据 | 隔离宿主 Node 真机（`run-m4.mjs`）+ 浏览器录屏 GIF（`run-m4-browser.mjs`）：Bots 面板、活动页签、重试 / 升级决策、390px 与明暗主题 |
 | M5 · 外部 | 外部执行体接口 + 一次真实场景验证 | 一个 Item 能派给外部执行体并收回证据 | 隔离宿主 Node 真机（`run-m5.mjs` + `fake-external-system.mjs`）：派单 → 真实 HTTP 回执 → 证据与四源 Timeline；前端 jsdom 单测覆盖只读呈现（无浏览器验证） |
 | M6 · 插件化 | 团队、权限、评论、通知、集成成为插件 | 可挂可摘而不影响内核 | 隔离宿主 Node 真机（`run-m6.mjs`）：`dsh plugin --profile m6` 离线挂摘五插件，四阶段内核场景 A 与基线指纹逐字段相等；含团队 / 权限 / 评论 / 通知 / 集成 / M5 回调与停用 |
+| M7 · 七态与列表视图 | 七态状态模型（默认 `todo`）；列表视图重做（新建、行内改状态 / 标题、折叠持久化、搜索 / 筛选 / 排序 / 显示属性 / 紧凑、刷新、三态） | 七态内核与下游适配；列表交互走真实 RPC；无 pageerror / console error | 隔离宿主浏览器真机（`run-m7-browser.mjs`）+ 录屏 GIF；见 [M7 规格](m7-list-view-spec.md) |
 
 M1 的实施拆解见 [M1 实施计划](m1-kernel-plan.md)；每期的验证步骤与证据要求见[阶段真机验证](../cookbook/stage-verification.md)；客户端架构见[前端规划](frontend-plan.md)。
 

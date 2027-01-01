@@ -1,0 +1,32 @@
+M7 WP3 门禁与验证结果（2027-01-01）
+
+pnpm run generate:typert → OK（wrote 8 artifact(s)）
+pnpm --filter @matter/item-controller build → OK
+pnpm --filter @matter/bot-controller build → OK
+pnpm --filter @matter/external-controller build → OK
+pnpm --filter @matter/plugin-{team,access,comments,notifications,integration} build → OK（5 个插件包）
+pnpm run build:client → OK（@matter/ui-matter → lib/client.js，8093719 bytes，28 stylesheet(s)；含 CSS Modules 复合选择器修复与紧凑行高修复）
+npx vitest run packages/client/ui-matter/tests/build-client.spec.ts → OK（1 test passed；scopeCss 复合选择器回归）
+node .playwright-mcp/web-host/start-web-host.mjs → OK（重启隔离宿主并 seed 七态 14 条；--dump-config 九行齐全；新 URL 写入 host-url.txt）
+node .playwright-mcp/web-host/check-web-host.mjs → OK（12/12 检查通过；七态分组 / 行属性 / 七视图 / 详情 / 决策 / 外部 / Bot / Bots 面板；无 pageerror / console error / 外部请求）
+node default-workspace/verification/M7/run-m7-browser.mjs → OK（退出码 0；52/52 检查通过；无 pageerror / console error / 外部请求；GIF 1200x750 / 146 帧 / 14.6s / 2991621 bytes）
+pnpm run check-all → OK（exit 0；77 个 gate ✓，45 个 lane skipped，0 失败；含 doc-quick、hygiene、packages、package-coverage、doc-sync、tests、governance、build、lint、unit、test；临时移开未跟踪 docs/plans/frontend-generation-lab.md 后运行，移回后 sha256 一致：1d60642a5985408585fbc099a2ca645e376859fbff35426da5a98d3eba5c9965）
+
+check-all 输出摘要（最后一屏）：
+run-gates: > unit (unit suite)
+run-gates: ✓ lint (367ms)
+run-gates: > test (full test suite)
+verify-installer-locales: installer/locales/ absent; installer locale lane skipped
+run-gates: - installer-locales (1709ms)
+run-gates: ✓ package-licenses (1758ms)
+verify-release: release.json absent; release verification lane skipped
+run-gates: - release (1907ms)
+run-gates: ✓ unit (1567ms)
+run-gates: ✓ docs-site-build (2764ms)
+run-gates: > docs-site-projection (docs site projection)
+run-gates: > windows-site (Windows site portability)
+run-gates: ✓ windows-site (256ms)
+run-gates: ✓ build (4656ms)
+run-gates: ✓ docs-site-projection (1839ms)
+run-gates: ✓ test (27101ms)
+run-gates: ✓ package-coverage (31556ms)

@@ -1,6 +1,6 @@
 # M7 · 七态状态模型与列表视图重做 · 技术规格
 
-- 状态：设计稿（M7 规格；七态内核与列表视图重做未实现）
+- 状态：已实现（M7，WP1–WP3；七态内核、列表视图重做、隔离宿主浏览器验收与证据）
 - 日期：2027-01-01
 - 基线：matter-v4 `main`（2027-01-01，M6 WP6 后）；v3 只读参照 `~/projects/matter-v3/packages/`；Linear 官方文档见 §13
 - 依据：[产品规划](product-plan.md) §3、§6；[Item 内核规格](item-kernel-spec.md) §3.4、§5、§10、§12；[M3a 技术规格](m3a-presentation-spec.md) §4；[M4 技术规格](m4-bots-spec.md)；[M5 技术规格](m5-external-spec.md)；[前端规划](frontend-plan.md)；[阶段真机验证](../cookbook/stage-verification.md)
@@ -10,7 +10,7 @@
 
 | 项 | 值 |
 |---|---|
-| 状态 | 设计稿（M7 规格；内核七态与列表视图重做归 M7 实现） |
+| 状态 | 已实现（M7；WP1–WP3 已交付七态内核、列表视图重做与隔离宿主浏览器验收） |
 | 日期 | 2027-01-01 |
 | 代码基线 | `main`（2027-01-01，M6 WP6 后）；`@matter/item` 为四态内核（`open / in_progress / done / canceled`）；`@matter/ui-matter` 有七视图原型，列表行为 44/32px、按状态分组、本地折叠、三列（状态点 / 编号 / 标题 + 状态文字 / 更新时间） |
 | v3 参照 | `~/projects/matter-v3/packages/storage/vocab/src/index.ts`（`ISSUE_STATUSES` 七态）；`packages/pm/issue/src/index.ts`（状态写入与 close gate）；`packages/client/ui-matter/src/client/templates/list-template.{tsx,module.css}`（列表模板）；`views/WorkspaceView.tsx`、`ListToolbar.tsx`、`DisplayPanel.tsx`、`FilterBuilder.tsx`、`IssueCreateDialog.tsx`、`icons.tsx`、`locale.ts` |

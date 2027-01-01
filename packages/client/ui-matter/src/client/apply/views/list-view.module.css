@@ -75,6 +75,11 @@
   padding: 4px 8px;
 }
 
+.compact .statusBtn,
+.compact .statusSlot {
+  margin-block: -2px;
+}
+
 .row[data-selected='true'] {
   background: var(--dsw-alias-interactive-bg-active);
 }

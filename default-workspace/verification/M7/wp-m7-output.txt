@@ -1,0 +1,76 @@
+# M7 WP3 list view browser verification
+url: http://127.0.0.1:50535/?token=<redacted>
+node: v24.13.1
+
+PASS initialSevenStateGroupsInOrder :: [{"key":"backlog","rows":1,"countText":"(1)","expanded":"true","glyph":"backlog"},{"key":"todo","rows":5,"countText":"(5)","expanded":"true","glyph":"todo"},{"key":"in_progress","rows":3,"countText":"(3)","expanded":"true","glyph":"in_progress"},{"key":"in_review","rows":1,"countText":"(1)","expanded":"true","glyph":"in_review"},{"key":"done","rows":2,"countText":"(2)","expanded":"true","glyph":"done"},{"key":"canceled","rows":1,"countText":"(1)","expanded":"true","glyph":"canceled"},{"key":"duplicate","rows":1,"countText":"(1)","expanded":"true","glyph":"duplicate"}]
+PASS initialRowContentAndTrailingProperties :: {"parent":{"id":"ITM-1","group":"in_progress","glyph":"in_progress","selected":false,"title":"开一家店","text":"ITM-1开一家店12-28 – 01-312/12更新于 01-01","props":[{"property":"schedule","text":"12-28 – 01-31"},{"property":"progress","text":"2/12"},{"property":"updatedAt","text":"更新于 01-01"}]},"recruit":{"id":"ITM-4","group":"todo","glyph":"todo","selected":false,"title":"招聘","text":"ITM-4招聘BOT-101-06 – 01-25更新于 01-01","props":[{"property":"assignee","text":"BOT-1"},{"property":"schedule","text":"01-06 – 01-25"},{"property":"updatedAt","text":"更新于 01-01"}]},"budget":{"id":"ITM-12","group":"backlog","glyph":"backlog","selected":false,"title":"预算与供应商比价","text":"ITM-12预算与供应商比价BOT-201-15 – 01-22更新于 01-01","props":[{"property":"assignee","text":"BOT-2"},{"property":"schedule","text":"01-15 – 01-22"},{"property":"updatedAt","text":"更新于 01-01"}]},"launch":{"id":"ITM-13","group":"in_review","glyph":"in_review","selected":false,"title":"开业活动策划","text":"ITM-13开业活动策划BOT-101-18 – 01-26更新于 01-01","props":[{"property":"assignee","text":"BOT-1"},{"property":"schedule","text":"01-18 – 01-26"},{"property":"updatedAt","text":"更新于 01-01"}]}}
+PASS geometryMatchesSpec :: {"rowHeight":44,"compactRowHeight":null,"groupHeadHeight":34,"statusGlyph":{"width":14,"height":14},"statusButton":{"width":28,"height":28},"refreshButton":{"width":28,"height":28},"searchButton":{"width":28,"height":28},"createButton":null,"toolbarCount":"14 项","viewTabHeight":34}
+# create-item
+PASS createDialogOpensWithFocusedTitleAndDefaultTodo :: {"role":"dialog","modal":"true","label":"新建条目","focusedLabel":"标题","defaultStatus":"待办"}
+PASS createStatusOptionsListSevenStatesInOrder :: ["待排期","待办","进行中","评审中","已完成","已取消","重复"]
+PASS createItemAppearsSelectedInTargetGroup :: {"id":"ITM-15","group":"in_progress","glyph":"in_progress","selected":true,"title":"新条目 A","text":"ITM-15新条目 A更新于 01-01","props":[{"property":"updatedAt","text":"更新于 01-01"}]}
+PASS createItemPersistsAfterReload :: {"id":"ITM-15","group":"in_progress","glyph":"in_progress","selected":false,"title":"新条目 A","text":"ITM-15新条目 A更新于 01-01","props":[{"property":"updatedAt","text":"更新于 01-01"}]}
+# inline-status
+PASS statusMenuShowsCurrentAndLegalTargets :: {"label":"更改状态","items":[{"target":"todo","text":"待办","checked":"true","disabled":"true"},{"target":"backlog","text":"待排期","checked":"false","disabled":null},{"target":"in_progress","text":"进行中","checked":"false","disabled":null},{"target":"canceled","text":"已取消","checked":"false","disabled":null},{"target":"duplicate","text":"重复","checked":"false","disabled":null}]}
+PASS statusMenuEscapeReturnsFocusToStatusButton :: {"expanded":"false","focused":"ITM-4"}
+PASS inlineStatusMoveChangesGroupsAndCounts :: {"statusRow":{"id":"ITM-4","group":"in_progress","glyph":"in_progress","selected":false,"title":"招聘","text":"ITM-4招聘BOT-101-06 – 01-25更新于 01-01","props":[{"property":"assignee","text":"BOT-1"},{"property":"schedule","text":"01-06 – 01-25"},{"property":"updatedAt","text":"更新于 01-01"}]},"afterStatus":[{"key":"backlog","rows":1,"countText":"(1)","expanded":"true","glyph":"backlog"},{"key":"todo","rows":4,"countText":"(4)","expanded":"true","glyph":"todo"},{"key":"in_progress","rows":5,"countText":"(5)","expanded":"true","glyph":"in_progress"},{"key":"in_review","rows":1,"countText":"(1)","expanded":"true","glyph":"in_review"},{"key":"done","rows":2,"countText":"(2)","expanded":"true","glyph":"done"},{"key":"canceled","rows":1,"countText":"(1)","expanded":"true","glyph":"canceled"},{"key":"duplicate","rows":1,"countText":"(1)","expanded":"true","glyph":"duplicate"}]}
+PASS inlineStatusPersistsAfterReload :: {"id":"ITM-4","group":"in_progress","glyph":"in_progress","selected":false,"title":"招聘","text":"ITM-4招聘BOT-101-06 – 01-25更新于 01-01","props":[{"property":"assignee","text":"BOT-1"},{"property":"schedule","text":"01-06 – 01-25"},{"property":"updatedAt","text":"更新于 01-01"}]}
+# inline-title
+PASS inlineRenameOpensFocusedInput :: {"focused":true,"value":"消防验收","height":28}
+PASS inlineTitlePersistsAfterReload :: {"id":"ITM-7","group":"todo","glyph":"todo","selected":false,"title":"消防验收（复核）","text":"ITM-7消防验收（复核）01-05 – 01-12更新于 01-01","props":[{"property":"schedule","text":"01-05 – 01-12"},{"property":"updatedAt","text":"更新于 01-01"}]}
+PASS inlineTitleEscapeCancelsEdit :: {"id":"ITM-7","group":"todo","glyph":"todo","selected":false,"title":"消防验收（复核）","text":"ITM-7消防验收（复核）01-05 – 01-12更新于 01-01","props":[{"property":"schedule","text":"01-05 – 01-12"},{"property":"updatedAt","text":"更新于 01-01"}]}
+PASS inlineTitleF2OpensEditAndEscapeCloses
+# detail-open-back
+PASS detailOpensAndBackKeepsListRows :: {"detailMeta":{"item":"ITM-1","query":"ITM-1","body":true},"rowCount":15}
+# group-collapse
+PASS groupCollapseHidesRowsKeepsCount :: {"expanded":"false","visibleRows":0,"count":"(5)"}
+PASS groupCollapsePersistsAfterReload :: {"collapsedReloaded":{"expanded":"false","visibleRows":0,"totalRows":10},"collapsedGroups":["status:in_progress"]}
+# storyboard captured: 265 frames
+PASS groupByNoneRendersFlatRowsAndBackToStatusRestoresGroups :: {"flatRows":15}
+# search
+PASS searchFiltersByTitleLive :: [{"id":"ITM-10","title":"是否延长装修工期？"},{"id":"ITM-3","title":"装修"}]
+PASS searchToggleReopenKeepsQuery :: {"searchHiddenRows":2,"reopenedValue":"装修"}
+PASS searchEscapeClearsAndReturnsFocus :: {"inputOpen":false,"focusedToggle":true,"storedQuery":""}
+# filter
+PASS filterStatusTodoUsesWhereAndBadge :: {"filterRows":["ITM-11","ITM-10","ITM-7","ITM-6"],"filterButtonLabel":"筛选 · 1"}
+PASS filterPersistsAfterReload :: {"filterReloaded":true,"storedFilter":{"logic":"and","conditions":[{"path":"status","op":"eq","value":"todo"}]}}
+PASS showEmptyGroupsShowsAllSevenGroupsWithZeros :: [{"key":"backlog","rows":0,"countText":"(0)","expanded":"true","glyph":"backlog"},{"key":"todo","rows":4,"countText":"(4)","expanded":"true","glyph":"todo"},{"key":"in_progress","rows":0,"countText":"(0)","expanded":"true","glyph":"in_progress"},{"key":"in_review","rows":0,"countText":"(0)","expanded":"true","glyph":"in_review"},{"key":"done","rows":0,"countText":"(0)","expanded":"true","glyph":"done"},{"key":"canceled","rows":0,"countText":"(0)","expanded":"true","glyph":"canceled"},{"key":"duplicate","rows":0,"countText":"(0)","expanded":"true","glyph":"duplicate"}]
+PASS clearFilterRestoresAllRows :: {"clearedFilterLabel":"筛选"}
+# filtered-empty
+PASS filteredEmptyStateShowsClearFilters :: {"title":"没有匹配的条目","action":"清除筛选"}
+# display-properties
+PASS toggleProgressChipHidesRowProperty :: {"progressPressed":"false","progressHiddenCount":0}
+PASS listPropertiesPersistAfterReload :: {"progressReloadedCount":0,"progressReloadedPressed":"false","storedProps":["assignee","schedule","updatedAt"]}
+PASS toggleProgressChipRestoresProperty :: ["2/12"]
+# sort
+PASS sortByTitleAscendingApplies :: {"storedSort":{"path":"title","dir":"asc"},"sortedTitles":["是否延长装修工期？","是否批准消防验收提前进场？","消防验收（复核）","证照办理"]}
+PASS sortPersistsAfterReload :: {"sortedReloaded":["是否延长装修工期？","是否批准消防验收提前进场？","消防验收（复核）","证照办理"]}
+# compact
+PASS compactModeShrinksRowsTo32 :: {"density":"compact","rowHeight":32,"groupHeight":34}
+PASS compactModePersistsAfterReload :: {"density":"compact","rowHeight":32}
+# refresh
+PASS refreshKeepsRowsAndShowsBusyWithoutSkeleton :: {"refreshLog":{"busy":true,"skeleton":false,"minRows":15},"beforeRefreshIds":["ITM-12","ITM-10","ITM-11","ITM-7","ITM-6","ITM-1","ITM-4","ITM-15","ITM-3","ITM-9","ITM-13","ITM-8","ITM-2","ITM-5","ITM-14"],"afterRefreshIds":["ITM-12","ITM-10","ITM-11","ITM-7","ITM-6","ITM-1","ITM-4","ITM-15","ITM-3","ITM-9","ITM-13","ITM-8","ITM-2","ITM-5","ITM-14"]}
+PASS refreshKeepsViewState :: {"compact":true,"sort":{"path":"title","dir":"asc"}}
+PASS detailBackPreservesViewStateAndData :: {"density":"compact","rows":15}
+PASS displayResetRestoresDefaults :: {"view":"list","groupBy":"status","sort":{"path":"createdAt","dir":"desc"},"filter":{"logic":"and","conditions":[]},"query":"","properties":["title","status","id","updatedAt"],"listProperties":["assignee","schedule","progress","updatedAt"],"showEmptyGroups":false,"collapsedGroups":[],"compact":false}
+# two-tab-conflict
+PASS conflictShowsSyncedRowErrorAndKeepsRow :: {"alert":"条目已在别处更新，已载入最新版本，请重试","group":"todo","title":"是否延长装修工期？（已确认）"}
+PASS conflictRetrySucceedsWithSyncedRev :: {"group":"in_progress","alert":null}
+PASS conflictOutcomePersistsAfterReload :: {"group":"in_progress","title":"是否延长装修工期？（已确认）"}
+# member-denial
+PASS memberTokenWriteDenied :: {"readOk":true,"writeOk":false,"writeCode":"remote-access/denied"}
+PASS memberDeniedWriteLeavesItemUnchanged :: {"id":"ITM-6","group":"todo","glyph":"todo","selected":false,"title":"证照办理","text":"ITM-6证照办理01-02 – 01-09更新于 01-01","props":[{"property":"schedule","text":"01-02 – 01-09"},{"property":"updatedAt","text":"更新于 01-01"}]}
+# loading-skeleton
+PASS loadingStateShowsFiveSkeletonRows :: {"role":"status","rows":5,"rowHeight":44}
+# theme
+PASS lightThemeReadableWithSevenDistinctGlyphColors :: {"dark":false,"background":"rgb(255, 255, 255)","title":{"color":"rgb(15, 17, 21)","background":"rgb(255, 255, 255)","ratio":18.9},"id":{"color":"rgb(129, 133, 140)","background":"rgb(255, 255, 255)","ratio":3.71},"meta":{"color":"rgb(129, 133, 140)","background":"rgb(255, 255, 255)","ratio":3.71},"groupLabel":{"color":"rgb(97, 102, 107)","background":"rgb(255, 255, 255)","ratio":5.8},"glyphColors":["rgb(97, 102, 107)","rgb(97, 102, 107)","rgb(124, 58, 237)","rgb(124, 58, 237)","rgb(124, 58, 237)","rgb(124, 58, 237)","rgb(65, 118, 230)","rgb(65, 118, 230)","rgb(65, 118, 230)","rgb(65, 118, 230)","rgb(65, 118, 230)","rgb(65, 118, 230)","rgb(65, 118, 230)","rgb(245, 158, 11)","rgb(245, 158, 11)","rgb(34, 197, 94)","rgb(34, 197, 94)","rgb(34, 197, 94)","rgb(236, 19, 19)","rgb(236, 19, 19)","rgb(129, 133, 140)","rgb(129, 133, 140)"],"distinctGlyphColors":7}
+PASS darkThemeReadableWithSevenDistinctGlyphColors :: {"dark":true,"background":"rgb(21, 21, 23)","title":{"color":"rgb(249, 250, 251)","background":"rgb(21, 21, 23)","ratio":17.45},"id":{"color":"rgb(173, 178, 184)","background":"rgb(21, 21, 23)","ratio":8.54},"meta":{"color":"rgb(173, 178, 184)","background":"rgb(21, 21, 23)","ratio":8.54},"groupLabel":{"color":"rgb(207, 211, 214)","background":"rgb(35, 35, 36)","ratio":10.42},"glyphColors":["rgb(207, 211, 214)","rgb(207, 211, 214)","rgb(167, 139, 250)","rgb(167, 139, 250)","rgb(167, 139, 250)","rgb(167, 139, 250)","rgb(122, 170, 255)","rgb(122, 170, 255)","rgb(122, 170, 255)","rgb(122, 170, 255)","rgb(122, 170, 255)","rgb(122, 170, 255)","rgb(122, 170, 255)","rgb(245, 158, 11)","rgb(245, 158, 11)","rgb(34, 197, 94)","rgb(34, 197, 94)","rgb(34, 197, 94)","rgb(242, 90, 90)","rgb(242, 90, 90)","rgb(173, 178, 184)","rgb(173, 178, 184)"],"distinctGlyphColors":7}
+# narrow-390
+PASS narrow390NoHorizontalOverflowAndTrailingFits :: {"viewportWidth":390,"docOverflow":0,"main":{"left":0,"right":390,"top":48,"bottom":844,"width":390,"height":796},"root":{"left":0,"right":390,"top":231,"bottom":1262.265625,"width":390,"height":1031.265625},"row":{"left":12,"right":378,"top":786.484375,"bottom":838.78125,"width":366,"height":52.296875},"hit":{"left":56,"right":370,"top":792.484375,"bottom":832.78125,"width":314,"height":40.296875},"title":{"left":120,"right":370,"top":792.484375,"bottom":812.78125,"width":250,"height":20.296875},"trailing":{"left":56,"right":259.171875,"top":814.78125,"bottom":832.78125,"width":203.171875,"height":18},"props":[{"text":"12-28 – 01-31","box":{"left":56,"right":141.546875,"top":814.78125,"bottom":832.78125,"width":85.546875,"height":18}},{"text":"2/12","box":{"left":149.546875,"right":175.890625,"top":814.78125,"bottom":832.78125,"width":26.34375,"height":18}},{"text":"更新于 01-01","box":{"left":183.890625,"right":259.171875,"top":814.78125,"bottom":832.78125,"width":75.28125,"height":18}}],"toolbarButtons":[{"label":"搜索条目","box":{"left":88,"right":116,"top":199,"bottom":227,"width":28,"height":28}},{"label":"筛选","box":{"left":120,"right":182,"top":199,"bottom":227,"width":62,"height":28}},{"label":"显示","box":{"left":186,"right":248,"top":199,"bottom":227,"width":62,"height":28}},{"label":"刷新","box":{"left":252,"right":280,"top":199,"bottom":227,"width":28,"height":28}},{"label":"新建条目","box":{"left":284,"right":370,"top":199,"bottom":227,"width":86,"height":28}}],"rootOverflow":0}
+# health
+PASS noPageErrors :: []
+PASS noConsoleErrors :: []
+PASS noExternalRequests :: []
+PASS allConsoleWarningsExplained :: ["[BlockNote] This page's viewport meta tag is missing \"interactive-widget=resizes-content\" in its content attribute. Add it to ensure proper mobile functionality, e.g. <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, interactive-widget=resizes-content\">. See https://www.blocknotejs.org/docs/getting-started#mobile-compatibility for more information","[BlockNote] This page's viewport meta tag is missing \"interactive-widget=resizes-content\" in its content attribute. Add it to ensure proper mobile functionality, e.g. <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, interactive-widget=resizes-content\">. See https://www.blocknotejs.org/docs/getting-started#mobile-compatibility for more information"]
+# build screencast video and encode gif
+PASS gifEncodedWithin5MiB :: {"bytes":2991621,"width":1200,"height":750}
