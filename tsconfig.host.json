@@ -19,6 +19,9 @@
       "@matter/external": [
         "./packages/external/external/src/index.ts"
       ],
+      "@matter/external-controller": [
+        "./packages/api/external-controller/src/index.ts"
+      ],
       "@matter/ui-matter": [
         "./packages/client/ui-matter/src/client/apply/index.ts"
       ],
@@ -31,6 +34,9 @@
   "references": [
     {
       "path": "./packages/api/bot-controller"
+    },
+    {
+      "path": "./packages/api/external-controller"
     },
     {
       "path": "./packages/api/item-controller"

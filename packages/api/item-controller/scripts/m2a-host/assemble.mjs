@@ -25,6 +25,9 @@ export const CONTROLLER_PACKAGE = '@matter/item-controller'
 /** Bot controller package linked into the profile when bot verification is requested. */
 export const BOT_CONTROLLER_PACKAGE = '@matter/bot-controller'
 
+/** External controller package linked into the profile when external verification is requested. */
+export const EXTERNAL_CONTROLLER_PACKAGE = '@matter/external-controller'
+
 /** Client UI package linked into the profile for browser verification. */
 export const UI_MATTER_PACKAGE = '@matter/ui-matter'
 
@@ -51,6 +54,14 @@ export function hostPatchYaml(options = {}) {
     insert.push(
       '    - id: matter-bot-controller',
       "      name: '@matter/bot-controller/host'",
+      '      config: {}',
+    )
+  }
+  if (options.withExternal === true) {
+    packages.push("      - '@matter/external-controller'")
+    insert.push(
+      '    - id: matter-external-controller',
+      "      name: '@matter/external-controller/host'",
       '      config: {}',
     )
   }
@@ -95,7 +106,7 @@ export function hostPaths(root, profileName = PROFILE_NAME) {
  * @param options - repository root, isolation root, and profile name.
  * @returns absolute paths of the assembled profile.
  */
-export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false, withScriptedLlm = false }) {
+export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false, withExternal = false, withScriptedLlm = false }) {
   const controllerDir = join(repo, 'packages', 'api', 'item-controller')
   if (!existsSync(join(controllerDir, 'lib', 'host.js'))) {
     throw new Error(
@@ -106,6 +117,12 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
   if (withBots && !existsSync(join(botControllerDir, 'lib', 'host.js'))) {
     throw new Error(
       `missing ${join(botControllerDir, 'lib', 'host.js')}; build the bot controller first: pnpm --filter @matter/bot-controller build`,
+    )
+  }
+  const externalControllerDir = join(repo, 'packages', 'api', 'external-controller')
+  if (withExternal && !existsSync(join(externalControllerDir, 'lib', 'host.js'))) {
+    throw new Error(
+      `missing ${join(externalControllerDir, 'lib', 'host.js')}; build the external controller first: pnpm --filter @matter/external-controller build`,
     )
   }
   const uiMatterDir = join(repo, 'packages', 'client', 'ui-matter')
@@ -141,10 +158,13 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
     }, null, 2)}\n`,
   )
   writeFileSync(join(paths.profile, 'cordis.yml'), '[]\n')
-  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter, withBots, withScriptedLlm }))
+  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter, withBots, withExternal, withScriptedLlm }))
   symlinkSync(controllerDir, join(paths.profile, 'node_modules', '@matter', 'item-controller'), 'dir')
   if (withBots) {
     symlinkSync(botControllerDir, join(paths.profile, 'node_modules', '@matter', 'bot-controller'), 'dir')
+  }
+  if (withExternal) {
+    symlinkSync(externalControllerDir, join(paths.profile, 'node_modules', '@matter', 'external-controller'), 'dir')
   }
   if (withUiMatter) {
     symlinkSync(uiMatterDir, join(paths.profile, 'node_modules', '@matter', 'ui-matter'), 'dir')
@@ -157,6 +177,7 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
     ...paths,
     controllerDir,
     ...(withBots ? { botControllerDir } : {}),
+    ...(withExternal ? { externalControllerDir } : {}),
     ...(withUiMatter ? { uiMatterDir } : {}),
     ...(withScriptedLlm ? { scriptedLlmDir } : {}),
   }
