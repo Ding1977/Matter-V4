@@ -43,6 +43,8 @@ describe('ProgressView', () => {
     expect(container.querySelector('[data-progress-row="ITM-10"]')?.getAttribute('data-depth')).toBe('0')
     expect(container.querySelector('[data-progress-row="ITM-12"]')?.getAttribute('data-selected')).toBe('true')
     expect(container.querySelector('[data-progress-row="ITM-12"]')?.getAttribute('data-cycle')).toBe('true')
+    expect(container.querySelector('[data-progress-row="ITM-12"]')?.textContent).toContain('#12')
+    expect(container.querySelector('[data-progress-row="ITM-12"]')?.textContent).not.toContain('ITM-12')
 
     const bar = container.querySelector('[data-progress-bar="ITM-12"]')
     expect(bar?.getAttribute('data-status')).toBe('in_progress')
@@ -73,6 +75,7 @@ describe('ProgressView', () => {
 
     expect(container.querySelectorAll('[data-progress-unscheduled]')).toHaveLength(3)
     expect(container.querySelector('[data-progress-unscheduled="ITM-14"]')).not.toBeNull()
+    expect(container.querySelector('[data-progress-unscheduled="ITM-14"]')?.textContent).toContain('#14')
 
     await click(container.querySelector('[data-progress-bar="ITM-11"]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-11')

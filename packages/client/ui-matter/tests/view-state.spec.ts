@@ -651,6 +651,16 @@ describe('query pushdown and field access', () => {
       orderBy: [{ path: 'createdAt', dir: 'desc' }],
       include: ['progress'],
     })
+
+    const idFilter: MatterViewState = {
+      ...base,
+      filter: { logic: 'and', conditions: [{ path: 'id', op: 'eq', value: '#1' }] },
+    }
+    expect(toItemQuery(idFilter)).toEqual({
+      where: [{ path: 'id', op: 'eq', value: 'ITM-1' }],
+      orderBy: [{ path: 'createdAt', dir: 'desc' }],
+      include: ['progress'],
+    })
   })
 
   it('reads built-in and capability field paths', () => {
@@ -687,6 +697,10 @@ describe('search and filtering', () => {
     expect(matchesSearch(item, '   ')).toBe(true)
     expect(matchesSearch(item, 'ALPHA')).toBe(true)
     expect(matchesSearch(item, 'itm-1')).toBe(true)
+    expect(matchesSearch(item, '#1')).toBe(true)
+    expect(matchesSearch(item, '1')).toBe(true)
+    expect(matchesSearch(item, '#2')).toBe(false)
+    expect(matchesSearch({ ...item, id: 'ABC-X', title: 'Other' }, '1')).toBe(false)
     expect(matchesSearch(item, 'missing')).toBe(false)
   })
 
@@ -750,6 +764,18 @@ describe('search and filtering', () => {
     const item = items[0] as Item
     expect(matchesFieldPredicate(item, { path: 'status', op: 'eq', value: 'todo' })).toBe(true)
     expect(matchesFieldPredicate(item, { path: 'title', op: 'contains', value: 'zzz' })).toBe(false)
+  })
+
+  it('normalizes #n, n, and ITM-n id predicates before comparison', () => {
+    const item = items[0] as Item
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'eq', value: '#1' })).toBe(true)
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'eq', value: '1' })).toBe(true)
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'eq', value: 'ITM-1' })).toBe(true)
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'ne', value: '#1' })).toBe(false)
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'in', value: ['#1', 2] })).toBe(true)
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'contains', value: '#1' })).toBe(true)
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'eq', value: 'beta' })).toBe(false)
+    expect(matchesFieldPredicate(item, { path: 'id', op: 'eq', value: 1 })).toBe(false)
   })
 
   it('filters Items client-side by search and filter together', () => {

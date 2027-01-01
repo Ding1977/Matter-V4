@@ -14,7 +14,7 @@ import type {
   Item,
   MatterViewState,
 } from '../../contract/index.ts'
-import { toCardViewModel, type CardItemViewModel } from '../../domain/index.ts'
+import { formatItemNumber, toCardViewModel, type CardItemViewModel } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
 import { StateBox } from './StateBox.tsx'
 import {
@@ -132,11 +132,11 @@ export function CardView({
         <span key={field.path} className={css.cardField} data-card-field={field.path}>
           <span className={css.cardFieldLabel}>{fieldLabel(t, field.path, field.label)}</span>
           {' · '}
-          <span>{field.value === '' ? t('field.empty') : field.value}</span>
+          <span>{field.value === '' ? t('field.empty') : field.path === 'id' ? formatItemNumber(field.value) : field.value}</span>
         </span>
       ))}
       <span className={css.cardMeta}>
-        <span className={css.cardId}>{card.id}</span>
+        <span className={css.cardId}>{formatItemNumber(card.id)}</span>
         <span className={css.cardStatus}>
           <StateDot state={statusDotState(card.status)} size={8} />
           <span>{statusLabel(t, card.status)}</span>

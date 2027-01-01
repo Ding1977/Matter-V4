@@ -90,7 +90,7 @@ Matter V4 只有一个核心实体 **Item**。Item 的能力（children / cycle 
 
 | 字段 | 类型 | 必填 | 语义 |
 |---|---|---|---|
-| `id` | `string` | 是 | 唯一标识；形式 `ITM-<n>`，由内核分配（§12 Q1） |
+| `id` | `string` | 是 | 唯一标识；形式 `ITM-<n>`，由内核分配（§12 Q1）；用户可见编号显示为 `#<n>` |
 | `title` | `string` | 是 | 标题，1–500 字符 |
 | `status` | `ItemStatus` | 是 | 见 §3.4 状态机 |
 | `rev` | `number` | 是 | 修订号，每次写入 +1，从 1 起 |
@@ -385,7 +385,7 @@ register(def) ──► 可用（registry 里） ──► attach(item, id) ─�
 
 | # | 决策 | 决定 |
 |---|---|---|
-| Q1 | id 形式 | `ITM-<n>`，由内核单调计数器分配；端口不分配 id |
+| Q1 | id 形式 | `ITM-<n>`，由内核单调计数器分配；端口不分配 id；用户可见编号显示为 `#<n>`（如 `#12`） |
 | Q2 | 状态词表 | 七态 `backlog / todo / in_progress / in_review / done / canceled / duplicate`，新建默认 `todo`；显式转换矩阵，不设 `done` close gate；内核不扩展，业务状态放 capability 字段 |
 | Q3 | capability id 命名空间 | 内置用裸 id；插件用 `<plugin>:<name>` |
 | Q4 | 依赖注册顺序 | `dependsOn` 必须指向已注册 capability |

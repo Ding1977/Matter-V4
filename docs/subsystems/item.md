@@ -8,7 +8,7 @@
 
 ### 实体与能力
 
-- `Item`：`{ id, title, status, rev, createdAt, updatedAt, parentId, capabilities, fields }`，全 `readonly`；`id` 为 `ITM-<n>`，`rev` 从 1 起，`title` 1–500 字符，`fields` 按 capability id 命名空间。
+- `Item`：`{ id, title, status, rev, createdAt, updatedAt, parentId, capabilities, fields }`，全 `readonly`；`id` 为 `ITM-<n>`（显示 `#<n>`），`rev` 从 1 起，`title` 1–500 字符，`fields` 按 capability id 命名空间。
 - `ItemStatus`：`'backlog' | 'todo' | 'in_progress' | 'in_review' | 'done' | 'canceled' | 'duplicate'`，顺序固定；`create` 缺省 `todo`；内核只表达生命周期，业务状态由 capability 字段承载。
 - `FieldType`：`'string' | 'number' | 'boolean' | 'date' | 'enum' | 'string[]' | 'ref' | 'object'`；`date` 为 ISO 8601 字符串。
 - `FieldDef`：`{ type, required?, enum?, ref?, min?, max?, default? }`；`enum` 仅用于 `enum` 类型，`ref` 仅用于 `ref` 类型且取 `'item' | 'member'`；`min` / `max` 仅用于 `number` 闭区间，须有限且 `min <= max`，否则注册拒绝 `capability/invalid`。

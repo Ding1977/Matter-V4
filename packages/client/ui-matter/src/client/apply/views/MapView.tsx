@@ -29,6 +29,7 @@ import {
   clampGeoPoint,
   clampMapZoom,
   fitMapViewport,
+  formatItemNumber,
   projectGeo,
   toMapViewModel,
   unprojectGeo,
@@ -256,7 +257,7 @@ export function MapView({
               onClick={() => { onOpenItem(entry.id) }}
             >
               <StateDot state={statusDotState(entry.status)} size={8} />
-              <span className={css.unlocatedId}>{entry.id}</span>
+              <span className={css.unlocatedId}>{formatItemNumber(entry.id)}</span>
               <span className={css.unlocatedTitleText}>{entry.title}</span>
               <span className={css.missingTag}>{missingLabelOf(t, entry.missing)}</span>
             </button>

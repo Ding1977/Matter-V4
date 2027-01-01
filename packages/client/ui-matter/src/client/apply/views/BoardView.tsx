@@ -16,6 +16,7 @@ import type {
 } from '../../contract/index.ts'
 import {
   formatFieldValue,
+  formatItemNumber,
   groupItems,
   readItemField,
   toBoardViewModel,
@@ -127,7 +128,7 @@ export function BoardView({
                 )
               })}
               <span className={css.cardMeta}>
-                <span className={css.cardId}>{item.id}</span>
+                <span className={css.cardId}>{formatItemNumber(item.id)}</span>
                 <span className={css.cardStatus}>
                   <StateDot state={statusDotState(item.status)} size={8} />
                   <span>{statusLabel(t, item.status)}</span>

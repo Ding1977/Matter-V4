@@ -33,6 +33,7 @@ import {
   PRIORITY_FIELD_PATH,
   STATUS_GROUP_ORDER,
   collapsedGroupKey,
+  formatItemNumber,
   toListViewModel,
   type ListRowViewModel,
 } from '../../domain/index.ts'
@@ -545,7 +546,7 @@ export function ListView({
           {editingThis
             ? (
               <div className={css.hit} data-row-hit={row.id}>
-                <span className={css.id} data-row-id="">{row.id}</span>
+                <span className={css.id} data-row-id="">{formatItemNumber(row.id)}</span>
                 <input
                   ref={editInputRef}
                   type="text"
@@ -608,7 +609,7 @@ export function ListView({
                   }
                 }}
               >
-                <span className={css.id} data-row-id="">{row.id}</span>
+                <span className={css.id} data-row-id="">{formatItemNumber(row.id)}</span>
                 <span
                   className={css.title}
                   onDoubleClick={(event) => {

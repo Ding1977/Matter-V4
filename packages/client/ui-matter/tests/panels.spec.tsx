@@ -238,6 +238,18 @@ describe('FilterPanel', () => {
     expect(unknownField.container.querySelector('[data-filter-condition]')).toBeNull()
     await unknownField.unmount()
   })
+
+  it('echoes id filter values as #n while keeping the stored predicate', async () => {
+    const fields = buildFilterFields(t, TEST_CAPABILITIES)
+    const idFilter: ViewFilter = {
+      logic: 'and',
+      conditions: [{ path: 'id', op: 'eq', value: 'ITM-12' }],
+    }
+    const mounted = await mount(createElement(FilterPanel, { filter: idFilter, fields, onChange: vi.fn(), t }))
+    const input = mounted.container.querySelector<HTMLInputElement>('input[aria-label="Value"]')
+    expect(input?.value).toBe('#12')
+    await mounted.unmount()
+  })
 })
 
 describe('DisplayPanel', () => {

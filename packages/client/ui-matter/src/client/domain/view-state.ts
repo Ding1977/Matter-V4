@@ -6,6 +6,7 @@
  * storage surface with an in-memory fallback.
  */
 import { ITEM_STATUSES } from '../contract/index.ts'
+import { parseItemNumberQuery } from './item-number.ts'
 import type {
   CapabilityDescriptor,
   FieldPredicate,
@@ -660,7 +661,9 @@ export interface ViewStateQueryOptions {
  * `where`, OR conditions stay client-side, and the sort key becomes `orderBy`.
  */
 export function toItemQuery(state: MatterViewState, options: ViewStateQueryOptions = {}): ItemQuery {
-  const pushdown = state.filter.conditions.filter(condition => condition.path !== PRIORITY_FIELD_PATH)
+  const pushdown = state.filter.conditions
+    .filter(condition => condition.path !== PRIORITY_FIELD_PATH)
+    .map(normalizeIdPredicate)
   const where = state.filter.logic === 'and' && pushdown.length > 0
     ? { where: [...pushdown] }
     : {}
@@ -703,6 +706,18 @@ export function readItemField(item: Item, path: string): unknown {
   return item.fields[path.slice(0, dot)]?.[path.slice(dot + 1)]
 }
 
+function normalizeIdValue(value: unknown): unknown {
+  return typeof value === 'string' ? parseItemNumberQuery(value) ?? value : value
+}
+
+function normalizeIdPredicate(condition: FieldPredicate): FieldPredicate {
+  if (condition.path !== 'id') return condition
+  if (Array.isArray(condition.value)) {
+    return { ...condition, value: condition.value.map(normalizeIdValue) }
+  }
+  return { ...condition, value: normalizeIdValue(condition.value) }
+}
+
 function matchesPredicate(actual: unknown, op: PredicateOp, expected: unknown): boolean {
   if (op === 'eq') return actual === expected
   if (op === 'ne') return actual !== expected
@@ -732,7 +747,8 @@ function matchesPredicate(actual: unknown, op: PredicateOp, expected: unknown): 
 
 /** Evaluate one field predicate against an Item. */
 export function matchesFieldPredicate(item: Item, condition: FieldPredicate): boolean {
-  return matchesPredicate(readItemField(item, condition.path), condition.op, condition.value)
+  const normalized = normalizeIdPredicate(condition)
+  return matchesPredicate(readItemField(item, normalized.path), normalized.op, normalized.value)
 }
 
 /** Evaluate one ViewFilter against an Item; empty conditions always match. */
@@ -748,7 +764,9 @@ export function matchesFilter(item: Item, filter: ViewFilter): boolean {
 export function matchesSearch(item: Item, query: string): boolean {
   const needle = query.trim().toLowerCase()
   if (needle.length === 0) return true
-  return item.title.toLowerCase().includes(needle) || item.id.toLowerCase().includes(needle)
+  if (item.title.toLowerCase().includes(needle) || item.id.toLowerCase().includes(needle)) return true
+  const parsed = parseItemNumberQuery(needle)
+  return parsed !== undefined && parseItemNumberQuery(item.id) === parsed
 }
 
 /**

@@ -55,6 +55,7 @@ describe('MapView', () => {
     expect(container.querySelectorAll('[data-map-unlocated]')).toHaveLength(10)
     expect(container.querySelector('[data-map-unlocated="ITM-18"]')?.textContent)
       .toContain(en['map.missing.lng'])
+    expect(container.querySelector('[data-map-unlocated="ITM-18"]')?.textContent).toContain('#18')
     expect(container.querySelector('[data-map-unlocated="ITM-14"]')?.textContent)
       .toContain(en['map.missing.both'])
     await click(container.querySelector('[data-map-unlocated="ITM-18"]'))

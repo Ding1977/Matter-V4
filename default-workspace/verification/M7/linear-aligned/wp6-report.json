@@ -1,0 +1,186 @@
+{
+  "startedAt": "2027-01-01T23:15:02.862Z",
+  "url": "http://127.0.0.1:65030/?token=<redacted>",
+  "checks": [
+    {
+      "name": "list has 14 seeded rows",
+      "ok": true,
+      "detail": 14
+    },
+    {
+      "name": "every row number renders as #n",
+      "ok": true,
+      "detail": [
+        "#12",
+        "#11",
+        "#10",
+        "#7",
+        "#6",
+        "#4",
+        "#9",
+        "#3",
+        "#1",
+        "#13",
+        "#8",
+        "#2",
+        "#5",
+        "#14"
+      ]
+    },
+    {
+      "name": "row ITM-12 shows #12",
+      "ok": true,
+      "detail": {
+        "row12Id": "#12",
+        "row12Text": "#12预算与供应商比价BOT-201-15 – 01-2201-01"
+      }
+    },
+    {
+      "name": "no row shows raw ITM-n number",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "search #12 matches ITM-12",
+      "ok": true,
+      "detail": [
+        "ITM-12"
+      ]
+    },
+    {
+      "name": "search 12 matches ITM-12",
+      "ok": true,
+      "detail": [
+        "ITM-12"
+      ]
+    },
+    {
+      "name": "search ITM-12 matches ITM-12",
+      "ok": true,
+      "detail": [
+        "ITM-12"
+      ]
+    },
+    {
+      "name": "clearing search restores all rows",
+      "ok": true
+    },
+    {
+      "name": "filter id=#12 narrows to ITM-12",
+      "ok": true,
+      "detail": {
+        "rows": [
+          "ITM-12"
+        ],
+        "inputValue": "#12",
+        "filterBadge": "筛选 · 1"
+      }
+    },
+    {
+      "name": "filter value echoes #12",
+      "ok": true,
+      "detail": "#12"
+    },
+    {
+      "name": "clearing filter restores 14 rows",
+      "ok": true
+    },
+    {
+      "name": "detail chip shows #12",
+      "ok": true,
+      "detail": "编号#12"
+    },
+    {
+      "name": "detail meta shows #12",
+      "ok": true,
+      "detail": "预算与供应商比价待排期#12 · 更新于 01-01 23:14编号#12验收 0/0决策 待回答 2"
+    },
+    {
+      "name": "detail breadcrumb shows #12",
+      "ok": true,
+      "detail": {
+        "breadcrumb": "文档#12预算与供应商比价",
+        "crumbId": "#12"
+      }
+    },
+    {
+      "name": "detail URL and data attribute keep internal ITM-12",
+      "ok": true,
+      "detail": {
+        "itemAttr": "ITM-12",
+        "search": "?item=ITM-12"
+      }
+    },
+    {
+      "name": "console errors zero",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "page errors zero",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    "01-list-light.png",
+    "02-filter-id.png",
+    "03-detail.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "externalRequests": [],
+  "observations": {
+    "list": {
+      "rowCount": 14,
+      "ids": [
+        "#12",
+        "#11",
+        "#10",
+        "#7",
+        "#6",
+        "#4",
+        "#9",
+        "#3",
+        "#1",
+        "#13",
+        "#8",
+        "#2",
+        "#5",
+        "#14"
+      ],
+      "row12Text": "#12预算与供应商比价BOT-201-15 – 01-2201-01",
+      "row12Id": "#12",
+      "rowsWithRawId": 0
+    },
+    "search": {
+      "12": [
+        "ITM-12"
+      ],
+      "#12": [
+        "ITM-12"
+      ],
+      "ITM-12": [
+        "ITM-12"
+      ]
+    },
+    "filter": {
+      "rows": [
+        "ITM-12"
+      ],
+      "inputValue": "#12",
+      "filterBadge": "筛选 · 1"
+    },
+    "detail": {
+      "itemAttr": "ITM-12",
+      "chipId": "编号#12",
+      "headerMeta": "预算与供应商比价待排期#12 · 更新于 01-01 23:14编号#12验收 0/0决策 待回答 2",
+      "breadcrumb": "文档#12预算与供应商比价",
+      "crumbId": "#12",
+      "search": "?item=ITM-12"
+    }
+  },
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0
+}

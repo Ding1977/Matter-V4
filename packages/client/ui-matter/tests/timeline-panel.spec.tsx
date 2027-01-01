@@ -213,7 +213,7 @@ describe('TimelinePanel', () => {
     expect(container.textContent).toContain('Attempt 2 failed: worker/timeout (gave up)')
     expect(container.textContent).toContain('Requeued attempt 2 (RUN-1)')
     expect(container.textContent).toContain('Attempt 2 succeeded · 2 evidence')
-    expect(container.textContent).toContain('Escalated to decision ITM-9')
+    expect(container.textContent).toContain('Escalated to decision #9')
 
     const botTags = Array.from(container.querySelectorAll('[data-timeline-actor="bot:BOT-1"]'))
     expect(botTags.length).toBeGreaterThan(0)
@@ -253,7 +253,7 @@ describe('TimelinePanel', () => {
     ]
     const mounted = await mount(createElement(TimelinePanel, { t, itemEvents, runEvents }))
     const text = mounted.container.textContent ?? ''
-    expect(text).toContain('Created item ITM-1')
+    expect(text).toContain('Created item #1')
     expect(text).toContain('unknown/kind')
     expect(text).toContain('Dispatched (RUN-404)')
     expect(text).toContain('Attempt 1 failed: worker/failed (gave up)')
@@ -358,7 +358,7 @@ describe('TimelinePanel external source', () => {
     expect(text).toContain('Task TASK-1 failed (receipt 7): boom')
     expect(text).toContain('Task TASK-1 failed (receipt 8)')
     expect(text).toContain('Task TASK-2 overdue')
-    expect(text).toContain('Task TASK-1 escalated to decision ITM-9 (overdue)')
+    expect(text).toContain('Task TASK-1 escalated to decision #9 (overdue)')
     expect(text).toContain('Dispatched task TASK-1 to EXT-404')
 
     const externalRow = mounted.container.querySelector('[data-timeline-actor="external:EXT-1"]')

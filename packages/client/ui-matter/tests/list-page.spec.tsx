@@ -168,7 +168,8 @@ describe('list page grouping and persistence', () => {
     expect(container.querySelector('[data-matter-group="in_progress"]')?.textContent).toContain(en['status.in_progress'])
 
     const parentText = titleOf(container, 'ITM-1') ?? ''
-    expect(parentText).toContain('ITM-1')
+    expect(parentText).toContain('#1')
+    expect(parentText).not.toContain('ITM-1')
     expect(parentText).toContain('接入远程契约的 SSE 重放')
     expect(parentText).toContain('BOT-1')
     expect(parentText).toContain('01-02 – 01-08')
@@ -185,7 +186,7 @@ describe('list page grouping and persistence', () => {
     expect(childText).toContain('01-05')
     expect(childText).not.toContain(' – ')
     expect(titleOf(container, 'ITM-4') ?? '').toContain('01-09')
-    expect(container.querySelector('[data-matter-row="ITM-6"]')?.textContent).toContain('ITM-6旧方案01-02')
+    expect(container.querySelector('[data-matter-row="ITM-6"]')?.textContent).toContain('#6旧方案01-02')
 
     const button = statusButton(container, 'ITM-1')
     expect(button?.getAttribute('aria-label')).toBe('Change status: In progress')
@@ -341,7 +342,7 @@ describe('inline status editing', () => {
     await flush()
     expect(document.body.querySelector('[role="menu"]')).toBeNull()
     expect(container.querySelector('[data-matter-group="in_progress"] [data-matter-row="ITM-3"]')).not.toBeNull()
-    expect(container.querySelector('[data-matter-group="todo"]')?.textContent).not.toContain('ITM-3')
+    expect(container.querySelector('[data-matter-group="todo"]')?.textContent).not.toContain('#3')
     expect(statusButton(container, 'ITM-3')?.getAttribute('aria-label')).toBe('Change status: In progress')
     expect(document.activeElement).toBe(statusButton(container, 'ITM-3'))
     await mounted.unmount()
@@ -600,6 +601,12 @@ describe('toolbar search, filter, sort, properties, density, and refresh', () =>
     await type(input, 'itm-4')
     expect(Array.from(container.querySelectorAll('[data-matter-row]')).map(node => node.getAttribute('data-matter-row')))
       .toEqual(['ITM-4'])
+    await type(input, '#4')
+    expect(Array.from(container.querySelectorAll('[data-matter-row]')).map(node => node.getAttribute('data-matter-row')))
+      .toEqual(['ITM-4'])
+    await type(input, '4')
+    expect(Array.from(container.querySelectorAll('[data-matter-row]')).map(node => node.getAttribute('data-matter-row')))
+      .toEqual(['ITM-4'])
     await click(container.querySelector('button[aria-label="Clear search"]'))
     expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(8)
     await type(input, 'zzz')
@@ -684,6 +691,36 @@ describe('toolbar search, filter, sort, properties, density, and refresh', () =>
     await flush()
     expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(8)
     expect(container.querySelector('button[aria-label="Filter"]')).not.toBeNull()
+    await mounted.unmount()
+  })
+
+  it('normalizes #n, n, and ITM-n filter values for the id field before comparison', async () => {
+    const { client, container, mounted } = await mountPage()
+    const listSpy = vi.spyOn(client, 'list')
+    const dialog = await openFilter(container)
+    await click(dialog.querySelector('input[data-filter-add]'))
+    await click(dialog.querySelector('[data-filter-field="id"]'))
+    const valueInput = dialog.querySelector<HTMLInputElement>('input[aria-label="Value"]')
+    await type(valueInput, '#1')
+    await flush()
+    expect(listSpy).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: [{ path: 'id', op: 'eq', value: 'ITM-1' }],
+    }))
+    expect(Array.from(container.querySelectorAll('[data-matter-row]')).map(node => node.getAttribute('data-matter-row')))
+      .toEqual(['ITM-1'])
+    await type(valueInput, '1')
+    await flush()
+    expect(listSpy).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: [{ path: 'id', op: 'eq', value: 'ITM-1' }],
+    }))
+    await type(valueInput, 'ITM-1')
+    await flush()
+    expect(listSpy).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: [{ path: 'id', op: 'eq', value: 'ITM-1' }],
+    }))
+    expect(valueInput?.value).toBe('#1')
+    expect(Array.from(container.querySelectorAll('[data-matter-row]')).map(node => node.getAttribute('data-matter-row')))
+      .toEqual(['ITM-1'])
     await mounted.unmount()
   })
 

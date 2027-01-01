@@ -30,7 +30,7 @@ import {
   User,
 } from 'lucide-react'
 import type { FieldPredicate, PredicateOp, ViewFilter } from '../../contract/index.ts'
-import { PRIORITY_FIELD_PATH } from '../../domain/index.ts'
+import { PRIORITY_FIELD_PATH, formatItemNumber } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
 import { PriorityGlyph } from './PriorityGlyph.tsx'
 import { SelectMenu } from './SelectMenu.tsx'
@@ -363,7 +363,9 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
                           className={css.filterInput}
                           aria-label={t('filter.value')}
                           placeholder={t('filter.value_placeholder')}
-                          value={conditionValueDisplay(condition.value)}
+                          value={spec.path === 'id'
+                            ? formatItemNumber(conditionValueDisplay(condition.value))
+                            : conditionValueDisplay(condition.value)}
                           onChange={(event) => {
                             patchCondition(index, { value: toPredicateValue(spec, event.currentTarget.value) })
                           }}

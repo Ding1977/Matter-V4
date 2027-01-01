@@ -1,6 +1,8 @@
 # M7 · 七态与列表视图真机验证证据（WP3）
 
 > WP4 · 列表视图 Linear 对齐的验收证据（58 项断言全过、明暗主题 / 筛选面板 / 对齐截图）见 [linear-aligned/README.md](linear-aligned/README.md)。
+>
+> WP6 · Item 编号用户可见显示为 `#n`（搜索 / 筛认识别 `#12` / `12` / `ITM-12`）的 17 项真机断言与截图见 [linear-aligned/README.md](linear-aligned/README.md) 的 WP6 小节。
 
 验证日期：2027-01-01
 
