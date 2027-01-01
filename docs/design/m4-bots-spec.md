@@ -149,7 +149,7 @@ queued ──start──► running ──success──► succeeded            
 
 - **不用的 DSH 面**：`ctx.tools` 自定义 Matter 工具（M4 bot 写回由运行时在边界完成，不让模型直接改 Item）、`ctx.workspaces/worktrees`（M4 无代码工作树）、`dsh-agent-preset` 自定义 preset 行（M4 用宿主默认组合，`Bot.preset` 先记录）、`ctx.jobs`、外部 ACP/Codex/Claude Code provider（外部执行体归 M5）。
 - 会话 id：`matter-<runId>-<attempt>`（例如 `matter-RUN-1-1`）；每次尝试一个独立会话，避免失败上下文污染重试；会话日志由 `dsh-session-persistence-jsonl` 持久化在隔离 `DSH_HOME/sessions`。`dispose()` 只从内存 store 移除 Live 会话，不删除已落盘的 JSONL 会话记录（由 DSH 持久化契约保证；WP3 验证冷读可回到 `session/events`）。
-- 超时：`runTimeoutMs` 默认 120000；超时调用 `agent.cancel({ kind: 'timeout' })`（按实际 `AgentCancelCause` 联合取值，WP2 核对类型）后按一次失败尝试处理，`error.code = 'worker/timeout'`。
+- 超时：`runTimeoutMs` 默认 120000；超时调用 `agent.cancel({ kind: 'hook', reason: 'matter-bot-controller: run timeout' })`（DSH 0.4.0-rc.1 的 `AgentCancelCause` 无 `timeout` 变体）后按一次失败尝试处理，`error.code = 'worker/timeout'`。
 - 派活 prompt（运行时拼装，非模型自由生成）：包含 Item id 与标题、`assignment`、可选 `instructions`、要求「完成后用一段文字总结结果与证据，列出交付物路径」；不包含任何 token、Cookie 或宿主路径机密（bot home 路径可作为 cwd 由 DSH 记录）。
 
 ### 5.4 失败重试与升级到人
@@ -219,7 +219,7 @@ queued ──start──► running ──success──► succeeded            
 
 - 新增 DTO 全部在 `@matter/bot`（领域类型即 DTO，JSON-safe：string / number / boolean / null / 数组 / 普通对象）：`Bot`、`Run`、`RunStatus`、`RunError`、`EvidenceRef`、`RunQuery`、`RunPage`、`RunEventKind`、`RunEventPayloadMap`、`RunStoredEvent`、`RunEventQuery`、`RunEventPage`。请求包装（`CreateBotRequest`、`AssignRequest`、`DispatchRequest`）放 `@matter/bot-controller/types`，全部 `Omit<..., 'actor'>`；**不使用 `unknown` 字段**（M2a 教训：Typert 对无约束边界可能拒绝；这里所有字段具体类型化，`evidence` 为具体对象数组）。DTO 不带 `actor`、`owner` 请求不可写、不带绝对 home 路径。
 - 错误码共 7 个（新增 `bot/*`，不扩内核 `ITEM_ERROR_CODES`）：`bot/not-found`（`{ botId }`）、`bot/invalid`（`{ field?, reason? }`）、`bot/conflict`（`{ folder }`）、`bot/not-assigned`（`{ itemId }`）、`bot/run-not-found`（`{ runId }`）、`bot/run-active`（`{ itemId, runId }`）、`bot/home-failed`（`{ folder, reason }`）。controller 用 `declare module '@deepseek-ai/dsh-typert-protocol'` 扩展 `RemoteErrorDetailsMap`（逐条声明，配键集一致性测试）；`ItemError` 失败沿用 `itemRemoteErrorOf` 映射；未知错误交 Gateway 收敛。客户端按 `code` 路由、读 `details`，不解析 `message`。
-- `@matter/bot-controller/src/host.ts`：Cordis 函数插件 `name = 'matter-bot-controller'`、`inject = ['item']`；构造 `BotStore` / `RunStore`（内存 provider）+ `BotService` + `BotRuntime` + `ItemRemoteService` 同构的 `BotRemoteService`；DSH worker 通过 `ctx.get('agents')` 存在时创建 `DshBotWorker`，缺失时用 `UnavailableBotWorker`（尝试失败 `worker/unavailable`），便于单测与无 DSH 组合。Plugin `Config`：`{ botsRoot?: string, maxConcurrentRuns?: number, runTimeoutMs?: number, retryDelayMs?: number(默认 0) }`。SSE 路由不新增（Item 状态变更已走既有 SSE）。
+- `@matter/bot-controller/src/host.ts`：Cordis 函数插件 `name = 'matter-bot-controller'`、`inject = ['item']`；构造 `BotStore` / `RunStore`（内存 provider）+ `BotService` + `BotRuntime` + `ItemRemoteService` 同构的 `BotRemoteService`；DSH worker 通过 `ctx.get('agents')` 存在时创建 `DshBotWorker`，缺失时用 `UnavailableBotWorker`（尝试失败 `worker/unavailable`），便于单测与无 DSH 组合。Plugin `Config`：`{ botsRoot?: string, maxConcurrentRuns?: number, runTimeoutMs?: number, retryDelayMs?: number(默认 0) }`；插件释放时调用 `BotRuntime.stop()` 清空队列。SSE 路由不新增（Item 状态变更已走既有 SSE）。
 
 ## 9. 前端
 

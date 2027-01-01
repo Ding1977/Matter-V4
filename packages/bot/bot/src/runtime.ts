@@ -147,6 +147,7 @@ export class BotRuntime {
   private readonly queue: string[] = []
   private readonly idleWaiters: (() => void)[] = []
   private active = 0
+  private stopped = false
 
   constructor(options: BotRuntimeOptions) {
     const maxConcurrentRuns = options.maxConcurrentRuns ?? DEFAULT_MAX_CONCURRENT_RUNS
@@ -174,8 +175,16 @@ export class BotRuntime {
 
   /** Add a queued Run id to the FIFO queue and start it when capacity is free. */
   enqueue(runId: string): void {
+    if (this.stopped) return
     this.queue.push(runId)
     this.pump()
+  }
+
+  /** Stop accepting Runs, clear queued ids, and let active attempts finish. */
+  stop(): void {
+    this.stopped = true
+    this.queue.length = 0
+    this.settleIdle()
   }
 
   /** Resolve once the queue is empty and no attempt is active. */

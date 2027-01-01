@@ -10,6 +10,12 @@
       "@matter/item-controller": [
         "./packages/api/item-controller/src/index.ts"
       ],
+      "@matter/bot": [
+        "./packages/bot/bot/src/index.ts"
+      ],
+      "@matter/bot-controller": [
+        "./packages/api/bot-controller/src/index.ts"
+      ],
       "@matter/ui-matter": [
         "./packages/client/ui-matter/src/client/apply/index.ts"
       ],
@@ -20,6 +26,9 @@
   },
   "include": [],
   "references": [
+    {
+      "path": "./packages/api/bot-controller"
+    },
     {
       "path": "./packages/api/item-controller"
     }

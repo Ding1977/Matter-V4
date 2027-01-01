@@ -507,6 +507,34 @@ describe('BotRuntime queue and configuration', () => {
     expect(busy.runtime).toBeDefined()
   })
 
+  it('stops accepting work and clears queued Runs while an active attempt finishes', async () => {
+    const deferred = deferredQueue()
+    const { runtime, items, dispatch, runs } = setup({ worker: deferred.worker })
+    const second = items.create({
+      title: 'Second Task',
+      capabilities: ['assignment'],
+      fields: { assignment: { assignee: 'BOT-1' } },
+      actor: 'user:owner',
+    })
+    const third = items.create({
+      title: 'Third Task',
+      capabilities: ['assignment'],
+      fields: { assignment: { assignee: 'BOT-1' } },
+      actor: 'user:owner',
+    })
+    const firstRun = dispatch()
+    const secondRun = dispatch(second)
+    await flush()
+    runtime.stop()
+    const thirdRun = dispatch(third)
+    deferred.resolveAt(0, succeed({ summary: 'one' }))
+    await runtime.whenIdle()
+    expect(deferred.requests.map(request => request.run.id)).toEqual([firstRun.id])
+    expect((runs.getRun(firstRun.id) as Run).status).toBe('succeeded')
+    expect((runs.getRun(secondRun.id) as Run).status).toBe('queued')
+    expect((runs.getRun(thirdRun.id) as Run).status).toBe('queued')
+  })
+
   it('validates maxConcurrentRuns and runTimeoutMs', () => {
     const { items, bots, runs } = createDomain()
     const worker: BotWorker = { run: () => Promise.resolve(succeed({ summary: 'x' })) }
