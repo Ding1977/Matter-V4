@@ -63,7 +63,7 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 | M3a · 呈现 | 列表 / 表格 / 看板 + 文档详情（文档嵌视图） | 同一批 Item 可切换三种视图；文档里嵌视图 | 录屏 GIF |
 | M3b · 呈现 | 进度 / 日历 / 卡片 / 地图 | 依赖关系与 geo 能力就位后，同一批 Item 可切换全部七种视图 | 录屏 GIF |
 | M4 · bots | Bot 实体 + dispatch/assign + 回写 Timeline | 一个 bot 能接活、推进、写回证据 | 隔离宿主 Node 真机（`run-m4.mjs`）+ 浏览器录屏 GIF（`run-m4-browser.mjs`）：Bots 面板、活动页签、重试 / 升级决策、390px 与明暗主题 |
-| M5 · 外部 | 外部执行体接口 + 一次真实场景验证 | 一个 Item 能派给外部执行体并收回证据 | 派单与证据记录 |
+| M5 · 外部 | 外部执行体接口 + 一次真实场景验证 | 一个 Item 能派给外部执行体并收回证据 | 隔离宿主 Node 真机（`run-m5.mjs` + `fake-external-system.mjs`）：派单 → 真实 HTTP 回执 → 证据与四源 Timeline；前端 jsdom 单测覆盖只读呈现（无浏览器验证） |
 | M6 · 插件化 | 团队、权限、评论、通知、集成成为插件 | 可挂可摘而不影响内核 | 挂摘前后对比 |
 
 M1 的实施拆解见 [M1 实施计划](m1-kernel-plan.md)；每期的验证步骤与证据要求见[阶段真机验证](../cookbook/stage-verification.md)；客户端架构见[前端规划](frontend-plan.md)。

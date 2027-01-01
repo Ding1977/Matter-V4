@@ -6,6 +6,8 @@ import { createTranslator, en } from '../src/client/apply/locale.ts'
 import { ExecutionPanel } from '../src/client/apply/views/ExecutionPanel.tsx'
 import type {
   Bot,
+  ExternalExecutor,
+  ExternalTask,
   Item,
   MatterBotsClient,
   Run,
@@ -18,6 +20,9 @@ const t = createTranslator()
 const BOTS: readonly Bot[] = [
   { id: 'BOT-1', name: '店员 Bot', owner: 'user:owner', folder: 'clerk', preset: 'default', createdAt: 1, updatedAt: 1 },
   { id: 'BOT-2', name: '调研 Bot', owner: 'user:owner', folder: 'research', preset: 'default', createdAt: 2, updatedAt: 2 },
+]
+const EXECUTORS: readonly ExternalExecutor[] = [
+  { id: 'EXT-1', name: '外部系统', type: 'system', owner: 'user:owner', createdAt: 1, updatedAt: 1 },
 ]
 
 afterEach(() => {
@@ -37,6 +42,21 @@ function assignedItem(assignee = 'BOT-1'): Item {
     parentId: null,
     capabilities: ['assignment'],
     fields: { assignment: { assignee } },
+  }
+}
+
+function makeExternalTask(overrides: Partial<ExternalTask> = {}): ExternalTask {
+  return {
+    id: 'TASK-1',
+    itemId: 'ITM-1',
+    executorId: 'EXT-1',
+    status: 'in_progress',
+    deadlineAt: 1000,
+    lastReceiptSeq: 1,
+    evidence: [],
+    createdAt: 1,
+    updatedAt: 1,
+    ...overrides,
   }
 }
 
@@ -255,6 +275,72 @@ describe('ExecutionPanel', () => {
     expect(mounted.container.querySelector('[data-execution-status]')?.textContent).toContain('Attempt 1/2')
     expect(mounted.container.querySelector('[data-execution-latest]')?.textContent).toContain('Session matter-RUN-1-1')
     await mounted.unmount()
+  })
+
+  it('shows the external executor and status and disables Bot dispatch while an external task is active', async () => {
+    const items = createMockItemClient({ items: [assignedItem()] })
+    const client = createMockBotsClient({ items })
+    const mounted = await mount(createElement(ExecutionPanel, {
+      t,
+      item: assignedItem(),
+      bots: BOTS,
+      runs: [],
+      client,
+      executors: EXECUTORS,
+      externalTasks: [makeExternalTask({
+        summary: '正在核对',
+        evidence: [{ kind: 'text', label: '报告', value: '验收通过' }],
+      })],
+    }))
+    const chip = mounted.container.querySelector('[data-assignee-chip]')
+    expect(chip?.textContent).toContain('外部系统')
+    expect(chip?.hasAttribute('disabled')).toBe(true)
+    expect(mounted.container.querySelector('[data-execution-status]')?.getAttribute('data-execution-status'))
+      .toBe('in_progress')
+    expect(mounted.container.querySelector('[data-execution-external-status="in_progress"]')?.textContent)
+      .toBe(en['external.status.in_progress'])
+    expect(mounted.container.querySelector('[data-execution-dispatch]')?.hasAttribute('disabled')).toBe(true)
+    const latest = mounted.container.querySelector('[data-execution-external-task="TASK-1"]')
+    expect(latest?.textContent).toContain('Task TASK-1')
+    expect(latest?.textContent).toContain('正在核对')
+    expect(latest?.textContent).toContain('Wrote back 1 evidence items')
+    await click(chip)
+    await flush()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await mounted.unmount()
+  })
+
+  it('keeps the original Bot execution behavior when external tasks are absent or terminal', async () => {
+    const items = createMockItemClient({ items: [assignedItem()] })
+    const client = createMockBotsClient({ items })
+    const terminal = await mount(createElement(ExecutionPanel, {
+      t,
+      item: assignedItem(),
+      bots: BOTS,
+      runs: [],
+      client,
+      executors: EXECUTORS,
+      externalTasks: [makeExternalTask({ status: 'completed' })],
+    }))
+    const chip = terminal.container.querySelector('[data-assignee-chip]')
+    expect(chip?.textContent).toContain('店员 Bot')
+    expect(chip?.hasAttribute('disabled')).toBe(false)
+    expect(terminal.container.querySelector('[data-execution-status]')?.getAttribute('data-execution-status')).toBe('none')
+    expect(terminal.container.querySelector('[data-execution-status]')?.textContent)
+      .toContain(en['execution.no_runs'])
+    expect(terminal.container.querySelector('[data-execution-dispatch]')?.hasAttribute('disabled')).toBe(false)
+    await terminal.unmount()
+
+    const absent = await mount(createElement(ExecutionPanel, {
+      t,
+      item: assignedItem(),
+      bots: BOTS,
+      runs: [],
+      client,
+    }))
+    expect(absent.container.querySelector('[data-assignee-chip]')?.textContent).toContain('店员 Bot')
+    expect(absent.container.querySelector('[data-execution-dispatch]')?.hasAttribute('disabled')).toBe(false)
+    await absent.unmount()
   })
 
   it('dispatches, polls every second to terminal status, then stops polling', async () => {

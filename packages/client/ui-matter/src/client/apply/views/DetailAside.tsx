@@ -14,6 +14,9 @@ import type {
   Bot,
   DocumentAsideTab,
   DocumentDetailClient,
+  ExternalExecutor,
+  ExternalStoredEvent,
+  ExternalTask,
   Item,
   MatterBotsClient,
   Run,
@@ -73,6 +76,12 @@ export interface DetailAsideProps {
   readonly runEvents?: readonly RunStoredEvent[]
   /** Optional DSH session events merged into the activity timeline. */
   readonly timelineSessionEvents?: readonly DshSessionEventLike[]
+  /** External executors used to resolve active external task owners. */
+  readonly executors?: readonly ExternalExecutor[]
+  /** External tasks for the Item shown in the execution section. */
+  readonly externalTasks?: readonly ExternalTask[]
+  /** External task events merged into the activity timeline. */
+  readonly externalEvents?: readonly ExternalStoredEvent[]
   /** Bots client for assign, dispatch, and active-Run polling. */
   readonly botsClient?: MatterBotsClient
   /** Localized bot-list load error shown under the assignee picker. */
@@ -116,6 +125,9 @@ export function DetailAside({
   itemEvents = [],
   runEvents = [],
   timelineSessionEvents,
+  executors = [],
+  externalTasks = [],
+  externalEvents = [],
   botsClient,
   botsError,
   onItemChange,
@@ -161,6 +173,8 @@ export function DetailAside({
             item={item}
             bots={bots}
             runs={runs}
+            executors={executors}
+            externalTasks={externalTasks}
             {...(botsClient === undefined ? {} : { client: botsClient })}
             {...(botsError === undefined ? {} : { botsError })}
             runEvents={runEvents}
@@ -175,6 +189,8 @@ export function DetailAside({
             runEvents={runEvents}
             bots={bots}
             runs={runs}
+            externalEvents={externalEvents}
+            executors={executors}
             {...(timelineSessionEvents === undefined ? {} : { sessionEvents: timelineSessionEvents })}
           />
         </div>

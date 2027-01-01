@@ -30,6 +30,34 @@ import type {
 } from '@matter/item'
 
 export type {
+  CreateExecutorInput,
+  DispatchExternalResult,
+  EscalationReason,
+  ExecutorType,
+  ExternalAcceptedPayload,
+  ExternalCompletedPayload,
+  ExternalDispatchedPayload,
+  ExternalEscalatedPayload,
+  ExternalEvent,
+  ExternalEventKind,
+  ExternalEventPage,
+  ExternalEventPayloadMap,
+  ExternalEventQuery,
+  ExternalExecutor,
+  ExternalFailedPayload,
+  ExternalOverduePayload,
+  ExternalProgressPayload,
+  ExternalRejectedPayload,
+  ExternalStoredEvent,
+  ExternalTask,
+  ExternalTaskPage,
+  ExternalTaskQuery,
+  ExternalTaskStatus,
+  ReceiptInput,
+  ReceiptStatus,
+} from '@matter/external'
+
+export type {
   Bot,
   CreateBotInput,
   DispatchInput,

@@ -1,21 +1,33 @@
 /** Domain layer: Item client adapters (mock and remote) and pure view projections. */
 export {
   createMockBotsClient,
+  createMockExternalClient,
   createMockItemClient,
   type MockBotsClient,
   type MockBotsClientSeed,
+  type MockExternalClient,
+  type MockExternalClientSeed,
   type MockItemClientSeed,
 } from './mock-client.ts'
 export {
   createRemoteItemClient,
   createRemoteMatterBotsClient,
+  createRemoteMatterExternalClient,
   RemoteClientError,
+  type MatterExternalClient,
   type RemoteClientErrorContext,
   type RemoteItemClient,
   type RemoteItemClientOptions,
   type RemoteMatterBotsClient,
+  type RemoteMatterExternalClient,
   type SubscribeEventsOptions,
 } from './remote-client.ts'
+export {
+  toExternalExecutionViewModel,
+  toExternalTaskViewModel,
+  type ExternalExecutionViewModel,
+  type ExternalTaskViewModel,
+} from './external-views.ts'
 export {
   toBotsViewModel,
   toExecutionViewModel,
