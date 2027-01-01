@@ -859,6 +859,21 @@ describe('priority capability in list view', () => {
       Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY,
     )
     expect(priority?.getAttribute('title')).toBe(en['priority.slot_label'].replace('{priority}', en['priority.urgent']))
+    const urgentSvg = priority?.querySelector('svg[data-priority-glyph="urgent"]')
+    expect(urgentSvg?.getAttribute('fill')).toBe('currentColor')
+    expect(urgentSvg?.getAttribute('style')).toBeNull()
+    expect(urgentSvg?.querySelectorAll('path')).toHaveLength(1)
+    expect(urgentSvg?.querySelectorAll('rect')).toHaveLength(0)
+    const barsOf = (level: string): string[] => Array.from(
+      row(container, level === 'high' ? 'ITM-3' : level === 'medium' ? 'ITM-5' : 'ITM-8')
+        ?.querySelectorAll(`svg[data-priority-glyph="${level}"] rect`) ?? [],
+    ).map(node => node.getAttribute('fill-opacity') ?? '')
+    expect(barsOf('high')).toEqual(['1', '1', '1'])
+    expect(barsOf('medium')).toEqual(['1', '1', '0.4'])
+    expect(barsOf('low')).toEqual(['1', '0.4', '0.4'])
+    const noneSvg = row(container, 'ITM-2')?.querySelector('svg[data-priority-glyph="none"]')
+    expect(Array.from(noneSvg?.querySelectorAll('rect') ?? []).map(node => node.getAttribute('opacity'))).toEqual(['0.9', '0.9', '0.9'])
+    expect(noneSvg?.getAttribute('style')).toBeNull()
     const display = await openDisplay(container)
     expect(Array.from(display.querySelectorAll('[data-list-property]')).map(node => node.getAttribute('data-list-property')))
       .toEqual(['assignee', 'schedule', 'progress', 'updatedAt', 'createdAt'])

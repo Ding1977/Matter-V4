@@ -1,0 +1,700 @@
+{
+  "startedAt": "2027-01-01T23:46:56.092Z",
+  "url": "http://127.0.0.1:55441/?token=<redacted>",
+  "checks": [
+    {
+      "name": "all five priority levels have glyphs in list",
+      "ok": true,
+      "detail": [
+        "urgent",
+        "high",
+        "medium",
+        "low",
+        "none"
+      ]
+    },
+    {
+      "name": "every glyph uses fill=currentColor with no inline color",
+      "ok": true,
+      "detail": {
+        "urgent": {
+          "fill": "currentColor",
+          "style": null
+        },
+        "high": {
+          "fill": "currentColor",
+          "style": null
+        },
+        "medium": {
+          "fill": "currentColor",
+          "style": null
+        },
+        "low": {
+          "fill": "currentColor",
+          "style": null
+        },
+        "none": {
+          "fill": "currentColor",
+          "style": null
+        }
+      }
+    },
+    {
+      "name": "every glyph uses 16x16 viewBox",
+      "ok": true
+    },
+    {
+      "name": "urgent is boxed exclamation path",
+      "ok": true,
+      "detail": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [
+          "M3 1C1.91067 1 1 1.91067 1 3V13C1 14.0893 1.91067 15 3 15H13C14.0893 15 15 14.0893 15 13V3C15 1.91067 14.0893 1 13 1H3ZM7 4L9 4L8.75391 8.99836H7.25L7 4ZM9 11C9 11.5523 8.55228 12 8 12C7.44772 12 7 11.5523 7 11C7 10.4477 7.44772 10 8 10C8.55228 10 9 10.4477 9 11Z"
+        ],
+        "rects": []
+      }
+    },
+    {
+      "name": "high lights all three bars (1,1,1)",
+      "ok": true,
+      "detail": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "8",
+            "w": "3",
+            "h": "6",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "6.5",
+            "y": "5",
+            "w": "3",
+            "h": "9",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "11.5",
+            "y": "2",
+            "w": "3",
+            "h": "12",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "medium dims shortest bar (1,1,0.4)",
+      "ok": true,
+      "detail": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "8",
+            "w": "3",
+            "h": "6",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "6.5",
+            "y": "5",
+            "w": "3",
+            "h": "9",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "11.5",
+            "y": "2",
+            "w": "3",
+            "h": "12",
+            "rx": "1",
+            "fillOpacity": "0.4",
+            "opacity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "low dims first two bars (1,0.4,0.4)",
+      "ok": true,
+      "detail": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "8",
+            "w": "3",
+            "h": "6",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "6.5",
+            "y": "5",
+            "w": "3",
+            "h": "9",
+            "rx": "1",
+            "fillOpacity": "0.4",
+            "opacity": null
+          },
+          {
+            "x": "11.5",
+            "y": "2",
+            "w": "3",
+            "h": "12",
+            "rx": "1",
+            "fillOpacity": "0.4",
+            "opacity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "none draws three 0.9 dashes",
+      "ok": true,
+      "detail": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "7.25",
+            "w": "3",
+            "h": "1.5",
+            "rx": "0.75",
+            "fillOpacity": null,
+            "opacity": "0.9"
+          },
+          {
+            "x": "6.5",
+            "y": "7.25",
+            "w": "3",
+            "h": "1.5",
+            "rx": "0.75",
+            "fillOpacity": null,
+            "opacity": "0.9"
+          },
+          {
+            "x": "11.5",
+            "y": "7.25",
+            "w": "3",
+            "h": "1.5",
+            "rx": "0.75",
+            "fillOpacity": null,
+            "opacity": "0.9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bars match v3 geometry",
+      "ok": true,
+      "detail": [
+        {
+          "x": "1.5",
+          "y": "8",
+          "w": "3",
+          "h": "6",
+          "rx": "1",
+          "fillOpacity": "1",
+          "opacity": null
+        },
+        {
+          "x": "6.5",
+          "y": "5",
+          "w": "3",
+          "h": "9",
+          "rx": "1",
+          "fillOpacity": "1",
+          "opacity": null
+        },
+        {
+          "x": "11.5",
+          "y": "2",
+          "w": "3",
+          "h": "12",
+          "rx": "1",
+          "fillOpacity": "1",
+          "opacity": null
+        }
+      ]
+    },
+    {
+      "name": "priority value menu shows five values",
+      "ok": true,
+      "detail": [
+        {
+          "value": "none",
+          "text": "无",
+          "glyph": "none",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            0.9,
+            0.9,
+            0.9
+          ],
+          "paths": 0
+        },
+        {
+          "value": "low",
+          "text": "低",
+          "glyph": "low",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            0.4,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "medium",
+          "text": "中",
+          "glyph": "medium",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "high",
+          "text": "高",
+          "glyph": "high",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            1
+          ],
+          "paths": 0
+        },
+        {
+          "value": "urgent",
+          "text": "紧急",
+          "glyph": "urgent",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [],
+          "paths": 1
+        }
+      ]
+    },
+    {
+      "name": "priority value menu labels are 无/低/中/高/紧急",
+      "ok": true,
+      "detail": [
+        "无",
+        "低",
+        "中",
+        "高",
+        "紧急"
+      ]
+    },
+    {
+      "name": "priority value menu glyphs are monochrome currentColor",
+      "ok": true,
+      "detail": [
+        {
+          "value": "none",
+          "text": "无",
+          "glyph": "none",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            0.9,
+            0.9,
+            0.9
+          ],
+          "paths": 0
+        },
+        {
+          "value": "low",
+          "text": "低",
+          "glyph": "low",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            0.4,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "medium",
+          "text": "中",
+          "glyph": "medium",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "high",
+          "text": "高",
+          "glyph": "high",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            1
+          ],
+          "paths": 0
+        },
+        {
+          "value": "urgent",
+          "text": "紧急",
+          "glyph": "urgent",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [],
+          "paths": 1
+        }
+      ]
+    },
+    {
+      "name": "priority value menu glyph shapes match levels",
+      "ok": true,
+      "detail": [
+        {
+          "value": "none",
+          "text": "无",
+          "glyph": "none",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            0.9,
+            0.9,
+            0.9
+          ],
+          "paths": 0
+        },
+        {
+          "value": "low",
+          "text": "低",
+          "glyph": "low",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            0.4,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "medium",
+          "text": "中",
+          "glyph": "medium",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "high",
+          "text": "高",
+          "glyph": "high",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            1
+          ],
+          "paths": 0
+        },
+        {
+          "value": "urgent",
+          "text": "紧急",
+          "glyph": "urgent",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [],
+          "paths": 1
+        }
+      ]
+    },
+    {
+      "name": "console errors zero",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "page errors zero",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    "17-priority-list.png",
+    "18-priority-filter-values.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "externalRequests": [],
+  "observations": {
+    "glyphs": {
+      "urgent": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [
+          "M3 1C1.91067 1 1 1.91067 1 3V13C1 14.0893 1.91067 15 3 15H13C14.0893 15 15 14.0893 15 13V3C15 1.91067 14.0893 1 13 1H3ZM7 4L9 4L8.75391 8.99836H7.25L7 4ZM9 11C9 11.5523 8.55228 12 8 12C7.44772 12 7 11.5523 7 11C7 10.4477 7.44772 10 8 10C8.55228 10 9 10.4477 9 11Z"
+        ],
+        "rects": []
+      },
+      "high": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "8",
+            "w": "3",
+            "h": "6",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "6.5",
+            "y": "5",
+            "w": "3",
+            "h": "9",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "11.5",
+            "y": "2",
+            "w": "3",
+            "h": "12",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          }
+        ]
+      },
+      "medium": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "8",
+            "w": "3",
+            "h": "6",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "6.5",
+            "y": "5",
+            "w": "3",
+            "h": "9",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "11.5",
+            "y": "2",
+            "w": "3",
+            "h": "12",
+            "rx": "1",
+            "fillOpacity": "0.4",
+            "opacity": null
+          }
+        ]
+      },
+      "low": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "8",
+            "w": "3",
+            "h": "6",
+            "rx": "1",
+            "fillOpacity": "1",
+            "opacity": null
+          },
+          {
+            "x": "6.5",
+            "y": "5",
+            "w": "3",
+            "h": "9",
+            "rx": "1",
+            "fillOpacity": "0.4",
+            "opacity": null
+          },
+          {
+            "x": "11.5",
+            "y": "2",
+            "w": "3",
+            "h": "12",
+            "rx": "1",
+            "fillOpacity": "0.4",
+            "opacity": null
+          }
+        ]
+      },
+      "none": {
+        "fill": "currentColor",
+        "style": null,
+        "viewBox": "0 0 16 16",
+        "paths": [],
+        "rects": [
+          {
+            "x": "1.5",
+            "y": "7.25",
+            "w": "3",
+            "h": "1.5",
+            "rx": "0.75",
+            "fillOpacity": null,
+            "opacity": "0.9"
+          },
+          {
+            "x": "6.5",
+            "y": "7.25",
+            "w": "3",
+            "h": "1.5",
+            "rx": "0.75",
+            "fillOpacity": null,
+            "opacity": "0.9"
+          },
+          {
+            "x": "11.5",
+            "y": "7.25",
+            "w": "3",
+            "h": "1.5",
+            "rx": "0.75",
+            "fillOpacity": null,
+            "opacity": "0.9"
+          }
+        ]
+      }
+    },
+    "filterMenu": {
+      "hasList": true,
+      "values": [
+        {
+          "value": "none",
+          "text": "无",
+          "glyph": "none",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            0.9,
+            0.9,
+            0.9
+          ],
+          "paths": 0
+        },
+        {
+          "value": "low",
+          "text": "低",
+          "glyph": "low",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            0.4,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "medium",
+          "text": "中",
+          "glyph": "medium",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            0.4
+          ],
+          "paths": 0
+        },
+        {
+          "value": "high",
+          "text": "高",
+          "glyph": "high",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [
+            1,
+            1,
+            1
+          ],
+          "paths": 0
+        },
+        {
+          "value": "urgent",
+          "text": "紧急",
+          "glyph": "urgent",
+          "fill": "currentColor",
+          "style": null,
+          "bars": [],
+          "paths": 1
+        }
+      ]
+    }
+  },
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0
+}
