@@ -1,0 +1,45 @@
+# M6 WP4 isolated host notifications smoke
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+plugins: @matter/plugin-notifications
+
+## Bundle rows (--dump-config excerpt)
+```yaml
+- id: matter-plugin-notifications
+  name: '@matter/plugin-notifications/host'
+  config: {}
+# == <isolated-root>/dsh-home/profiles/m2a/cordis.patch.yml
+```
+PASS dumpConfigShowsPluginRow :: {"status":0,"stderr":""}
+PASS hostBootAndCookie :: {"startupMs":1478,"connectStatus":302,"setCookieCount":1}
+
+## Owner creates an open decision and memory notification appears
+created decision1: id=ITM-1 title=Notification Decision 1
+decision1 notifications: [{"id":"NTF-1","decisionItemId":"ITM-1","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798800200648}]
+PASS openDecisionGetsMemoryNotification :: [{"id":"NTF-1","decisionItemId":"ITM-1","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798800200648}]
+
+## Dedupe on updates and a second decision gets its own record
+PASS decisionUpdateDoesNotDuplicate :: [{"id":"NTF-1","decisionItemId":"ITM-1","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798800200648}]
+PASS secondDecisionGetsOwnRecordWithoutDuplicatingFirst :: {"secondRecords":[{"id":"NTF-2","decisionItemId":"ITM-2","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798800201151}],"firstCount":1}
+
+## List pagination and ack idempotency
+pagination: {"page1Ids":["NTF-1"],"page1Next":"WzE3OTg4MDAyMDA2NDgsIk5URi0xIl0","page2Ids":["NTF-2"]}
+PASS listPaginatesInOrder :: {"page1Ids":["NTF-1"],"page1Next":"WzE3OTg4MDAyMDA2NDgsIk5URi0xIl0","page2Ids":["NTF-2"]}
+acked: {"id":"NTF-1","decisionItemId":"ITM-1","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798800200648,"ackAt":1798800201205}
+PASS ackWritesAckAt :: {"id":"NTF-1","decisionItemId":"ITM-1","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798800200648,"ackAt":1798800201205}
+PASS ackIsIdempotent :: {"firstAckAt":1798800201205,"secondAckAt":1798800201205}
+PASS unknownAckMapsNotificationNotFound :: {"httpStatus":200,"error":{"code":"notification/not-found","message":"notification/not-found","details":{"notificationId":"NTF-404"}}}
+
+## Answered decisions are not delivered and updates stay deduped
+PASS answeredDecisionIsNotDelivered :: {"notificationCount":2,"answeredRecords":[]}
+PASS answerThenUpdateDoesNotDeliverAgain :: {"state":"answered","item1Notifications":1}
+
+## Notifications do not write kernel events or mutate decisions
+PASS notificationsAreReadOnly :: {"eventKinds":["item/created"],"decisionState":"open","rev":1}
+
+PASS hostStopped :: {"code":0,"signal":null}
+
+PASS isolatedRootCleaned :: {"roots":["<isolated-root>"],"cleaned":[true]}
+
+M6 WP4 smoke summary: 14/14 checks passed, ok=true
+redaction scan: {"bearer":false,"cookie":false,"token":false} leakFree=true

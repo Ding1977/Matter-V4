@@ -1,0 +1,5 @@
+# Matter notifications plugin bundle: mount the Notifications host plugin row.
+- insert:
+    - id: matter-plugin-notifications
+      name: '@matter/plugin-notifications/host'
+      config: {}
