@@ -9,6 +9,7 @@
     "@matter/ui-matter": "internal",
     "@matter/plugin-team": "internal",
     "@matter/plugin-access": "internal",
-    "@matter/plugin-comments": "internal"
+    "@matter/plugin-comments": "internal",
+    "@matter/plugin-notifications": "internal"
   }
 }

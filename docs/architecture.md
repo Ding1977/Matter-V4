@@ -4,7 +4,7 @@
 
 ## 0. 现状
 
-**当前阶段**：仓库骨架（DSH 的 14 层文档架构、门禁脚本、22 个 DSH skill）已就位；M1 已交付 `@matter/item`（内存内核）与 `@matter/ui-matter`（客户端外壳骨架）；M2a 已交付 `@matter/item-controller` 的 `matterItems` Remote 服务、host 插件与 Typert 契约，SSE 事件流在后续工作包；M5 已交付 `@matter/external` 外部执行体领域、`@matter/external-controller` 的 `matterExternal` Remote / 回调路由与只读 UI 投影（活动 Timeline 四源、执行区外部任务）；M6 WP1 已交付 `@matter/plugin-team` 团队插件（`matterTeams` Remote、`TeamService`、bundle patch 与官方离线挂摘通道）；M6 WP2 已交付 `@matter/plugin-access` 权限插件（`member` 主体、Bearer `mat_` 认证 Provider、Peer 缓存与吊销、`member` policy、`matterAccess` Remote 与成员动作注册 seam）；M6 WP3 已交付 `@matter/plugin-comments` 评论插件（`Comment`、独立 `comment_events` 流、`matterComments` Remote 与可选成员动作注册）。
+**当前阶段**：仓库骨架（DSH 的 14 层文档架构、门禁脚本、22 个 DSH skill）已就位；M1 已交付 `@matter/item`（内存内核）与 `@matter/ui-matter`（客户端外壳骨架）；M2a 已交付 `@matter/item-controller` 的 `matterItems` Remote 服务、host 插件与 Typert 契约，SSE 事件流在后续工作包；M5 已交付 `@matter/external` 外部执行体领域、`@matter/external-controller` 的 `matterExternal` Remote / 回调路由与只读 UI 投影（活动 Timeline 四源、执行区外部任务）；M6 WP1 已交付 `@matter/plugin-team` 团队插件（`matterTeams` Remote、`TeamService`、bundle patch 与官方离线挂摘通道）；M6 WP2 已交付 `@matter/plugin-access` 权限插件（`member` 主体、Bearer `mat_` 认证 Provider、Peer 缓存与吊销、`member` policy、`matterAccess` Remote 与成员动作注册 seam）；M6 WP3 已交付 `@matter/plugin-comments` 评论插件（`Comment`、独立 `comment_events` 流、`matterComments` Remote 与可选成员动作注册）；M6 WP4 已交付 `@matter/plugin-notifications` 通知插件（只读轮询决策 watcher、`NotificationAdapter` 与内置 `memory` 适配器、`Notification` 记录与 ack、`matterNotifications` Remote）。
 
 - 设计：`docs/design/agent-first.md`（agent 工作台 + 人的决策台）
 - 外部参照：`docs/design/prj-iss-boundary-external-reference.md`（Linear / PMBOK，不是目标模型）
@@ -26,6 +26,7 @@
 | `packages/plugins/team/` | `@matter/plugin-team`：Team 与成员 actor 插件，`matterTeams` Remote、`ctx.matterTeams`、bundle patch 与可选 `matterAccess` 只读动作注册 |
 | `packages/plugins/access/` | `@matter/plugin-access`：`member` 主体与成员目录插件，Bearer `mat_` 认证 Provider、`member` policy、`matterAccess` Remote、`ctx.matterAccess` 与 bundle patch |
 | `packages/plugins/comments/` | `@matter/plugin-comments`：Item 评论与独立 `comment_events` 流插件，`matterComments` Remote、`ctx.matterComments`、bundle patch 与可选 `matterAccess` 成员动作注册 |
+| `packages/plugins/notifications/` | `@matter/plugin-notifications`：决策队列只读轮询 watcher、`NotificationAdapter` 与内置 `memory` 适配器、`Notification` 记录与 ack 插件，`matterNotifications` Remote、`ctx.matterNotifications` 与 bundle patch |
 | `plugins/` | DSH 宿主侧插件 row（`cordis.patch.yml` insert 一行挂上） |
 | `apps/` | 空（Web 用 DSH 的 Web；桌面用 DSH 桌面壳） |
 
