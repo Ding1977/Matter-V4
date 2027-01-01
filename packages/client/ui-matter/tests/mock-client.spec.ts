@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import type { Bot, CapabilityDescriptor, Item, ItemView, Run } from '../src/client/contract/index.ts'
-import { createMockBotsClient, createMockItemClient } from '../src/client/domain/index.ts'
+import type {
+  Bot,
+  CapabilityDescriptor,
+  ExternalExecutor,
+  ExternalStoredEvent,
+  ExternalTask,
+  Item,
+  ItemView,
+  Run,
+} from '../src/client/contract/index.ts'
+import {
+  createMockBotsClient,
+  createMockExternalClient,
+  createMockItemClient,
+} from '../src/client/domain/index.ts'
 
 describe('createMockItemClient', () => {
   it('seeds three sample Items with a parent and two children', async () => {
@@ -557,5 +570,208 @@ describe('createMockBotsClient', () => {
     })
     const done = await client.advanceRun('RUN-3')
     expect(done.status).toBe('succeeded')
+  })
+})
+
+function externalTask(overrides: Partial<ExternalTask> = {}): ExternalTask {
+  return {
+    id: 'TASK-1',
+    itemId: 'ITM-1',
+    executorId: 'EXT-1',
+    status: 'dispatched',
+    deadlineAt: 1000,
+    lastReceiptSeq: 0,
+    evidence: [],
+    createdAt: 1,
+    updatedAt: 1,
+    ...overrides,
+  }
+}
+
+function externalExecutor(id: string, name: string, createdAt: number): ExternalExecutor {
+  return { id, name, type: 'system', owner: 'user:owner', createdAt, updatedAt: createdAt }
+}
+
+describe('createMockExternalClient', () => {
+  it('seeds default executors with empty tasks and events', async () => {
+    const client = createMockExternalClient()
+    expect((await client.listExecutors()).map(executor => executor.id)).toEqual(['EXT-1', 'EXT-2'])
+    expect((await client.listExecutors()).map(executor => executor.name)).toEqual(['外部系统', '验收机器人'])
+    expect(await client.getTask('TASK-404')).toBeNull()
+    expect(await client.listTasks()).toEqual({ tasks: [] })
+    expect(await client.events()).toEqual({ events: [] })
+    await expect(client.advanceTask('TASK-404')).rejects.toMatchObject({ code: 'external/task-not-found' })
+  })
+
+  it('filters, sorts, and paginates seeded executors, tasks, and events, and advances with an injected clock', async () => {
+    const events: ExternalStoredEvent[] = [
+      {
+        seq: 1,
+        kind: 'external/dispatched',
+        taskId: 'TASK-1',
+        itemId: 'ITM-1',
+        executorId: 'EXT-1',
+        payload: { actor: 'user:owner', at: 1, executorId: 'EXT-1', deadlineAt: 1000 },
+      } as ExternalStoredEvent,
+      {
+        seq: 2,
+        kind: 'external/accepted',
+        taskId: 'TASK-1',
+        itemId: 'ITM-1',
+        executorId: 'EXT-1',
+        payload: { actor: 'external:EXT-1', at: 2, receiptSeq: 1 },
+      } as ExternalStoredEvent,
+      {
+        seq: 3,
+        kind: 'external/progress',
+        taskId: 'TASK-2',
+        itemId: 'ITM-2',
+        executorId: 'EXT-2',
+        payload: { actor: 'external:EXT-2', at: 3, receiptSeq: 1, summary: 'working' },
+      } as ExternalStoredEvent,
+      {
+        seq: 4,
+        kind: 'external/completed',
+        taskId: 'TASK-2',
+        itemId: 'ITM-2',
+        executorId: 'EXT-2',
+        payload: {
+          actor: 'external:EXT-2',
+          at: 4,
+          receiptSeq: 2,
+          summary: 'done',
+          evidence: [{ kind: 'text', label: 'Report', value: 'ok' }],
+        },
+      } as ExternalStoredEvent,
+    ]
+    const client = createMockExternalClient({
+      executors: [
+        externalExecutor('EXT-2', 'B', 5),
+        externalExecutor('EXT-1', 'A', 5),
+        externalExecutor('EXT-3', 'C', 9),
+      ],
+      tasks: [
+        externalTask({ id: 'TASK-10', itemId: 'ITM-1', executorId: 'EXT-1', status: 'completed', createdAt: 5 }),
+        externalTask({ id: 'TASK-2', itemId: 'ITM-1', executorId: 'EXT-2', status: 'dispatched', createdAt: 5 }),
+        externalTask({ id: 'TASK-3', itemId: 'ITM-2', executorId: 'EXT-1', status: 'accepted', createdAt: 9 }),
+      ],
+      events,
+      now: () => 77,
+    })
+    expect((await client.listExecutors()).map(executor => executor.id)).toEqual(['EXT-1', 'EXT-2', 'EXT-3'])
+    expect((await client.listTasks()).tasks.map(task => task.id)).toEqual(['TASK-3', 'TASK-10', 'TASK-2'])
+    expect((await client.listTasks({ itemId: 'ITM-1' })).tasks.map(task => task.id))
+      .toEqual(['TASK-10', 'TASK-2'])
+    expect((await client.listTasks({ executorId: 'EXT-1' })).tasks.map(task => task.id))
+      .toEqual(['TASK-3', 'TASK-10'])
+    expect((await client.listTasks({ status: 'dispatched' })).tasks.map(task => task.id)).toEqual(['TASK-2'])
+    expect((await client.listTasks({ itemId: 'ITM-9' })).tasks).toEqual([])
+    expect((await client.listTasks({ limit: 1 })).tasks.map(task => task.id)).toEqual(['TASK-3'])
+    expect(await client.getTask('TASK-2')).toMatchObject({ id: 'TASK-2', status: 'dispatched' })
+
+    const allEvents = await client.events()
+    expect(allEvents.events.map(event => event.seq)).toEqual([1, 2, 3, 4])
+    expect(allEvents.next).toBeUndefined()
+    const firstPage = await client.events({ limit: 1 })
+    expect(firstPage.events.map(event => event.seq)).toEqual([1])
+    expect(firstPage.next).toBe(1)
+    expect((await client.events({ since: 1 })).events.map(event => event.seq)).toEqual([2, 3, 4])
+    expect((await client.events({ itemId: 'ITM-2' })).events.map(event => event.seq)).toEqual([3, 4])
+    expect((await client.events({ executorId: 'EXT-2' })).events.map(event => event.seq)).toEqual([3, 4])
+    expect((await client.events({ taskId: 'TASK-1' })).events.map(event => event.seq)).toEqual([1, 2])
+    expect((await client.events({ itemId: 'ITM-9' })).events).toEqual([])
+
+    const accepted = await client.advanceTask('TASK-2')
+    expect(accepted).toMatchObject({ id: 'TASK-2', status: 'accepted', lastReceiptSeq: 1, updatedAt: 77 })
+    const appended = await client.events({ since: 4 })
+    expect(appended.events).toHaveLength(1)
+    expect(appended.events[0]).toMatchObject({
+      seq: 5,
+      kind: 'external/accepted',
+      taskId: 'TASK-2',
+      itemId: 'ITM-1',
+      executorId: 'EXT-2',
+      payload: { actor: 'external:EXT-2', at: 77, receiptSeq: 1 },
+    })
+  })
+
+  it('advances tasks through accepted, in_progress, and completed and updates an in-progress Item', async () => {
+    const items = createMockItemClient({
+      items: [
+        {
+          id: 'ITM-A',
+          title: 'A',
+          status: 'in_progress',
+          rev: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          parentId: null,
+          capabilities: [],
+          fields: {},
+        },
+        {
+          id: 'ITM-B',
+          title: 'B',
+          status: 'open',
+          rev: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          parentId: null,
+          capabilities: [],
+          fields: {},
+        },
+      ],
+    })
+    const client = createMockExternalClient({
+      items,
+      now: () => 500,
+      tasks: [
+        externalTask({ id: 'TASK-A', itemId: 'ITM-A', executorId: 'EXT-1', status: 'dispatched' }),
+        externalTask({ id: 'TASK-B', itemId: 'ITM-B', executorId: 'EXT-2', status: 'in_progress' }),
+        externalTask({ id: 'TASK-C', itemId: 'ITM-404', executorId: 'EXT-1', status: 'in_progress' }),
+        externalTask({ id: 'TASK-T', itemId: 'ITM-A', executorId: 'EXT-1', status: 'rejected' }),
+      ],
+    })
+    expect(await client.advanceTask('TASK-A')).toMatchObject({
+      status: 'accepted',
+      lastReceiptSeq: 1,
+      updatedAt: 500,
+    })
+    expect(await client.advanceTask('TASK-A')).toMatchObject({
+      status: 'in_progress',
+      lastReceiptSeq: 2,
+      summary: 'Mock external task in progress',
+      updatedAt: 500,
+    })
+    const completed = await client.advanceTask('TASK-A')
+    expect(completed).toMatchObject({
+      status: 'completed',
+      lastReceiptSeq: 3,
+      summary: 'Mock external task completed',
+      updatedAt: 500,
+    })
+    expect(completed.evidence).toEqual([{ kind: 'text', label: '完成报告', value: 'mock://external/report' }])
+    expect((await items.get('ITM-A'))?.status).toBe('done')
+    expect((await client.advanceTask('TASK-A')).status).toBe('completed')
+    const events = await client.events({ itemId: 'ITM-A' })
+    expect(events.events.map(event => event.kind)).toEqual([
+      'external/accepted',
+      'external/progress',
+      'external/completed',
+    ])
+    expect(events.events.map(event => event.seq)).toEqual([1, 2, 3])
+    expect(events.events[0]?.payload).toMatchObject({ actor: 'external:EXT-1', at: 500, receiptSeq: 1 })
+    expect(events.events[2]?.payload).toMatchObject({
+      actor: 'external:EXT-1',
+      at: 500,
+      receiptSeq: 3,
+      evidence: [{ kind: 'text', label: '完成报告', value: 'mock://external/report' }],
+    })
+
+    expect((await client.advanceTask('TASK-B')).status).toBe('completed')
+    expect((await items.get('ITM-B'))?.status).toBe('open')
+    expect((await client.advanceTask('TASK-C')).status).toBe('completed')
+    const terminal = await client.advanceTask('TASK-T')
+    expect(terminal).toMatchObject({ status: 'rejected', lastReceiptSeq: 0 })
   })
 })

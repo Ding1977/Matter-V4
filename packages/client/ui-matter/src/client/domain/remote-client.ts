@@ -19,6 +19,12 @@ import type {
   DispatchRequest,
   EventPage,
   EventQuery,
+  ExternalEventPage,
+  ExternalEventQuery,
+  ExternalExecutor,
+  ExternalTask,
+  ExternalTaskPage,
+  ExternalTaskQuery,
   GetOptions,
   Item,
   ItemClient,
@@ -100,6 +106,21 @@ export interface SubscribeEventsOptions {
 
 /** `MatterBotsClient` backed by the remote host over `POST /api/matterBots/<method>`. */
 export interface RemoteMatterBotsClient extends MatterBotsClient {}
+
+/** Client port for external executor, task, and event reads shared by remote and mock clients. */
+export interface MatterExternalClient {
+  /** List external executors ordered by creation time then id. */
+  listExecutors(): Promise<readonly ExternalExecutor[]>
+  /** Read one external task; `null` when it does not exist. */
+  getTask(taskId: string): Promise<ExternalTask | null>
+  /** List external tasks filtered and paged by the query, newest first. */
+  listTasks(request?: ExternalTaskQuery): Promise<ExternalTaskPage>
+  /** Read the shared external event stream in ascending sequence order. */
+  events(request?: ExternalEventQuery): Promise<ExternalEventPage>
+}
+
+/** `MatterExternalClient` backed by the remote host over `POST /api/matterExternal/<method>`. */
+export interface RemoteMatterExternalClient extends MatterExternalClient {}
 
 /** `ItemClient` backed by the remote host, plus SSE subscription and M2b methods. */
 export interface RemoteItemClient extends ItemClient {
@@ -299,6 +320,29 @@ export function createRemoteMatterBotsClient(options: RemoteItemClientOptions): 
     },
     events(request: RunEventQuery = {}): Promise<RunEventPage> {
       return transport.call<RunEventPage>('matterBots', 'events', { request })
+    },
+  }
+}
+
+/**
+ * Create a `MatterExternalClient` that talks to a DSH Web host over HTTP.
+ * @param options - host base URL, optional fetch override, cookie, and RPC id prefix.
+ * @returns a remote client implementing `MatterExternalClient`.
+ */
+export function createRemoteMatterExternalClient(options: RemoteItemClientOptions): RemoteMatterExternalClient {
+  const transport = createRpcTransport(options)
+  return {
+    listExecutors(): Promise<readonly ExternalExecutor[]> {
+      return transport.call<readonly ExternalExecutor[]>('matterExternal', 'listExecutors', {})
+    },
+    getTask(taskId: string): Promise<ExternalTask | null> {
+      return transport.call<ExternalTask | null>('matterExternal', 'getTask', { taskId })
+    },
+    listTasks(request?: ExternalTaskQuery): Promise<ExternalTaskPage> {
+      return transport.call<ExternalTaskPage>('matterExternal', 'listTasks', request === undefined ? {} : { request })
+    },
+    events(request: ExternalEventQuery = {}): Promise<ExternalEventPage> {
+      return transport.call<ExternalEventPage>('matterExternal', 'events', { request })
     },
   }
 }

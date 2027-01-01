@@ -10,6 +10,15 @@ import type {
   CreateInput,
   DetachInput,
   DispatchRequest,
+  EvidenceRef,
+  ExternalEventPage,
+  ExternalEventQuery,
+  ExternalExecutor,
+  ExternalStoredEvent,
+  ExternalTask,
+  ExternalTaskPage,
+  ExternalTaskQuery,
+  ExternalTaskStatus,
   FieldDef,
   GetOptions,
   Item,
@@ -28,7 +37,7 @@ import type {
   SetFieldsInput,
   UpdatePatch,
 } from '../contract/index.ts'
-import { RemoteClientError } from './remote-client.ts'
+import { RemoteClientError, type MatterExternalClient } from './remote-client.ts'
 
 /** Optional seed data for a mock client instance. */
 export interface MockItemClientSeed {
@@ -804,4 +813,169 @@ class MemoryBotsClient implements MockBotsClient {
  */
 export function createMockBotsClient(seed?: MockBotsClientSeed): MockBotsClient {
   return new MemoryBotsClient(seed)
+}
+
+/** Optional seed data for a mock external client instance. */
+export interface MockExternalClientSeed {
+  /** Executors loaded into the in-memory store; defaults to two sample executors. */
+  readonly executors?: readonly ExternalExecutor[]
+  /** Tasks loaded into the in-memory store; defaults to none. */
+  readonly tasks?: readonly ExternalTask[]
+  /** Events loaded into the in-memory event log; defaults to none. */
+  readonly events?: readonly ExternalStoredEvent[]
+  /** Item client advanced when an external task completes; defaults to a sample mock client. */
+  readonly items?: ItemClient
+  /** Clock used for task and event timestamps; defaults to `Date.now`. */
+  readonly now?: () => number
+}
+
+/** In-memory external client with deterministic task advancement for component tests. */
+export interface MockExternalClient extends MatterExternalClient {
+  /**
+   * Advance one task deterministically: `dispatched → accepted → in_progress → completed`.
+   * Terminal tasks are returned unchanged and completion moves an in-progress Item to `done`.
+   */
+  advanceTask(taskId: string): Promise<ExternalTask>
+}
+
+const TERMINAL_EXTERNAL_STATUSES: readonly ExternalTaskStatus[] = ['completed', 'rejected', 'failed', 'overdue']
+
+function defaultSeedExternalExecutors(): ExternalExecutor[] {
+  return [
+    { id: 'EXT-1', name: '外部系统', type: 'system', owner: 'user:owner', createdAt: 1, updatedAt: 1 },
+    { id: 'EXT-2', name: '验收机器人', type: 'robot', owner: 'user:owner', createdAt: 2, updatedAt: 2 },
+  ]
+}
+
+function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
+function compareExternalExecutors(left: ExternalExecutor, right: ExternalExecutor): number {
+  if (left.createdAt !== right.createdAt) return left.createdAt - right.createdAt
+  return left.id.localeCompare(right.id, undefined, { numeric: true })
+}
+
+function compareExternalTasksNewestFirst(left: ExternalTask, right: ExternalTask): number {
+  if (left.createdAt !== right.createdAt) return right.createdAt - left.createdAt
+  return right.id.localeCompare(left.id, undefined, { numeric: true })
+}
+
+class MemoryExternalClient implements MockExternalClient {
+  private readonly executors = new Map<string, ExternalExecutor>()
+  private readonly tasks = new Map<string, ExternalTask>()
+  private readonly eventLog: ExternalStoredEvent[]
+  private readonly items: ItemClient
+  private readonly now: () => number
+  private nextEventSeq: number
+
+  constructor(seed: MockExternalClientSeed = {}) {
+    this.now = seed.now ?? Date.now
+    this.items = seed.items ?? createMockItemClient()
+    for (const executor of seed.executors ?? defaultSeedExternalExecutors()) {
+      this.executors.set(executor.id, cloneJson(executor))
+    }
+    for (const task of seed.tasks ?? []) this.tasks.set(task.id, cloneJson(task))
+    this.eventLog = (seed.events ?? []).map(event => cloneJson(event))
+    this.nextEventSeq = this.eventLog.reduce((max, event) => Math.max(max, event.seq), 0) + 1
+  }
+
+  async listExecutors(): Promise<readonly ExternalExecutor[]> {
+    return [...this.executors.values()]
+      .sort(compareExternalExecutors)
+      .map(executor => cloneJson(executor))
+  }
+
+  async getTask(taskId: string): Promise<ExternalTask | null> {
+    const task = this.tasks.get(taskId)
+    return task === undefined ? null : cloneJson(task)
+  }
+
+  async listTasks(request: ExternalTaskQuery = {}): Promise<ExternalTaskPage> {
+    let rows = [...this.tasks.values()]
+    if (request.itemId !== undefined) rows = rows.filter(task => task.itemId === request.itemId)
+    if (request.executorId !== undefined) rows = rows.filter(task => task.executorId === request.executorId)
+    if (request.status !== undefined) rows = rows.filter(task => task.status === request.status)
+    rows.sort(compareExternalTasksNewestFirst)
+    const limit = request.limit ?? 100
+    return { tasks: rows.slice(0, limit).map(task => cloneJson(task)) }
+  }
+
+  async events(request: ExternalEventQuery = {}): Promise<ExternalEventPage> {
+    const since = request.since ?? 0
+    const filtered = this.eventLog.filter(event =>
+      event.seq > since
+      && (request.itemId === undefined || event.itemId === request.itemId)
+      && (request.executorId === undefined || event.executorId === request.executorId)
+      && (request.taskId === undefined || event.taskId === request.taskId))
+    const limit = request.limit ?? 100
+    const page = filtered.slice(0, limit).map(event => cloneJson(event))
+    const next = page.length < filtered.length ? (page[page.length - 1] as ExternalStoredEvent).seq : undefined
+    return next === undefined ? { events: page } : { events: page, next }
+  }
+
+  async advanceTask(taskId: string): Promise<ExternalTask> {
+    const task = this.tasks.get(taskId)
+    if (task === undefined) {
+      throw new RemoteClientError('external/task-not-found', `External task ${taskId} not found`, { details: { taskId } })
+    }
+    if (TERMINAL_EXTERNAL_STATUSES.includes(task.status)) return cloneJson(task)
+    const at = this.now()
+    const actor = `external:${task.executorId}`
+    const receiptSeq = task.lastReceiptSeq + 1
+    if (task.status === 'dispatched') {
+      const next: ExternalTask = { ...task, status: 'accepted', lastReceiptSeq: receiptSeq, updatedAt: at }
+      this.tasks.set(task.id, next)
+      this.appendEvent({
+        kind: 'external/accepted',
+        taskId: task.id,
+        itemId: task.itemId,
+        executorId: task.executorId,
+        payload: { actor, at, receiptSeq },
+      })
+      return cloneJson(next)
+    }
+    if (task.status === 'accepted') {
+      const summary = 'Mock external task in progress'
+      const next: ExternalTask = { ...task, status: 'in_progress', lastReceiptSeq: receiptSeq, summary, updatedAt: at }
+      this.tasks.set(task.id, next)
+      this.appendEvent({
+        kind: 'external/progress',
+        taskId: task.id,
+        itemId: task.itemId,
+        executorId: task.executorId,
+        payload: { actor, at, receiptSeq, summary },
+      })
+      return cloneJson(next)
+    }
+    const evidence: readonly EvidenceRef[] = [{ kind: 'text', label: '完成报告', value: 'mock://external/report' }]
+    const summary = 'Mock external task completed'
+    const next: ExternalTask = { ...task, status: 'completed', lastReceiptSeq: receiptSeq, summary, evidence, updatedAt: at }
+    this.tasks.set(task.id, next)
+    this.appendEvent({
+      kind: 'external/completed',
+      taskId: task.id,
+      itemId: task.itemId,
+      executorId: task.executorId,
+      payload: { actor, at, receiptSeq, summary, evidence },
+    })
+    const item = await this.items.get(task.itemId)
+    if (item !== undefined && item.status === 'in_progress') {
+      await this.items.update(task.itemId, { status: 'done', actor })
+    }
+    return cloneJson(next)
+  }
+
+  private appendEvent(event: Omit<ExternalStoredEvent, 'seq'>): void {
+    this.eventLog.push({ ...event, seq: this.nextEventSeq } as ExternalStoredEvent)
+    this.nextEventSeq += 1
+  }
+}
+
+/**
+ * Create an in-memory `MatterExternalClient` seeded with sample executors and optional
+ * tasks and events. State is isolated to the returned client.
+ */
+export function createMockExternalClient(seed?: MockExternalClientSeed): MockExternalClient {
+  return new MemoryExternalClient(seed)
 }

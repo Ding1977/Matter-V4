@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type {
   Bot,
+  ExternalStoredEvent,
   Item,
   Run,
   RunStoredEvent,
@@ -300,6 +301,153 @@ describe('toItemTimelineViewModel', () => {
     expect(failedEvent?.attempt).toBeUndefined()
     expect(failedEvent?.willRetry).toBeUndefined()
     expect(failedEvent?.evidence).toBeUndefined()
+  })
+})
+
+describe('toItemTimelineViewModel external source', () => {
+  function externalEvent(
+    seq: number,
+    kind: ExternalStoredEvent['kind'],
+    payload: unknown,
+    extra: Record<string, unknown> = {},
+  ): ExternalStoredEvent {
+    return {
+      seq,
+      kind,
+      taskId: 'TASK-1',
+      itemId: 'ITM-1',
+      executorId: 'EXT-1',
+      payload,
+      ...extra,
+    } as ExternalStoredEvent
+  }
+
+  it('merges the optional fourth external source with item -> run -> external -> session tie order', () => {
+    const itemEvents: StoredEvent[] = [
+      itemEvent(1, 'item/created', { at: 200, actor: 'user:owner', item: { title: 'Matter', status: 'open' } }),
+    ]
+    const runEvents: RunStoredEvent[] = [
+      runEvent('run/queued', 1, { at: 200, actor: 'user:owner', attempt: 1 }),
+    ]
+    const sessionEvents: DshSessionEventLike[] = [
+      { type: 'assistant/message', seq: 1, time: 200, data: { sessionId: 'matter-RUN-1-1' } },
+    ]
+    const externalEvents: ExternalStoredEvent[] = [
+      externalEvent(1, 'external/dispatched', {
+        actor: 'user:owner',
+        at: 200,
+        executorId: 'EXT-1',
+        deadlineAt: 999,
+      }),
+      externalEvent(2, 'external/accepted', { actor: 'external:EXT-1', at: 200, receiptSeq: 1 }),
+      externalEvent(3, 'external/progress', {
+        actor: 'external:EXT-1',
+        at: 300,
+        receiptSeq: 2,
+        summary: 'half',
+      }),
+      externalEvent(4, 'external/completed', {
+        actor: 'external:EXT-1',
+        at: 400,
+        receiptSeq: 3,
+        summary: 'done',
+        evidence: [
+          { kind: 'text', label: 'Report', value: 'ok' },
+          { kind: 'bogus', label: 'Bad', value: 'x' },
+          'not-an-object',
+        ],
+      }),
+      externalEvent(5, 'external/rejected', {
+        actor: 'external:EXT-1',
+        at: 500,
+        receiptSeq: 4,
+        summary: 'no',
+        escalationError: 'item deleted',
+      }),
+      externalEvent(6, 'external/failed', {
+        actor: 'external:EXT-1',
+        at: 600,
+        receiptSeq: 5,
+      }),
+      externalEvent(7, 'external/overdue', { actor: 'system', at: 700, deadlineAt: 999 }),
+      externalEvent(8, 'external/escalated', {
+        actor: 'system',
+        at: 800,
+        decisionItemId: 'ITM-9',
+        reason: 'overdue',
+      }),
+    ]
+    const entries = toItemTimelineViewModel(itemEvents, runEvents, sessionEvents, externalEvents)
+    expect(entries.map(entry => `${entry.source}:${entry.kind}:${String(entry.seq)}`)).toEqual([
+      'item:item/created:1',
+      'run:run/queued:1',
+      'external:external/dispatched:1',
+      'external:external/accepted:2',
+      'session:assistant/message:1',
+      'external:external/progress:3',
+      'external:external/completed:4',
+      'external:external/rejected:5',
+      'external:external/failed:6',
+      'external:external/overdue:7',
+      'external:external/escalated:8',
+    ])
+    const accepted = entries.find(entry => entry.kind === 'external/accepted')
+    expect(accepted?.actor).toBe('external:EXT-1')
+    expect(accepted?.taskId).toBe('TASK-1')
+    expect(accepted?.executorId).toBe('EXT-1')
+    expect(accepted?.receiptSeq).toBe(1)
+    const completed = entries.find(entry => entry.kind === 'external/completed')
+    expect(completed?.summary).toBe('done')
+    expect(completed?.receiptSeq).toBe(3)
+    expect(completed?.evidence).toHaveLength(1)
+    expect(completed?.evidence?.[0]).toEqual({ kind: 'text', label: 'Report', value: 'ok' })
+    const rejected = entries.find(entry => entry.kind === 'external/rejected')
+    expect(rejected?.escalationError).toBe('item deleted')
+    const escalated = entries.find(entry => entry.kind === 'external/escalated')
+    expect(escalated?.decisionItemId).toBe('ITM-9')
+    expect(escalated?.reason).toBe('overdue')
+    const overdue = entries.find(entry => entry.kind === 'external/overdue')
+    expect(overdue?.receiptSeq).toBeUndefined()
+    expect(overdue?.time).toBe(700)
+  })
+
+  it('tolerates malformed external payloads and keeps old three-argument calls compatible', () => {
+    const malformed = [
+      externalEvent(1, 'external/progress', 'raw'),
+      externalEvent(2, 'external/completed', { at: 'bad', actor: 7, evidence: 'bad' }, {
+        taskId: 8,
+        itemId: 9,
+        executorId: 10,
+      }),
+    ]
+    const entries = toItemTimelineViewModel([], [], [], malformed)
+    expect(entries).toHaveLength(2)
+    expect(entries[0]).toMatchObject({
+      source: 'external',
+      kind: 'external/progress',
+      time: 0,
+      taskId: 'TASK-1',
+      executorId: 'EXT-1',
+      itemId: 'ITM-1',
+      receiptSeq: undefined,
+      summary: undefined,
+      evidence: undefined,
+      actor: undefined,
+    })
+    expect(entries[1]).toMatchObject({
+      source: 'external',
+      kind: 'external/completed',
+      time: 0,
+      taskId: undefined,
+      itemId: undefined,
+      executorId: undefined,
+      evidence: undefined,
+    })
+    const legacy = toItemTimelineViewModel(
+      [itemEvent(1, 'item/created', { at: 1, item: { title: 'Legacy' } })],
+      [],
+    )
+    expect(legacy.map(entry => entry.source)).toEqual(['item'])
   })
 })
 

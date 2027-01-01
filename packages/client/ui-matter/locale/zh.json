@@ -3,6 +3,40 @@
     "title": "Matter",
     "bots": {
       "title": "Bots"
+    },
+    "execution": {
+      "external_latest": "外部任务 {taskId}"
+    },
+    "external": {
+      "status": {
+        "dispatched": "已派单",
+        "accepted": "已接单",
+        "in_progress": "进行中",
+        "completed": "已完成",
+        "rejected": "已拒绝",
+        "failed": "失败",
+        "overdue": "已逾期"
+      },
+      "type": {
+        "human": "人工",
+        "robot": "机器人",
+        "system": "系统"
+      },
+      "error": "外部任务错误：{code}"
+    },
+    "timeline": {
+      "external_dispatched": "任务 {taskId} 已派给 {executor}",
+      "external_accepted": "任务 {taskId} 已接单（回执 {seq}）",
+      "external_progress": "任务 {taskId} 进行中（回执 {seq}）",
+      "external_progress_summary": "任务 {taskId} 进行中（回执 {seq}）：{summary}",
+      "external_completed": "任务 {taskId} 已完成 · 证据 {count} 条",
+      "external_completed_summary": "任务 {taskId} 已完成 · 证据 {count} 条 · {summary}",
+      "external_rejected": "任务 {taskId} 已拒绝（回执 {seq}）",
+      "external_rejected_summary": "任务 {taskId} 已拒绝（回执 {seq}）：{summary}",
+      "external_failed": "任务 {taskId} 失败（回执 {seq}）",
+      "external_failed_summary": "任务 {taskId} 失败（回执 {seq}）：{summary}",
+      "external_overdue": "任务 {taskId} 已逾期",
+      "external_escalated": "任务 {taskId} 升级到决策 {decisionItemId}（{reason}）"
     }
   }
 }

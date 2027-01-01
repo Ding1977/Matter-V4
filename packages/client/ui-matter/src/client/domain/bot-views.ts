@@ -8,6 +8,7 @@
 import type {
   Bot,
   EvidenceRef,
+  ExternalStoredEvent,
   Item,
   Run,
   RunStoredEvent,
@@ -64,9 +65,9 @@ export interface RunEvidenceViewModel extends EvidenceViewModel {
 }
 
 /** Origin of one Item timeline entry. */
-export type ItemTimelineSource = 'item' | 'run' | 'session'
+export type ItemTimelineSource = 'item' | 'run' | 'external' | 'session'
 
-/** One merged Item, Run, or DSH session timeline entry. */
+/** One merged Item, Run, external task, or DSH session timeline entry. */
 export interface ItemTimelineEntry {
   /** Event source. */
   readonly source: ItemTimelineSource
@@ -82,7 +83,15 @@ export interface ItemTimelineEntry {
   readonly runId?: string
   /** Bot id attached to a Run event. */
   readonly botId?: string
-  /** Item id attached to an Item or Run event. */
+  /** Task id attached to an external event. */
+  readonly taskId?: string
+  /** Executor id attached to an external event. */
+  readonly executorId?: string
+  /** Receipt sequence number carried by an external receipt event. */
+  readonly receiptSeq?: number
+  /** Escalation reason carried by external/escalated. */
+  readonly reason?: string
+  /** Item id attached to an Item, Run, or external event. */
   readonly itemId?: string
   /** Attempt number carried by a Run event. */
   readonly attempt?: number
@@ -118,7 +127,7 @@ export interface ItemTimelineEntry {
   readonly data?: unknown
 }
 
-const ITEM_TIMELINE_ORDER: Readonly<Record<ItemTimelineSource, number>> = { item: 0, run: 1, session: 2 }
+const ITEM_TIMELINE_ORDER: Readonly<Record<ItemTimelineSource, number>> = { item: 0, run: 1, external: 2, session: 3 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -216,6 +225,28 @@ function runTimelineEntry(event: RunStoredEvent): ItemTimelineEntry {
   }
 }
 
+function externalTimelineEntry(event: ExternalStoredEvent): ItemTimelineEntry {
+  const payload: unknown = event.payload
+  const record = isRecord(payload) ? payload : {}
+  return {
+    source: 'external',
+    kind: event.kind,
+    seq: event.seq,
+    time: finiteNumber(record.at),
+    actor: optionalString(record.actor),
+    itemId: optionalString(event.itemId),
+    taskId: optionalString(event.taskId),
+    executorId: optionalString(event.executorId),
+    receiptSeq: optionalNumber(record.receiptSeq),
+    summary: optionalString(record.summary),
+    evidence: evidenceListOf(record.evidence),
+    decisionItemId: optionalString(record.decisionItemId),
+    escalationError: optionalString(record.escalationError),
+    reason: optionalString(record.reason),
+    data: payload,
+  }
+}
+
 function sessionTimelineEntry(event: DshSessionEventLike): ItemTimelineEntry {
   const data = isRecord(event.data) ? event.data : {}
   return {
@@ -279,17 +310,20 @@ export function toExecutionViewModel(
 }
 
 /**
- * Merge Item events, Run events, and optional DSH session events into one
- * ascending timeline. Ties sort `item → run → session`, then ascending `seq`.
+ * Merge Item events, Run events, optional DSH session events, and optional
+ * external task events into one ascending timeline. Ties sort
+ * `item → run → external → session`, then ascending `seq`.
  */
 export function toItemTimelineViewModel(
   itemEvents: readonly StoredEvent[],
   runEvents: readonly RunStoredEvent[],
   sessionEvents: readonly DshSessionEventLike[] = [],
+  externalEvents: readonly ExternalStoredEvent[] = [],
 ): ItemTimelineEntry[] {
   return orderTimelineEntries([
     ...itemEvents.map(itemTimelineEntry),
     ...runEvents.map(runTimelineEntry),
+    ...externalEvents.map(externalTimelineEntry),
     ...sessionEvents.map(sessionTimelineEntry),
   ], ITEM_TIMELINE_ORDER)
 }

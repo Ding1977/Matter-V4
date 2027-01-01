@@ -7,6 +7,8 @@ import { TimelinePanel } from '../src/client/apply/views/TimelinePanel.tsx'
 import type {
   Bot,
   EvidenceRef,
+  ExternalExecutor,
+  ExternalStoredEvent,
   Item,
   Run,
   RunStoredEvent,
@@ -26,6 +28,27 @@ const BOTS: readonly Bot[] = [
 ]
 
 const BASE = Date.UTC(2027, 0, 1, 10, 2, 0)
+
+const EXECUTORS: readonly ExternalExecutor[] = [
+  { id: 'EXT-1', name: '外部系统', type: 'system', owner: 'user:owner', createdAt: 1, updatedAt: 1 },
+]
+
+function externalEvent(
+  seq: number,
+  kind: ExternalStoredEvent['kind'],
+  payload: unknown,
+  extra: Record<string, unknown> = {},
+): ExternalStoredEvent {
+  return {
+    seq,
+    kind,
+    taskId: 'TASK-1',
+    itemId: 'ITM-1',
+    executorId: 'EXT-1',
+    payload,
+    ...extra,
+  } as ExternalStoredEvent
+}
 
 function itemEvent(seq: number, kind: string, payload: unknown): StoredEvent {
   return { seq, kind, itemId: 'ITM-1', payload } as StoredEvent
@@ -239,6 +262,124 @@ describe('TimelinePanel', () => {
     expect(text).toContain('Created bot')
     expect(text).toContain('Attached')
     expect(mounted.container.querySelector('[data-timeline-entry="run:run/succeeded"] [data-timeline-evidence-toggle]')).toBeNull()
+    await mounted.unmount()
+  })
+})
+
+describe('TimelinePanel external source', () => {
+  it('renders external rows in four-source tie order, localizes summaries, keeps external actor text, and folds completion evidence', async () => {
+    const externalEvents: ExternalStoredEvent[] = [
+      externalEvent(1, 'external/dispatched', {
+        actor: 'user:owner',
+        at: BASE,
+        executorId: 'EXT-1',
+        deadlineAt: BASE + 1000,
+      }),
+      externalEvent(2, 'external/accepted', { actor: 'external:EXT-1', at: BASE + 1000, receiptSeq: 1 }),
+      externalEvent(3, 'external/progress', { actor: 'external:EXT-1', at: BASE + 2000, receiptSeq: 2 }),
+      externalEvent(4, 'external/progress', {
+        actor: 'external:EXT-1',
+        at: BASE + 3000,
+        receiptSeq: 2,
+        summary: '正在核对',
+      }),
+      externalEvent(5, 'external/completed', {
+        actor: 'external:EXT-1',
+        at: BASE + 4000,
+        receiptSeq: 3,
+        summary: 'done',
+        evidence: [
+          { kind: 'deliverable', label: '合同', value: 'https://external.example/contract.pdf' },
+          { kind: 'text', label: '报告', value: '验收通过' },
+        ],
+      }),
+      externalEvent(6, 'external/completed', {
+        actor: 'external:EXT-1',
+        at: BASE + 5000,
+        receiptSeq: 4,
+        evidence: [],
+      }),
+      externalEvent(7, 'external/rejected', {
+        actor: 'external:EXT-1',
+        at: BASE + 6000,
+        receiptSeq: 5,
+        summary: 'no',
+      }),
+      externalEvent(8, 'external/rejected', { actor: 'external:EXT-1', at: BASE + 7000, receiptSeq: 6 }),
+      externalEvent(9, 'external/failed', {
+        actor: 'external:EXT-1',
+        at: BASE + 8000,
+        receiptSeq: 7,
+        summary: 'boom',
+      }),
+      externalEvent(10, 'external/failed', { actor: 'external:EXT-1', at: BASE + 9000, receiptSeq: 8 }),
+      externalEvent(11, 'external/overdue', {
+        actor: 'system',
+        at: BASE + 10_000,
+        deadlineAt: BASE,
+      }, { taskId: 'TASK-2', executorId: 'EXT-404' }),
+      externalEvent(12, 'external/escalated', {
+        actor: 'system',
+        at: BASE + 11_000,
+        decisionItemId: 'ITM-9',
+        reason: 'overdue',
+      }),
+      externalEvent(13, 'external/dispatched', {
+        actor: 'user:owner',
+        at: BASE + 12_000,
+        executorId: 'EXT-404',
+        deadlineAt: BASE + 20_000,
+      }, { executorId: 'EXT-404' }),
+    ]
+    const mounted = await mount(createElement(TimelinePanel, {
+      t,
+      itemEvents: [itemEvent(1, 'item/created', { at: BASE, actor: 'user:owner', item: { title: 'Matter V4' } })],
+      runEvents: [runEvent(1, 'run/queued', { at: BASE, actor: 'user:owner', attempt: 1 })],
+      sessionEvents: [{ type: 'turn/end', seq: 1, time: BASE, data: { sessionId: 'matter-RUN-1-1' } }],
+      externalEvents,
+      executors: EXECUTORS,
+    }))
+    const rows = Array.from(mounted.container.querySelectorAll('[data-timeline-entry]'))
+    expect(rows.slice(0, 4).map(row => row.getAttribute('data-timeline-entry'))).toEqual([
+      'item:item/created',
+      'run:run/queued',
+      'external:external/dispatched',
+      'session:turn/end',
+    ])
+    const text = mounted.container.textContent ?? ''
+    expect(text).toContain('Dispatched task TASK-1 to 外部系统')
+    expect(text).toContain('Task TASK-1 accepted (receipt 1)')
+    expect(text).toContain('Task TASK-1 in progress (receipt 2)')
+    expect(text).toContain('Task TASK-1 in progress (receipt 2): 正在核对')
+    expect(text).toContain('Task TASK-1 completed · 2 evidence · done')
+    expect(text).toContain('Task TASK-1 completed · 0 evidence')
+    expect(text).toContain('Task TASK-1 rejected (receipt 5): no')
+    expect(text).toContain('Task TASK-1 rejected (receipt 6)')
+    expect(text).toContain('Task TASK-1 failed (receipt 7): boom')
+    expect(text).toContain('Task TASK-1 failed (receipt 8)')
+    expect(text).toContain('Task TASK-2 overdue')
+    expect(text).toContain('Task TASK-1 escalated to decision ITM-9 (overdue)')
+    expect(text).toContain('Dispatched task TASK-1 to EXT-404')
+
+    const externalRow = mounted.container.querySelector('[data-timeline-actor="external:EXT-1"]')
+    expect(externalRow?.querySelector('[data-tone="info"]')).toBeNull()
+    expect(externalRow?.querySelector('[title="Actor external:EXT-1"]')).not.toBeNull()
+
+    const completedRows = Array.from(
+      mounted.container.querySelectorAll('[data-timeline-entry="external:external/completed"]'),
+    )
+    expect(completedRows).toHaveLength(2)
+    const withEvidence = completedRows[0]
+    const withoutEvidence = completedRows[1]
+    expect(withoutEvidence?.querySelector('[data-timeline-evidence-toggle]')).toBeNull()
+    const toggle = withEvidence?.querySelector('[data-timeline-evidence-toggle]')
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false')
+    expect(toggle?.textContent).toBe('View evidence (2)')
+    await click(toggle)
+    expect(withEvidence?.querySelector('[data-timeline-evidence-toggle]')?.textContent).toBe('Hide evidence (2)')
+    const labels = Array.from(withEvidence?.querySelectorAll('[data-timeline-evidence-label]') ?? [])
+    expect(labels.map(label => label.getAttribute('data-timeline-evidence-label'))).toEqual(['合同', '报告'])
+    expect(withEvidence?.textContent).toContain('验收通过')
     await mounted.unmount()
   })
 })

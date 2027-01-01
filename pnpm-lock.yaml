@@ -167,6 +167,9 @@ importers:
       '@matter/bot':
         specifier: workspace:*
         version: link:../../bot/bot
+      '@matter/external':
+        specifier: workspace:*
+        version: link:../../external/external
       '@matter/item':
         specifier: workspace:*
         version: link:../../item/item

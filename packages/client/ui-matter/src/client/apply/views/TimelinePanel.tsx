@@ -1,8 +1,9 @@
 /**
- * Activity timeline merging Item events, Run events, and optional DSH session
- * events through `toItemTimelineViewModel`: 11px time, monospace actors with
- * an accent tag for `bot:` actors, localized kind summaries, selectable
- * session ids, and collapsible evidence lists on `run/succeeded` entries.
+ * Activity timeline merging Item events, Run events, optional external task
+ * events, and optional DSH session events through `toItemTimelineViewModel`:
+ * 11px time, monospace actors with an accent tag for `bot:` actors, localized
+ * kind summaries, selectable session ids, and collapsible evidence lists on
+ * `run/succeeded` and `external/completed` entries.
  *
  * @module @matter/ui-matter/client/apply/views/TimelinePanel
  */
@@ -11,6 +12,8 @@ import { Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   Bot,
   EvidenceRef,
+  ExternalExecutor,
+  ExternalStoredEvent,
   Run,
   RunStoredEvent,
   StoredEvent,
@@ -33,12 +36,16 @@ export interface TimelinePanelProps {
   readonly itemEvents: readonly StoredEvent[]
   /** Run event log filtered to the current Item. */
   readonly runEvents: readonly RunStoredEvent[]
-  /** Optional DSH session events merged after Run events on ties. */
+  /** Optional DSH session events merged after Run and external events on ties. */
   readonly sessionEvents?: readonly DshSessionEventLike[]
+  /** Optional external task events merged as the fourth timeline source. */
+  readonly externalEvents?: readonly ExternalStoredEvent[]
   /** Bots used to resolve assignee ids to display names. */
   readonly bots?: readonly Bot[]
   /** Runs used to resolve `maxAttempts` on dispatch summaries. */
   readonly runs?: readonly Run[]
+  /** External executors used to resolve executor ids to display names. */
+  readonly executors?: readonly ExternalExecutor[]
 }
 
 /** Props of one timeline row. */
@@ -51,6 +58,8 @@ export interface TimelineEntryRowProps {
   readonly bots: readonly Bot[]
   /** Runs used to resolve `maxAttempts`. */
   readonly runs: readonly Run[]
+  /** External executors used to resolve executor ids. */
+  readonly executors?: readonly ExternalExecutor[]
   /** Whether the evidence list is expanded. */
   readonly expanded: boolean
   /** Toggle the evidence list. */
@@ -79,11 +88,16 @@ function assigneeLabel(bots: readonly Bot[], assignee: string): string {
   return bots.find(bot => bot.id === assignee)?.name ?? assignee
 }
 
+function executorLabel(executors: readonly ExternalExecutor[], executorId: string): string {
+  return executors.find(executor => executor.id === executorId)?.name ?? executorId
+}
+
 function timelineSummary(
   t: Translate,
   entry: ItemTimelineEntry,
   bots: readonly Bot[],
   runs: readonly Run[],
+  executors: readonly ExternalExecutor[],
 ): string {
   switch (entry.kind) {
     case 'item/created':
@@ -125,6 +139,52 @@ function timelineSummary(
       return t('timeline.escalated', { decisionItemId: entry.decisionItemId ?? '' })
     case 'bot/created':
       return t('timeline.bot_created', { name: entry.botName ?? '' })
+    case 'external/dispatched':
+      return t('timeline.external_dispatched', {
+        taskId: entry.taskId ?? '',
+        executor: executorLabel(executors, entry.executorId ?? ''),
+      })
+    case 'external/accepted':
+      return t('timeline.external_accepted', { taskId: entry.taskId ?? '', seq: entry.receiptSeq ?? 0 })
+    case 'external/progress':
+      return entry.summary === undefined || entry.summary === ''
+        ? t('timeline.external_progress', { taskId: entry.taskId ?? '', seq: entry.receiptSeq ?? 0 })
+        : t('timeline.external_progress_summary', {
+          taskId: entry.taskId ?? '',
+          seq: entry.receiptSeq ?? 0,
+          summary: entry.summary,
+        })
+    case 'external/completed': {
+      const taskId = entry.taskId ?? ''
+      const count = entry.evidence?.length ?? 0
+      return entry.summary === undefined || entry.summary === ''
+        ? t('timeline.external_completed', { taskId, count })
+        : t('timeline.external_completed_summary', { taskId, count, summary: entry.summary })
+    }
+    case 'external/rejected':
+      return entry.summary === undefined || entry.summary === ''
+        ? t('timeline.external_rejected', { taskId: entry.taskId ?? '', seq: entry.receiptSeq ?? 0 })
+        : t('timeline.external_rejected_summary', {
+          taskId: entry.taskId ?? '',
+          seq: entry.receiptSeq ?? 0,
+          summary: entry.summary,
+        })
+    case 'external/failed':
+      return entry.summary === undefined || entry.summary === ''
+        ? t('timeline.external_failed', { taskId: entry.taskId ?? '', seq: entry.receiptSeq ?? 0 })
+        : t('timeline.external_failed_summary', {
+          taskId: entry.taskId ?? '',
+          seq: entry.receiptSeq ?? 0,
+          summary: entry.summary,
+        })
+    case 'external/overdue':
+      return t('timeline.external_overdue', { taskId: entry.taskId ?? '' })
+    case 'external/escalated':
+      return t('timeline.external_escalated', {
+        taskId: entry.taskId ?? '',
+        decisionItemId: entry.decisionItemId ?? '',
+        reason: entry.reason ?? '',
+      })
     default:
       return entry.kind
   }
@@ -140,10 +200,11 @@ export function TimelineEntryRow({
   entry,
   bots,
   runs,
+  executors = [],
   expanded,
   onToggleEvidence,
 }: TimelineEntryRowProps): ReactNode {
-  const summary = timelineSummary(t, entry, bots, runs)
+  const summary = timelineSummary(t, entry, bots, runs, executors)
   const actor = entry.actor
   const isBot = actor !== undefined && actor.startsWith('bot:')
   const evidence: readonly EvidenceRef[] = entry.evidence ?? []
@@ -215,12 +276,14 @@ export function TimelinePanel({
   itemEvents,
   runEvents,
   sessionEvents,
+  externalEvents = [],
   bots = [],
   runs = [],
+  executors = [],
 }: TimelinePanelProps): ReactNode {
   const entries = useMemo(
-    () => toItemTimelineViewModel(itemEvents, runEvents, sessionEvents),
-    [itemEvents, runEvents, sessionEvents],
+    () => toItemTimelineViewModel(itemEvents, runEvents, sessionEvents, externalEvents),
+    [itemEvents, runEvents, sessionEvents, externalEvents],
   )
   const [expandedKeys, setExpandedKeys] = useState<ReadonlySet<string>>(() => new Set())
   const toggle = (key: string): void => {
@@ -247,6 +310,7 @@ export function TimelinePanel({
                   entry={entry}
                   bots={bots}
                   runs={runs}
+                  executors={executors}
                   expanded={expandedKeys.has(key)}
                   onToggleEvidence={() => { toggle(key) }}
                 />

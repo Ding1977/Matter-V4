@@ -1,6 +1,6 @@
 # M5 · 外部执行体接口层 · 技术规格
 
-- 状态：设计稿（M5 规格；外部执行体实体、派单、回执入口、证据回传、鉴权与逾期升级待实现）
+- 状态：设计稿（M5 规格；WP1–WP4 已实现外部执行体领域、controller 与回调路由、隔离宿主验证、最小只读 UI 投影）
 - 日期：2027-01-01
 - 基线：matter-v4 `main`（2027-01-01，M4 合并后）；DSH 宿主 `0.4.0-rc.1`（`/tmp/dsh-bots-rc1-cli/node_modules/@deepseek-ai`，cordis 4.3.0）
 - 依据：[产品规划](product-plan.md) §3、§4、§6（M5 行）、§7、§8、§9；[Matter V4 定位](agent-first.md) §1、§2、§6、§12；[Item 内核规格](item-kernel-spec.md) §3、§5、§6、§12；[M2a 远程契约层](remote-contract.md)；[M2b 决策与时间线](m2b-decision-spec.md)；[M3b 呈现层](m3b-presentation-spec.md)；[M4 bots](m4-bots-spec.md)；[阶段真机验证](../cookbook/stage-verification.md) M5 小节；DSH 0.4.0-rc.1 包只读核查（`dsh-host-webserver`、`dsh-client-connection`、`dsh-api-gateway`、`dsh-api-remote-access`、`dsh-typert-protocol`、`dsh-attachment`、`dsh-experimental-liveshare`）
@@ -10,7 +10,7 @@
 
 | 项 | 值 |
 |---|---|
-| 状态 | 设计稿（M5 规格；接口层待实现；不新增前端页面、不改现有布局与组件树） |
+| 状态 | 设计稿（M5 规格；接口层与最小只读 UI 投影已实现；不新增前端页面、不改现有布局与组件树） |
 | 日期 | 2027-01-01 |
 | 代码基线 | `main`（2027-01-01，M4 合并后）；`@matter/item` 有 12 个内置 capability（含 `assignment`）；`@matter/bot` 有 Bot / Run / 证据引用与升级纯函数；`matterBots` 8 个 Remote 方法；`@matter/ui-matter` 有七视图、文档详情四页签与 Timeline 三源合并（item / run / session） |
 | DSH 调研基线 | `dsh 0.4.0-rc.1`；WebServer 路由注册、Connection 认证桥、Gateway 非 owner 判权、PrincipalMap 合并与 LiveShare 的 `share-viewer` 先例均已实际核对源码与类型（§6、§8） |

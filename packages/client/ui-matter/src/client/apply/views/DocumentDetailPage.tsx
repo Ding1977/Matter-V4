@@ -1,19 +1,25 @@
 /**
  * Document detail route (`/items/:id`): loads one Item plus its open decision
- * queue, Item event page, bots, Runs, and Run events in parallel, renders the
- * breadcrumb top bar, title header with compact property chips, the BlockNote
- * document body with autosave, and the four-tab aside (acceptance / evidence /
- * decisions / activity). The Item and Bots clients default to same-origin
- * remote clients and tests inject mocks; the Item id comes from route props,
- * then from the URL path or `?item=` / `?doc=` query.
+ * queue, Item event page, bots, Runs, Run events, external executors, external
+ * tasks, and external events in parallel, renders the breadcrumb top bar, title
+ * header with compact property chips, the BlockNote document body with
+ * autosave, and the four-tab aside (acceptance / evidence / decisions /
+ * activity). While an active external task exists it polls `listTasks` and
+ * `events({ itemId, since })` every second until terminal status. The Item,
+ * Bots, and external clients default to same-origin remote clients and tests
+ * inject mocks; the Item id comes from route props, then from the URL path or
+ * `?item=` / `?doc=` query.
  *
  * @module @matter/ui-matter/client/apply/views/DocumentDetailPage
  */
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { StateDot, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   Bot,
   DocumentDetailClient,
+  ExternalExecutor,
+  ExternalStoredEvent,
+  ExternalTask,
   Item,
   MatterBotsClient,
   Run,
@@ -23,10 +29,13 @@ import type {
 import {
   createRemoteItemClient,
   createRemoteMatterBotsClient,
+  createRemoteMatterExternalClient,
   toAcceptanceViewModel,
   toDocumentDecisionsViewModel,
+  toExternalExecutionViewModel,
   toRunEvidenceViewModel,
   type DshSessionEventLike,
+  type MatterExternalClient,
 } from '../../domain/index.ts'
 import { createTranslator, type Translate } from '../locale.ts'
 import type { DecisionRememberStorage } from './decision-storage.ts'
@@ -56,6 +65,8 @@ export interface DocumentDetailPageProps {
   readonly client?: DocumentDetailClient
   /** Bots client; omitted creates the same-origin remote client when no Item client override is supplied. */
   readonly botsClient?: MatterBotsClient
+  /** External client; omitted creates the same-origin remote client when no Item client override is supplied. */
+  readonly externalClient?: MatterExternalClient
   /** Item id to load; omitted resolves the route segment or query parameter. */
   readonly itemId?: string
   /** Route parameters from the host router (reads `id`). */
@@ -81,6 +92,7 @@ export interface DocumentDetailPageProps {
 type DetailStatus = 'loading' | 'ready' | 'error' | 'missing'
 
 const EMPTY_SESSION_EVENTS: readonly DshSessionEventLike[] = []
+const POLL_INTERVAL_MS = 1000
 
 function readItemIdFromLocation(): string | undefined {
   if (typeof window === 'undefined') return undefined
@@ -118,6 +130,16 @@ function createDefaultBotsClient(): MatterBotsClient | undefined {
     return createRemoteMatterBotsClient({ baseUrl: window.location.origin })
   } catch (_error) {
     // A missing or invalid origin leaves the execution controls without a client.
+    return undefined
+  }
+}
+
+function createDefaultExternalClient(): MatterExternalClient | undefined {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return undefined
+  try {
+    return createRemoteMatterExternalClient({ baseUrl: window.location.origin })
+  } catch (_error) {
+    // A missing or invalid origin leaves the read-only external projection empty.
     return undefined
   }
 }
@@ -193,6 +215,31 @@ async function loadBotsBundle(client: MatterBotsClient | undefined, itemId: stri
   return { bots, runs, runEvents, botsFailed }
 }
 
+interface ExternalBundle {
+  readonly executors: readonly ExternalExecutor[]
+  readonly tasks: readonly ExternalTask[]
+  readonly events: readonly ExternalStoredEvent[]
+}
+
+async function loadExternalBundle(
+  client: MatterExternalClient | undefined,
+  itemId: string,
+): Promise<ExternalBundle> {
+  if (client === undefined) return { executors: [], tasks: [], events: [] }
+  const [executors, tasks, events] = await Promise.all([
+    client.listExecutors()
+      .then(list => (Array.isArray(list) ? list : []))
+      .catch(() => [] as readonly ExternalExecutor[]),
+    client.listTasks({ itemId })
+      .then(page => (Array.isArray(page?.tasks) ? page.tasks : []))
+      .catch(() => [] as readonly ExternalTask[]),
+    client.events({ itemId })
+      .then(page => (Array.isArray(page?.events) ? page.events : []))
+      .catch(() => [] as readonly ExternalStoredEvent[]),
+  ])
+  return { executors, tasks, events }
+}
+
 /**
  * Render the document detail page with header, body, and aside tabs.
  * @param props - translator, client, route identity, projections, and callbacks.
@@ -203,6 +250,7 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     t = defaultTranslator,
     client: providedClient,
     botsClient: providedBotsClient,
+    externalClient: providedExternalClient,
     width = 'wide',
     sessionEvents: providedSessionEvents,
     sessionId,
@@ -219,6 +267,10 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     () => providedBotsClient
       ?? (providedClient === undefined || isRemoteItemClient(providedClient) ? createDefaultBotsClient() : undefined),
   )
+  const [fallbackExternalClient, setFallbackExternalClient] = useState<MatterExternalClient | undefined>(
+    () => providedExternalClient
+      ?? (providedClient === undefined || isRemoteItemClient(providedClient) ? createDefaultExternalClient() : undefined),
+  )
   const [status, setStatus] = useState<DetailStatus>('loading')
   const [item, setItem] = useState<Item | undefined>(undefined)
   const [decisionItems, setDecisionItems] = useState<readonly Item[]>([])
@@ -226,12 +278,18 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
   const [bots, setBots] = useState<readonly Bot[]>([])
   const [runs, setRuns] = useState<readonly Run[]>([])
   const [runEvents, setRunEvents] = useState<readonly RunStoredEvent[]>([])
+  const [executors, setExecutors] = useState<readonly ExternalExecutor[]>([])
+  const [externalTasks, setExternalTasks] = useState<readonly ExternalTask[]>([])
+  const [externalEvents, setExternalEvents] = useState<readonly ExternalStoredEvent[]>([])
+  const externalEventsRef = useRef<readonly ExternalStoredEvent[]>([])
+  externalEventsRef.current = externalEvents
   const [botsFailed, setBotsFailed] = useState(false)
   const [completedCriteria, setCompletedCriteria] = useState<readonly string[]>([])
   const [reloadKey, setReloadKey] = useState(0)
   const [bodyKey, setBodyKey] = useState(0)
   const client = providedClient ?? fallbackClient
   const botsClient = providedBotsClient ?? fallbackBotsClient
+  const externalClient = providedExternalClient ?? fallbackExternalClient
 
   useEffect(() => {
     if (providedClient !== undefined) setFallbackClient(providedClient)
@@ -242,6 +300,10 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
   }, [providedBotsClient])
 
   useEffect(() => {
+    if (providedExternalClient !== undefined) setFallbackExternalClient(providedExternalClient)
+  }, [providedExternalClient])
+
+  useEffect(() => {
     if (client === undefined || itemId === undefined) {
       setStatus(itemId === undefined ? 'missing' : 'error')
       return
@@ -250,11 +312,12 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     setStatus('loading')
     const run = async (): Promise<void> => {
       try {
-        const [loaded, decisions, events, botData] = await Promise.all([
+        const [loaded, decisions, events, botData, externalData] = await Promise.all([
           client.get(itemId),
           loadDecisionItems(client),
           loadItemEvents(client, itemId),
           loadBotsBundle(botsClient, itemId),
+          loadExternalBundle(externalClient, itemId),
         ])
         if (cancelled) return
         if (loaded === undefined) {
@@ -268,6 +331,10 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
         setBots(botData.bots)
         setRuns(botData.runs)
         setRunEvents(botData.runEvents)
+        setExecutors(externalData.executors)
+        setExternalTasks(externalData.tasks)
+        setExternalEvents(externalData.events)
+        externalEventsRef.current = externalData.events
         setBotsFailed(botData.botsFailed)
         setStatus('ready')
       } catch (_error) {
@@ -277,12 +344,18 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     }
     void run()
     return () => { cancelled = true }
-  }, [botsClient, client, itemId, reloadKey])
+  }, [botsClient, client, externalClient, itemId, reloadKey])
 
   const sessionEvents = useMemo<readonly DshSessionEventLike[]>(
     () => [...(providedSessionEvents ?? EMPTY_SESSION_EVENTS), ...fetchedEvents.map(toSessionEventLike)],
     [providedSessionEvents, fetchedEvents],
   )
+
+  const externalExecution = useMemo(
+    () => toExternalExecutionViewModel(itemId ?? '', externalTasks, executors),
+    [itemId, externalTasks, executors],
+  )
+  const activeExternalTask = externalExecution.activeTask
 
   const refreshItemEvents = useCallback(async (): Promise<void> => {
     if (client === undefined || itemId === undefined) return
@@ -314,6 +387,51 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     setDecisionItems(decisions)
     setFetchedEvents(events)
   }, [client, itemId])
+
+  useEffect(() => {
+    if (activeExternalTask === undefined || externalClient === undefined || itemId === undefined) return
+    let cancelled = false
+    let finished = false
+    let timer: ReturnType<typeof setInterval> | undefined
+    const poll = async (): Promise<void> => {
+      if (cancelled || finished) return
+      try {
+        const since = externalEventsRef.current.reduce((max, event) => Math.max(max, event.seq), 0)
+        const [taskPage, eventPage] = await Promise.all([
+          externalClient.listTasks({ itemId }),
+          externalClient.events({ itemId, since }),
+        ])
+        if (cancelled) return
+        if (Array.isArray(eventPage?.events) && eventPage.events.length > 0) {
+          const known = new Set(externalEventsRef.current.map(event => event.seq))
+          const merged = [
+            ...externalEventsRef.current,
+            ...eventPage.events.filter(event => !known.has(event.seq)),
+          ]
+          externalEventsRef.current = merged
+          setExternalEvents(merged)
+        }
+        if (Array.isArray(taskPage?.tasks)) {
+          setExternalTasks(taskPage.tasks)
+          const next = toExternalExecutionViewModel(itemId, taskPage.tasks, executors)
+          if (!next.hasActiveTask) finished = true
+        }
+        if (finished && timer !== undefined) {
+          clearInterval(timer)
+          timer = undefined
+        }
+        await refreshAfterPoll()
+      } catch (_error) {
+        // Poll failures keep the last known tasks and retry on the next tick.
+      }
+    }
+    void poll()
+    timer = setInterval(() => { void poll() }, POLL_INTERVAL_MS)
+    return () => {
+      cancelled = true
+      if (timer !== undefined) clearInterval(timer)
+    }
+  }, [activeExternalTask?.taskId, executors, externalClient, itemId, refreshAfterPoll])
 
   const handleRefresh = (): void => {
     if (onRefresh !== undefined) {
@@ -474,6 +592,9 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
                 onDecisionAnswered={handleDecisionAnswered}
                 bots={bots}
                 runs={runs}
+                executors={executors}
+                externalTasks={externalTasks}
+                externalEvents={externalEvents}
                 itemEvents={fetchedEvents}
                 runEvents={runEvents}
                 {...(providedSessionEvents === undefined ? {} : { timelineSessionEvents: providedSessionEvents })}

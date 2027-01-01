@@ -3,9 +3,11 @@ import type { CapabilityDescriptor, Item, ItemView, RemoteEventFrame } from '../
 import {
   createRemoteItemClient,
   createRemoteMatterBotsClient,
+  createRemoteMatterExternalClient,
   RemoteClientError,
   type RemoteItemClient,
   type RemoteMatterBotsClient,
+  type RemoteMatterExternalClient,
 } from '../src/client/domain/index.ts'
 
 interface RecordedRequest {
@@ -703,5 +705,128 @@ describe('createRemoteMatterBotsClient', () => {
     const failure = await client.listBots().catch(error => error)
     expect(failure).toBeInstanceOf(RemoteClientError)
     expect(failure).toMatchObject({ code: 'client/transport-error' })
+  })
+})
+
+describe('createRemoteMatterExternalClient', () => {
+  const EXECUTOR = {
+    id: 'EXT-1',
+    name: '外部系统',
+    type: 'system',
+    owner: 'user:owner',
+    createdAt: 1,
+    updatedAt: 1,
+  }
+  const TASK = {
+    id: 'TASK-1',
+    itemId: 'ITM-1',
+    executorId: 'EXT-1',
+    status: 'in_progress',
+    deadlineAt: 1000,
+    lastReceiptSeq: 1,
+    evidence: [],
+    createdAt: 1,
+    updatedAt: 2,
+  }
+  const EVENT = {
+    seq: 1,
+    kind: 'external/dispatched',
+    taskId: 'TASK-1',
+    itemId: 'ITM-1',
+    executorId: 'EXT-1',
+    payload: { actor: 'user:owner', at: 1, executorId: 'EXT-1', deadlineAt: 1000 },
+  }
+
+  it('calls all four matterExternal methods with the client-request envelope', async () => {
+    const { requests, fetchImpl } = recordingFetch((request) => {
+      const body = rpcBody(request)
+      switch (body.method) {
+        case 'matterExternal/listExecutors':
+          return serverResponse(body.rpcId, { ok: true, value: [EXECUTOR] })
+        case 'matterExternal/getTask':
+          return serverResponse(body.rpcId, {
+            ok: true,
+            value: body.payload.args.taskId === 'TASK-404' ? null : TASK,
+          })
+        case 'matterExternal/listTasks':
+          return serverResponse(body.rpcId, { ok: true, value: { tasks: [TASK] } })
+        case 'matterExternal/events':
+          return serverResponse(body.rpcId, { ok: true, value: { events: [EVENT], next: 7 } })
+        default:
+          return serverResponse(body.rpcId, { ok: true, value: null })
+      }
+    })
+    const client: RemoteMatterExternalClient = createRemoteMatterExternalClient({
+      baseUrl: 'http://127.0.0.1:4321/',
+      cookie: 'sid=abc',
+      fetch: fetchImpl,
+      rpcIdPrefix: 'ext',
+    })
+
+    expect(await client.listExecutors()).toEqual([EXECUTOR])
+    expect(await client.getTask('TASK-1')).toEqual(TASK)
+    expect(await client.getTask('TASK-404')).toBeNull()
+    expect(await client.listTasks()).toEqual({ tasks: [TASK] })
+    expect(await client.listTasks({ itemId: 'ITM-1', limit: 5 })).toEqual({ tasks: [TASK] })
+    expect(await client.events()).toEqual({ events: [EVENT], next: 7 })
+    expect(await client.events({ itemId: 'ITM-1', since: 2 })).toEqual({ events: [EVENT], next: 7 })
+
+    expect(requests.map(request => request.url.replace('http://127.0.0.1:4321', ''))).toEqual([
+      '/api/matterExternal/listExecutors',
+      '/api/matterExternal/getTask',
+      '/api/matterExternal/getTask',
+      '/api/matterExternal/listTasks',
+      '/api/matterExternal/listTasks',
+      '/api/matterExternal/events',
+      '/api/matterExternal/events',
+    ])
+    expect(requests.every(request => request.init.method === 'POST')).toBe(true)
+    expect(requests[0]?.init.headers).toMatchObject({
+      'content-type': 'application/json',
+      origin: 'http://127.0.0.1:4321',
+      cookie: 'sid=abc',
+    })
+    expect(rpcBody(requests[1] ?? requests[0]).payload.args).toEqual({ taskId: 'TASK-1' })
+    expect(rpcBody(requests[3] ?? requests[0]).payload.args).toEqual({})
+    expect(rpcBody(requests[4] ?? requests[0]).payload.args.request).toEqual({ itemId: 'ITM-1', limit: 5 })
+    expect(rpcBody(requests[5] ?? requests[0]).payload.args.request).toEqual({})
+    expect(rpcBody(requests[6] ?? requests[0]).payload.args.request).toEqual({ itemId: 'ITM-1', since: 2 })
+    expect(requests.map(request => rpcBody(request).rpcId)).toEqual([
+      'ext-1', 'ext-2', 'ext-3', 'ext-4', 'ext-5', 'ext-6', 'ext-7',
+    ])
+  })
+
+  it('passes matterExternal error codes and details through RemoteClientError', async () => {
+    const captureBodies: RpcRequest[] = []
+    const fetchImpl = ((input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as RpcRequest
+      captureBodies.push(body)
+      return Promise.resolve(jsonResponse({
+        type: 'server-response',
+        rpcId: body.rpcId,
+        result: {
+          ok: false,
+          error: {
+            code: 'external/task-not-found',
+            message: 'task missing',
+            details: { taskId: 'TASK-404' },
+          },
+        },
+      }))
+    }) as typeof fetch
+    const client = createRemoteMatterExternalClient({
+      baseUrl: 'http://127.0.0.1:4321',
+      fetch: fetchImpl,
+    })
+    const failure = await client.listTasks({ itemId: 'ITM-1' }).catch(error => error)
+    expect(failure).toBeInstanceOf(RemoteClientError)
+    expect(failure).toMatchObject({
+      code: 'external/task-not-found',
+      message: 'task missing',
+      details: { taskId: 'TASK-404' },
+      rpcId: 'client-1',
+      httpStatus: 200,
+    })
+    expect(String(captureBodies[0]?.method)).toBe('matterExternal/listTasks')
   })
 })

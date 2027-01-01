@@ -7,7 +7,7 @@
   "docs/core-guidelines/README.md": 800,
   "docs/defensive-patterns/README.md": 800,
   "docs/postmortem/README.md": 700,
-  "docs/design/product-plan.md": 2400,
+  "docs/design/product-plan.md": 2450,
   "docs/design/item-kernel-spec.md": 6000,
   "docs/design/m1-kernel-plan.md": 2400,
   "docs/design/remote-contract.md": 3400,
@@ -17,8 +17,8 @@
   "docs/design/m4-bots-spec.md": 11500,
   "docs/design/m5-external-spec.md": 12300,
   "docs/design/frontend-plan.md": 1200,
-  "docs/cookbook/stage-verification.md": 1380,
+  "docs/cookbook/stage-verification.md": 1450,
   "docs/subsystems/item.md": 1800,
   "docs/subsystems/bots.md": 1200,
-  "docs/subsystems/external.md": 1500
+  "docs/subsystems/external.md": 1550
 }

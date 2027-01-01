@@ -18,6 +18,7 @@ graph LR
   _matter_item_controller --> _matter_item
   _matter_bot --> _matter_item
   _matter_ui_matter --> _matter_bot
+  _matter_ui_matter --> _matter_external
   _matter_ui_matter --> _matter_item
   _matter_external --> _matter_bot
   _matter_external --> _matter_item

@@ -36,6 +36,11 @@
 - 回调路由：`POST /api/matterExternal/callback`，exact + `auth: 'anonymous'`；五步为方法（405 + `allow: POST`）→ Bearer token（401 `missing-token` / `invalid-token`）→ body ≤ 65536 字节（413）与 JSON（400）→ 字段/绑定（400 / 403 `token-mismatch`）→ `ReceiptService.applyReceipt`（200 `{ task }`，409 `task-closed` / `transition-invalid`）；错误体 `{ code, message, details }`，响应 `cache-control: no-store`。
 - Host 插件 `matter-external-controller`（`inject ['item']`）：内存 store 与三服务、`matterExternal` Remote、`startOverdueSweeper({ intervalMs?, now?, onError? })`（默认 1000ms，`unref()`）与回调路由；`webServer` 缺失或注册失败仅告警；插件释放移除路由并停定时器；`Config` 为 `{ defaultDeadlineMs?, overdueSweepMs?, now? }`。
 
+### 客户端契约（`@matter/ui-matter`）
+
+- `contract/index.ts` 重导出 `@matter/external` 类型；`MatterExternalClient`（`listExecutors` / `getTask` / `listTasks` / `events`）走 `POST /api/matterExternal/<method>` 并复用 `RemoteClientError`；`createMockExternalClient` 含内存执行体 / 任务 / 事件与 `advanceTask`；`toExternalTaskViewModel` / `toExternalExecutionViewModel` 解析执行体名与活跃 / 最新任务。
+- `toItemTimelineViewModel` 第四源 `externalEvents` 默认空且旧三参兼容，同刻 `item → run → external → session`；`ItemTimelineEntry` 增 `taskId` / `executorId` / `receiptSeq` / `reason`；`TimelinePanel` 折叠 `external/completed` 证据，`ExecutionPanel` 在活跃外部任务时禁用 Bot 派活，`DocumentDetailPage` 并行拉取并在活跃外部任务期间 1s 轮询到终态停止。
+
 ## 语义
 
 - **状态机**：活跃态（`dispatched` / `accepted` / `in_progress`）可跳级进入 `completed` / `rejected` / `failed`，`in_progress → in_progress` 允许进度更新；终态新 `seq` 抛 `external/task-closed`，活跃态回退抛 `external/transition-invalid` 且不更新 `lastReceiptSeq`。

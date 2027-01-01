@@ -3,6 +3,40 @@
     "title": "Matter",
     "bots": {
       "title": "Bots"
+    },
+    "execution": {
+      "external_latest": "Task {taskId}"
+    },
+    "external": {
+      "status": {
+        "dispatched": "Dispatched",
+        "accepted": "Accepted",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "rejected": "Rejected",
+        "failed": "Failed",
+        "overdue": "Overdue"
+      },
+      "type": {
+        "human": "Human",
+        "robot": "Robot",
+        "system": "System"
+      },
+      "error": "External task error: {code}"
+    },
+    "timeline": {
+      "external_dispatched": "Dispatched task {taskId} to {executor}",
+      "external_accepted": "Task {taskId} accepted (receipt {seq})",
+      "external_progress": "Task {taskId} in progress (receipt {seq})",
+      "external_progress_summary": "Task {taskId} in progress (receipt {seq}): {summary}",
+      "external_completed": "Task {taskId} completed · {count} evidence",
+      "external_completed_summary": "Task {taskId} completed · {count} evidence · {summary}",
+      "external_rejected": "Task {taskId} rejected (receipt {seq})",
+      "external_rejected_summary": "Task {taskId} rejected (receipt {seq}): {summary}",
+      "external_failed": "Task {taskId} failed (receipt {seq})",
+      "external_failed_summary": "Task {taskId} failed (receipt {seq}): {summary}",
+      "external_overdue": "Task {taskId} overdue",
+      "external_escalated": "Task {taskId} escalated to decision {decisionItemId} ({reason})"
     }
   }
 }
