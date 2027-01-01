@@ -47,6 +47,7 @@
 | [`docs/design/m4-bots-spec.md`](design/m4-bots-spec.md) | M4 技术规格（Bot 实体、`assignment` 能力、派单与 Run 状态机、失败重试与升级、Timeline 回写） |
 | [`docs/design/m5-external-spec.md`](design/m5-external-spec.md) | M5 技术规格（外部执行体实体、派单与回执状态机、回调路由与 token 鉴权、证据引用、逾期升级、最小 UI 投影） |
 | [`docs/design/m6-plugins-spec.md`](design/m6-plugins-spec.md) | M6 技术规格（插件包与 DSH profile 挂摘、`member` 权限最小通路、团队 / 评论 / 通知 / 集成示例插件、内核不变性与挂摘前后对比验证） |
+| [`docs/design/m7-list-view-spec.md`](design/m7-list-view-spec.md) | M7 技术规格（v3 七态状态模型、列表视图重做与真机验收） |
 | `docs/design/frontend-plan.md` | 前端规划（客户端三层、槽位、视图分批、数据同步、约束） |
 | `docs/cookbook/stage-verification.md` | 每期真机验证步骤与证据要求 |
 | `docs/design/item-kernel-spec.md` | Item 内核 + capability 机制的技术规格 |
