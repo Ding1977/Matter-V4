@@ -1,0 +1,5 @@
+# Matter integration example plugin bundle: mount the Integrations host plugin row.
+- insert:
+    - id: matter-plugin-integration
+      name: '@matter/plugin-integration/host'
+      config: {}

@@ -1,0 +1,52 @@
+# M6 WP5 isolated host integration smoke
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+plugins: @matter/plugin-integration
+
+fake integration system: endpoint=http://127.0.0.1:<redacted-port>/issue
+
+## Bundle row (--dump-config excerpt)
+```yaml
+- id: matter-plugin-integration
+  name: '@matter/plugin-integration/host'
+  config:
+    exampleEndpoint: http://127.0.0.1:<redacted-port>/issue
+```
+PASS dumpConfigShowsPluginRowWithEndpoint :: {"status":0,"stderr":""}
+PASS hostBootAndCookie :: {"startupMs":1225,"connectStatus":302,"setCookieCount":1}
+
+## Owner creates an Item and links it to the example provider
+created item: id=ITM-1 title=Integration Smoke Item
+created link: {"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","createdAt":1798801703888,"updatedAt":1798801703888}
+PASS linkItemCreatesExampleLink :: {"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","createdAt":1798801703888,"updatedAt":1798801703888}
+
+## listLinks returns the created link
+listed links: {"links":[{"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","createdAt":1798801703888,"updatedAt":1798801703888}]}
+PASS listLinksReturnsCreatedLink :: {"links":[{"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","createdAt":1798801703888,"updatedAt":1798801703888}]}
+
+## syncLink gets state and summary from the fake external system
+synced link: {"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","state":"in-progress","summary":"Fake status for example/EXT-1","lastSyncedAt":1798801703901,"createdAt":1798801703888,"updatedAt":1798801703901}
+PASS syncLinkUpdatesStateSummaryAndTimestamps :: {"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","state":"in-progress","summary":"Fake status for example/EXT-1","lastSyncedAt":1798801703901,"createdAt":1798801703888,"updatedAt":1798801703901}
+
+## Failed sync maps integration/provider-failed and keeps link state
+failed sync result: {"code":"integration/provider-failed","message":"integration/provider-failed","details":{"linkId":"LNK-2","provider":"example","reason":"unexpected-status"}}
+PASS failedSyncMapsProviderFailedAndPreservesLink :: {"error":{"code":"integration/provider-failed","message":"integration/provider-failed","details":{"linkId":"LNK-2","provider":"example","reason":"unexpected-status"}},"storedFailing":{"id":"LNK-2","itemId":"ITM-1","provider":"example","externalId":"fail-500-1","createdAt":1798801703904,"updatedAt":1798801703904},"storedSynced":{"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","state":"in-progress","summary":"Fake status for example/EXT-1","lastSyncedAt":1798801703901,"createdAt":1798801703888,"updatedAt":1798801703901}}
+
+## Network failure maps provider-failed and keeps previously synced state
+PASS fixtureChildStopped :: {"code":0,"signal":null}
+network failure result: {"code":"integration/provider-failed","message":"integration/provider-failed","details":{"linkId":"LNK-1","provider":"example","reason":"network-error"}}
+PASS networkFailurePreservesSyncedState :: {"error":{"code":"integration/provider-failed","message":"integration/provider-failed","details":{"linkId":"LNK-1","provider":"example","reason":"network-error"}},"preserved":{"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","state":"in-progress","summary":"Fake status for example/EXT-1","lastSyncedAt":1798801703901,"createdAt":1798801703888,"updatedAt":1798801703901}}
+
+## unlinkLink returns the original record and removes the link
+unlinked link: {"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","state":"in-progress","summary":"Fake status for example/EXT-1","lastSyncedAt":1798801703901,"createdAt":1798801703888,"updatedAt":1798801703901}
+PASS unlinkReturnsOriginalRecord :: {"id":"LNK-1","itemId":"ITM-1","provider":"example","externalId":"EXT-1","url":"https://example.test/issue/1","state":"in-progress","summary":"Fake status for example/EXT-1","lastSyncedAt":1798801703901,"createdAt":1798801703888,"updatedAt":1798801703901}
+PASS listLinksAfterUnlinkRemovesLink :: {"links":[{"id":"LNK-2","itemId":"ITM-1","provider":"example","externalId":"fail-500-1","createdAt":1798801703904,"updatedAt":1798801703904}]}
+sync after unlink result: {"code":"integration/link-not-found","message":"integration/link-not-found","details":{"linkId":"LNK-1"}}
+PASS syncAfterUnlinkMapsLinkNotFound :: {"code":"integration/link-not-found","message":"integration/link-not-found","details":{"linkId":"LNK-1"}}
+
+PASS hostStopped :: {"code":0,"signal":null}
+
+PASS isolatedRootCleaned :: {"roots":["<isolated-root>"],"cleaned":[true]}
+
+M6 WP5 smoke summary: 13/13 checks passed, ok=true
+redaction scan: {"bearer":false,"cookie":false,"token":false,"port":false} leakFree=true
