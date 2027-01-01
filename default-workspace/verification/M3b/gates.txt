@@ -1,0 +1,7 @@
+M3b WP4 门禁验证（2027-01-01）
+
+pnpm run build:client → OK（@matter/ui-matter → lib/client.js，7,949,306 bytes，24 stylesheet(s)）
+pnpm --filter @matter/ui-matter typecheck → OK
+pnpm exec vitest run packages/client/ui-matter/tests → OK（31 files / 262 tests 通过，含新增地图滚轮可取消、卡片时间戳格式化与阻塞摘要本地化断言）
+node default-workspace/verification/M3b/run-m3b.mjs → OK（57/57 检查通过，退出码 0；GIF 3,683,930 字节 / 23.3s / 233 帧）
+pnpm run check-all → OK（exit 0；所有 lane 通过，含 package-coverage；临时移开未跟踪 docs/plans/frontend-generation-lab.md 后运行，移回后 sha256 一致：1d60642a5985408585fbc099a2ca645e376859fbff35426da5a98d3eba5c9965）

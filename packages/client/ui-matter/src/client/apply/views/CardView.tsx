@@ -70,8 +70,9 @@ export function CardView({
     () => toCardViewModel(items, descriptors, {
       properties: viewState.properties,
       ...(viewState.groupBy === 'none' ? {} : { groupBy: viewState.groupBy }),
+      formatBlockedSummary: (blocked, blocking) => t('card.blocked_summary', { blocked, blocking }),
     }),
-    [items, descriptors, viewState.properties, viewState.groupBy],
+    [items, descriptors, viewState.properties, viewState.groupBy, t],
   )
 
   if (status === 'loading') {

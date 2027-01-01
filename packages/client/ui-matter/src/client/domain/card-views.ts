@@ -63,6 +63,8 @@ export interface CardViewModelOptions {
   readonly groupBy?: ViewGroupBy
   /** Include empty status or descriptor enum groups when grouping. */
   readonly includeEmptyGroups?: boolean
+  /** Formatter for the `dependency.blockedBy` summary; defaults to an English fallback. */
+  readonly formatBlockedSummary?: (blocked: number, blocking: number) => string
 }
 
 /** Projected cards and optional groups. */
@@ -73,11 +75,28 @@ export interface CardViewModel {
   readonly groups?: readonly CardGroup[]
 }
 
-function cardFieldValue(item: Item, path: string, graph: DependencyGraph): string {
+function formatCardTimestamp(value: unknown): string {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0')
+  const day = String(date.getUTCDate()).padStart(2, '0')
+  return `${month}-${day}`
+}
+
+function cardFieldValue(
+  item: Item,
+  path: string,
+  graph: DependencyGraph,
+  formatBlockedSummary: (blocked: number, blocking: number) => string,
+): string {
+  if (path === 'updatedAt' || path === 'createdAt') {
+    return formatCardTimestamp(readItemField(item, path))
+  }
   if (path === 'dependency.blockedBy') {
     const blocked = graph.blockedBy[item.id].length
     const blocking = graph.blocking[item.id].length
-    return `blocked by ${String(blocked)} · blocks ${String(blocking)}`
+    return formatBlockedSummary(blocked, blocking)
   }
   if (path === 'schedule.start') {
     const start = formatFieldValue(readItemField(item, 'schedule.start'))
@@ -118,6 +137,8 @@ export function toCardViewModel(
     .filter(column => column.path !== 'title' && column.path !== 'status')
     .slice(0, MAX_CARD_FIELDS)
   const graph = buildDependencyGraph(items)
+  const formatBlockedSummary = options.formatBlockedSummary
+    ?? ((blocked: number, blocking: number) => `blocked by ${String(blocked)} · blocks ${String(blocking)}`)
   const cards: CardItemViewModel[] = items.map(item => ({
     id: item.id,
     title: item.title,
@@ -125,7 +146,7 @@ export function toCardViewModel(
     fields: columns.map(column => ({
       path: column.path,
       label: column.label,
-      value: cardFieldValue(item, column.path, graph),
+      value: cardFieldValue(item, column.path, graph, formatBlockedSummary),
     })),
   }))
   const groupBy = options.groupBy

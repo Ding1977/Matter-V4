@@ -147,6 +147,27 @@ describe('toCardViewModel fields', () => {
     expect(view.cards[3]?.fields.map(field => field.value)).toEqual(['', '', '', 'blocked by 0 · blocks 0', ''])
   })
 
+  it('formats updatedAt and createdAt timestamps as UTC short dates', () => {
+    const view = toCardViewModel(items.slice(0, 1), descriptors, {
+      properties: ['title', 'status', 'updatedAt', 'createdAt'],
+    })
+    expect(view.cards[0]?.fields).toEqual([
+      { path: 'updatedAt', label: 'updatedAt', value: '01-01' },
+      { path: 'createdAt', label: 'createdAt', value: '01-01' },
+    ])
+    const malformed = [
+      { ...items[0], updatedAt: 'bad' } as unknown as Item,
+      { ...items[0], updatedAt: Number.POSITIVE_INFINITY } as Item,
+      { ...items[0], updatedAt: 1e20 } as Item,
+    ]
+    for (const item of malformed) {
+      const projected = toCardViewModel([item], descriptors, {
+        properties: ['title', 'status', 'updatedAt'],
+      })
+      expect(projected.cards[0]?.fields).toEqual([{ path: 'updatedAt', label: 'updatedAt', value: '' }])
+    }
+  })
+
   it('uses available columns when properties are omitted and labels unknown paths raw', () => {
     const view = toCardViewModel(items, descriptors)
     expect(view.cards[0]?.fields.map(field => field.path)).toEqual([

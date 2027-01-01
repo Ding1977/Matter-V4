@@ -2,7 +2,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createTranslator, en } from '../src/client/apply/locale.ts'
+import { createTranslator, en, zh } from '../src/client/apply/locale.ts'
 import { CardView } from '../src/client/apply/views/CardView.tsx'
 import { createDefaultViewState } from '../src/client/domain/index.ts'
 import type { MatterViewState } from '../src/client/contract/index.ts'
@@ -77,6 +77,25 @@ describe('CardView', () => {
     expect(card?.textContent).toContain(en['status.in_progress'])
     await click(container.querySelector('[data-matter-card="ITM-11"]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-11')
+    await mounted.unmount()
+  })
+
+  it('localizes the dependency summary through the active translator', async () => {
+    const mounted = await mount(createElement(CardView, {
+      items: TEST_M3B_ITEMS,
+      descriptors: TEST_M3B_CAPABILITIES,
+      viewState: stateWith({
+        groupBy: 'none',
+        properties: ['title', 'status', 'dependency.blockedBy'],
+      }),
+      onOpenItem: vi.fn(),
+      t: createTranslator(zh),
+    }))
+    const { container } = mounted
+    const card = container.querySelector('[data-matter-card="ITM-12"]')
+    expect(card?.textContent).toContain(zh['field.dependency.blockedBy'])
+    expect(card?.textContent).toContain('被 1 项 · 阻塞 2 项')
+    expect(card?.textContent).not.toContain('blocked by')
     await mounted.unmount()
   })
 

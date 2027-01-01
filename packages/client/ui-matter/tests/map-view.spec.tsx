@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement } from 'react'
+import { act, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createTranslator, en } from '../src/client/apply/locale.ts'
@@ -92,6 +92,32 @@ describe('MapView', () => {
     expect(Number(container.querySelector('[data-map-canvas]')?.getAttribute('data-map-zoom')))
       .toBeCloseTo(initialZoom, 1)
     expect(container.querySelector('[data-map-canvas]')?.getAttribute('data-map-center')).toBe(initialCenter)
+    await mounted.unmount()
+  })
+
+  it('zooms on a cancelable native wheel event without a passive listener', async () => {
+    const mounted = await mount(createElement(MapView, {
+      items: TEST_M3B_ITEMS,
+      onOpenItem: vi.fn(),
+      t,
+    }))
+    const { container } = mounted
+    const canvas = container.querySelector('[data-map-canvas]') as HTMLElement
+    const before = Number(canvas.getAttribute('data-map-zoom'))
+    let notCanceled = true
+    await act(async () => {
+      const event = new WheelEvent('wheel', {
+        deltaY: 120,
+        clientX: 400,
+        clientY: 240,
+        bubbles: true,
+        cancelable: true,
+      })
+      notCanceled = canvas.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+    })
+    expect(notCanceled).toBe(false)
+    expect(Number(canvas.getAttribute('data-map-zoom'))).toBeLessThan(before)
     await mounted.unmount()
   })
 

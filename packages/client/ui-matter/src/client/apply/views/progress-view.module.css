@@ -181,24 +181,6 @@
   font-weight: 500;
 }
 
-.todayPill {
-  position: absolute;
-  top: 2px;
-  z-index: 3;
-  height: 16px;
-  padding: 0 6px;
-  border-radius: 999px;
-  corner-shape: round;
-  background: var(--dsw-alias-state-business-primary);
-  color: var(--dsw-alias-label-primary-foreground);
-  font-size: 10px;
-  line-height: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
 .body {
   position: relative;
   display: flex;
