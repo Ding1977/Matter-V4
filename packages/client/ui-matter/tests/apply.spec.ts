@@ -172,7 +172,7 @@ describe('matter client plugin apply', () => {
   })
 
   it('renders the views through the bundled dictionary', () => {
-    expect(renderToStaticMarkup(createElement(MatterMainPage))).toContain(en['panel.description'])
+    expect(renderToStaticMarkup(createElement(MatterMainPage))).toContain(en['toolbar.create'])
     expect(renderToStaticMarkup(createElement(BotsPanel))).toContain(en['bots.title'])
     expect(renderToStaticMarkup(createElement(DocumentDetailPage))).toContain(en['state.loading'])
     expect(renderToStaticMarkup(createElement(EvidencePanel))).toContain(en['evidence.empty'])

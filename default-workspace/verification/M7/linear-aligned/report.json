@@ -1,0 +1,2343 @@
+{
+  "startedAt": "2027-01-01T21:54:29.292Z",
+  "url": "http://127.0.0.1:55481/?token=<redacted>",
+  "checks": [
+    {
+      "name": "header title 14/500/20",
+      "ok": true,
+      "detail": {
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "rgb(15, 17, 21)",
+        "radius": "0px",
+        "fontSize": "14px",
+        "fontWeight": "500",
+        "lineHeight": "20px",
+        "padding": "0px",
+        "minHeight": "auto"
+      }
+    },
+    {
+      "name": "subtitle removed",
+      "ok": true
+    },
+    {
+      "name": "create button in title row",
+      "ok": true,
+      "detail": {
+        "create": {
+          "x": 1258,
+          "y": 16,
+          "w": 82,
+          "h": 28,
+          "right": 1340,
+          "bottom": 44
+        },
+        "row": {
+          "x": 379.984375,
+          "y": 0,
+          "w": 960.015625,
+          "h": 44,
+          "right": 1340,
+          "bottom": 44
+        }
+      }
+    },
+    {
+      "name": "seven pill tabs, active 26px radius 999",
+      "ok": true,
+      "detail": {
+        "count": 7,
+        "activeStyle": {
+          "bg": "rgba(38, 49, 72, 0.1)",
+          "color": "rgb(15, 17, 21)",
+          "radius": "999px",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "lineHeight": "18px",
+          "padding": "0px 10px",
+          "minHeight": "auto"
+        },
+        "activeRect": {
+          "x": 379.984375,
+          "y": 47,
+          "w": 46,
+          "h": 26,
+          "right": 425.984375,
+          "bottom": 73
+        },
+        "rect": {
+          "x": 379.984375,
+          "y": 47,
+          "w": 834.015625,
+          "h": 26,
+          "right": 1214,
+          "bottom": 73
+        }
+      }
+    },
+    {
+      "name": "toolbar has 4 icon buttons 28x28 and no count",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "x": 1222,
+          "y": 46,
+          "w": 118,
+          "h": 28,
+          "right": 1340,
+          "bottom": 74
+        },
+        "text": "",
+        "iconCount": 4,
+        "iconRects": [
+          {
+            "x": 1222,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1250,
+            "bottom": 74
+          },
+          {
+            "x": 1252,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1280,
+            "bottom": 74
+          },
+          {
+            "x": 1282,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1310,
+            "bottom": 74
+          },
+          {
+            "x": 1312,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1340,
+            "bottom": 74
+          }
+        ]
+      }
+    },
+    {
+      "name": "tabs and toolbar share one row",
+      "ok": true,
+      "detail": {
+        "tabs": {
+          "x": 379.984375,
+          "y": 47,
+          "w": 834.015625,
+          "h": 26,
+          "right": 1214,
+          "bottom": 73
+        },
+        "toolbar": {
+          "x": 1222,
+          "y": 46,
+          "w": 118,
+          "h": 28,
+          "right": 1340,
+          "bottom": 74
+        }
+      }
+    },
+    {
+      "name": "group bar 30px radius 6 tinted",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "x": 371.984375,
+          "y": 82,
+          "w": 976.015625,
+          "h": 30,
+          "right": 1348,
+          "bottom": 112
+        },
+        "style": {
+          "bg": "rgba(38, 49, 72, 0.06)",
+          "color": "rgb(15, 17, 21)",
+          "radius": "6px",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "padding": "3px 8px",
+          "minHeight": "30px"
+        },
+        "caretRect": {
+          "x": 379.984375,
+          "y": 89,
+          "w": 28,
+          "h": 16,
+          "right": 407.984375,
+          "bottom": 105
+        },
+        "statusRect": {
+          "x": 379.984375,
+          "y": 116,
+          "w": 28,
+          "h": 28,
+          "right": 407.984375,
+          "bottom": 144
+        },
+        "plusRect": {
+          "x": 1316,
+          "y": 85,
+          "w": 24,
+          "h": 24,
+          "right": 1340,
+          "bottom": 109
+        },
+        "iconRect": {
+          "x": 415.984375,
+          "y": 89,
+          "w": 16,
+          "h": 16,
+          "right": 431.984375,
+          "bottom": 105
+        }
+      }
+    },
+    {
+      "name": "group caret centered on row status glyph",
+      "ok": true,
+      "detail": {
+        "caret": {
+          "x": 379.984375,
+          "y": 89,
+          "w": 28,
+          "h": 16,
+          "right": 407.984375,
+          "bottom": 105
+        },
+        "status": {
+          "x": 379.984375,
+          "y": 116,
+          "w": 28,
+          "h": 28,
+          "right": 407.984375,
+          "bottom": 144
+        }
+      }
+    },
+    {
+      "name": "group plus inside bar",
+      "ok": true,
+      "detail": {
+        "plus": {
+          "x": 1316,
+          "y": 85,
+          "w": 24,
+          "h": 24,
+          "right": 1340,
+          "bottom": 109
+        },
+        "bar": {
+          "x": 371.984375,
+          "y": 82,
+          "w": 976.015625,
+          "h": 30,
+          "right": 1348,
+          "bottom": 112
+        }
+      }
+    },
+    {
+      "name": "group count has no parentheses",
+      "ok": true,
+      "detail": "待排期1ITM-12预算与供应商比价BOT-201-15 – 01-2201-01"
+    },
+    {
+      "name": "row height 36px radius 6",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "x": 371.984375,
+          "y": 112,
+          "w": 976.015625,
+          "h": 36,
+          "right": 1348,
+          "bottom": 148
+        },
+        "style": {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(15, 17, 21)",
+          "radius": "6px",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "padding": "0px 8px",
+          "minHeight": "36px"
+        },
+        "hit": {
+          "x": 415.984375,
+          "y": 112,
+          "w": 924.015625,
+          "h": 36,
+          "right": 1340,
+          "bottom": 148
+        },
+        "statusRect": {
+          "x": 379.984375,
+          "y": 116,
+          "w": 28,
+          "h": 28,
+          "right": 407.984375,
+          "bottom": 144
+        }
+      }
+    },
+    {
+      "name": "fixed property column widths",
+      "ok": true,
+      "detail": {
+        "assignee": 56,
+        "schedule": 96,
+        "progress": 32,
+        "updatedAt": 36,
+        "createdAt": null
+      }
+    },
+    {
+      "name": "updatedAt column right edges aligned across rows",
+      "ok": true,
+      "detail": [
+        1340
+      ]
+    },
+    {
+      "name": "assignee column right edges aligned across rows",
+      "ok": true,
+      "detail": [
+        1152
+      ]
+    },
+    {
+      "name": "dates show MM-DD with locale tooltip",
+      "ok": true,
+      "detail": {
+        "ITM-1": {
+          "assignee": "",
+          "schedule": "12-28 – 01-31",
+          "progress": "2/12",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        },
+        "ITM-12": {
+          "assignee": "BOT-2",
+          "schedule": "01-15 – 01-22",
+          "progress": "",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        },
+        "ITM-6": {
+          "assignee": "",
+          "schedule": "01-02 – 01-09",
+          "progress": "",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        }
+      }
+    },
+    {
+      "name": "row values map to columns",
+      "ok": true,
+      "detail": {
+        "ITM-1": {
+          "assignee": "",
+          "schedule": "12-28 – 01-31",
+          "progress": "2/12",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        },
+        "ITM-12": {
+          "assignee": "BOT-2",
+          "schedule": "01-15 – 01-22",
+          "progress": "",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        },
+        "ITM-6": {
+          "assignee": "",
+          "schedule": "01-02 – 01-09",
+          "progress": "",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        }
+      }
+    },
+    {
+      "name": "createdAt hidden by default",
+      "ok": true
+    },
+    {
+      "name": "list root same width as header",
+      "ok": true,
+      "detail": {
+        "header": {
+          "x": 333.59375,
+          "y": 0,
+          "w": 1052.796875,
+          "h": 82,
+          "right": 1386.390625,
+          "bottom": 82
+        },
+        "list": {
+          "x": 333.59375,
+          "y": 82,
+          "w": 1052.796875,
+          "h": 774,
+          "right": 1386.390625,
+          "bottom": 856
+        }
+      }
+    },
+    {
+      "name": "row status slot aligns with header content left and group caret",
+      "ok": true,
+      "detail": {
+        "status": {
+          "x": 379.984375,
+          "y": 116,
+          "w": 28,
+          "h": 28,
+          "right": 407.984375,
+          "bottom": 144
+        },
+        "caret": {
+          "x": 379.984375,
+          "y": 89,
+          "w": 28,
+          "h": 16,
+          "right": 407.984375,
+          "bottom": 105
+        },
+        "title": {
+          "x": 379.984375,
+          "y": 20,
+          "w": 43.6875,
+          "h": 20,
+          "right": 423.671875,
+          "bottom": 40
+        }
+      }
+    },
+    {
+      "name": "group icon aligns with row id start",
+      "ok": true,
+      "detail": {
+        "icon": {
+          "x": 415.984375,
+          "y": 89,
+          "w": 16,
+          "h": 16,
+          "right": 431.984375,
+          "bottom": 105
+        },
+        "id": {
+          "x": 415.984375,
+          "y": 121,
+          "w": 56,
+          "h": 18,
+          "right": 471.984375,
+          "bottom": 139
+        }
+      }
+    },
+    {
+      "name": "row content right aligns with header content right",
+      "ok": true,
+      "detail": {
+        "createRight": 1340,
+        "headerRight": 1340,
+        "cellRight": 1340
+      }
+    },
+    {
+      "name": "group bar extends 8px around header content",
+      "ok": true,
+      "detail": {
+        "bar": {
+          "x": 371.984375,
+          "y": 82,
+          "w": 976.015625,
+          "h": 30,
+          "right": 1348,
+          "bottom": 112
+        },
+        "title": {
+          "x": 379.984375,
+          "y": 20,
+          "w": 43.6875,
+          "h": 20,
+          "right": 423.671875,
+          "bottom": 40
+        },
+        "headerRight": 1340
+      }
+    },
+    {
+      "name": "display panel has List/Board tabs",
+      "ok": true,
+      "detail": [
+        {
+          "key": "list",
+          "selected": "true",
+          "disabled": null,
+          "h": 26
+        },
+        {
+          "key": "board",
+          "selected": "false",
+          "disabled": "true",
+          "h": 26
+        }
+      ]
+    },
+    {
+      "name": "display panel labels include Linear sections",
+      "ok": true,
+      "detail": [
+        "分组",
+        "排序",
+        "显示空分组",
+        "列表选项",
+        "紧凑模式",
+        "显示属性"
+      ]
+    },
+    {
+      "name": "display property chips are 2-column grid 26px radius 6",
+      "ok": true,
+      "detail": {
+        "h": "26px",
+        "radius": "6px",
+        "gridCols": "157px 157px"
+      }
+    },
+    {
+      "name": "filter panel Add filter input + attribute list",
+      "ok": true,
+      "detail": {
+        "panel": {
+          "x": 936,
+          "y": 80,
+          "w": 344,
+          "h": 869
+        },
+        "addText": "添加筛选…",
+        "addH": 30,
+        "fields": [
+          {
+            "path": "title",
+            "text": "标题",
+            "h": 28,
+            "y": 186,
+            "rowCenterY": 200,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 200,
+            "labelX": 978,
+            "labelCenterY": 200,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "status",
+            "text": "状态",
+            "h": 28,
+            "y": 215,
+            "rowCenterY": 229,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 229,
+            "labelX": 978,
+            "labelCenterY": 229,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": true
+          },
+          {
+            "path": "id",
+            "text": "编号",
+            "h": 28,
+            "y": 244,
+            "rowCenterY": 258,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 258,
+            "labelX": 978,
+            "labelCenterY": 258,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "cycle.start",
+            "text": "Cycle · start",
+            "h": 28,
+            "y": 273,
+            "rowCenterY": 287,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 287,
+            "labelX": 978,
+            "labelCenterY": 287,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "cycle.end",
+            "text": "Cycle · end",
+            "h": 28,
+            "y": 302,
+            "rowCenterY": 316,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 316,
+            "labelX": 978,
+            "labelCenterY": 316,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "phase.name",
+            "text": "Phase · name",
+            "h": 28,
+            "y": 331,
+            "rowCenterY": 345,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 345,
+            "labelX": 978,
+            "labelCenterY": 345,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "phase.start",
+            "text": "Phase · start",
+            "h": 28,
+            "y": 360,
+            "rowCenterY": 374,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 374,
+            "labelX": 978,
+            "labelCenterY": 374,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "phase.end",
+            "text": "Phase · end",
+            "h": 28,
+            "y": 389,
+            "rowCenterY": 403,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 403,
+            "labelX": 978,
+            "labelCenterY": 403,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "milestone.title",
+            "text": "Milestone · title",
+            "h": 28,
+            "y": 418,
+            "rowCenterY": 432,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 432,
+            "labelX": 978,
+            "labelCenterY": 432,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "milestone.targetDate",
+            "text": "Milestone · targetDate",
+            "h": 28,
+            "y": 447,
+            "rowCenterY": 461,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 461,
+            "labelX": 978,
+            "labelCenterY": 461,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "acceptance.criteria",
+            "text": "Acceptance · criteria",
+            "h": 28,
+            "y": 476,
+            "rowCenterY": 490,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 490,
+            "labelX": 978,
+            "labelCenterY": 490,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "decision.kind",
+            "text": "决策 · kind",
+            "h": 28,
+            "y": 505,
+            "rowCenterY": 519,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 519,
+            "labelX": 978,
+            "labelCenterY": 519,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "decision.state",
+            "text": "决策 · state",
+            "h": 28,
+            "y": 534,
+            "rowCenterY": 548,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 548,
+            "labelX": 978,
+            "labelCenterY": 548,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "decision.prompt",
+            "text": "决策 · prompt",
+            "h": 28,
+            "y": 563,
+            "rowCenterY": 577,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 577,
+            "labelX": 978,
+            "labelCenterY": 577,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "decision.options",
+            "text": "决策 · options",
+            "h": 28,
+            "y": 592,
+            "rowCenterY": 606,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 606,
+            "labelX": 978,
+            "labelCenterY": 606,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "decision.recommended",
+            "text": "决策 · recommended",
+            "h": 28,
+            "y": 621,
+            "rowCenterY": 635,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 635,
+            "labelX": 978,
+            "labelCenterY": 635,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "decision.answer",
+            "text": "决策 · answer",
+            "h": 28,
+            "y": 650,
+            "rowCenterY": 664,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 664,
+            "labelX": 978,
+            "labelCenterY": 664,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "decision.sessionId",
+            "text": "决策 · sessionId",
+            "h": 28,
+            "y": 679,
+            "rowCenterY": 693,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 693,
+            "labelX": 978,
+            "labelCenterY": 693,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "document.blocks",
+            "text": "文档 · blocks",
+            "h": 28,
+            "y": 708,
+            "rowCenterY": 722,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 722,
+            "labelX": 978,
+            "labelCenterY": 722,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "dependency.blockedBy",
+            "text": "依赖关系 · blockedBy",
+            "h": 28,
+            "y": 737,
+            "rowCenterY": 751,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 751,
+            "labelX": 978,
+            "labelCenterY": 751,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "geo.lat",
+            "text": "位置 · lat",
+            "h": 28,
+            "y": 766,
+            "rowCenterY": 780,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 780,
+            "labelX": 978,
+            "labelCenterY": 780,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "geo.lng",
+            "text": "位置 · lng",
+            "h": 28,
+            "y": 795,
+            "rowCenterY": 809,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 809,
+            "labelX": 978,
+            "labelCenterY": 809,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "geo.label",
+            "text": "位置 · label",
+            "h": 28,
+            "y": 824,
+            "rowCenterY": 838,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 838,
+            "labelX": 978,
+            "labelCenterY": 838,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "schedule.start",
+            "text": "排期 · start",
+            "h": 28,
+            "y": 853,
+            "rowCenterY": 867,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 867,
+            "labelX": 978,
+            "labelCenterY": 867,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "schedule.end",
+            "text": "排期 · end",
+            "h": 28,
+            "y": 882,
+            "rowCenterY": 896,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 896,
+            "labelX": 978,
+            "labelCenterY": 896,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "assignment.assignee",
+            "text": "指派 · assignee",
+            "h": 28,
+            "y": 911,
+            "rowCenterY": 925,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 925,
+            "labelX": 978,
+            "labelCenterY": 925,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          }
+        ],
+        "fieldCount": 26
+      }
+    },
+    {
+      "name": "filter attribute rows share height 28 and aligned icon/text slots",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          28
+        ],
+        "iconXs": [
+          954
+        ],
+        "labelXs": [
+          978
+        ],
+        "rows": [
+          {
+            "path": "title",
+            "text": "标题",
+            "h": 28,
+            "y": 186,
+            "rowCenterY": 200,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 200,
+            "labelX": 978,
+            "labelCenterY": 200,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "status",
+            "text": "状态",
+            "h": 28,
+            "y": 215,
+            "rowCenterY": 229,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 229,
+            "labelX": 978,
+            "labelCenterY": 229,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": true
+          },
+          {
+            "path": "id",
+            "text": "编号",
+            "h": 28,
+            "y": 244,
+            "rowCenterY": 258,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 258,
+            "labelX": 978,
+            "labelCenterY": 258,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          },
+          {
+            "path": "cycle.start",
+            "text": "Cycle · start",
+            "h": 28,
+            "y": 273,
+            "rowCenterY": 287,
+            "iconX": 954,
+            "iconW": 16,
+            "iconH": 16,
+            "iconCenterY": 287,
+            "labelX": 978,
+            "labelCenterY": 287,
+            "svgW": 14,
+            "svgH": 14,
+            "hasStatusGlyph": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "status attribute row uses StatusGlyph at 14px",
+      "ok": true,
+      "detail": {
+        "path": "status",
+        "text": "状态",
+        "h": 28,
+        "y": 215,
+        "rowCenterY": 229,
+        "iconX": 954,
+        "iconW": 16,
+        "iconH": 16,
+        "iconCenterY": 229,
+        "labelX": 978,
+        "labelCenterY": 229,
+        "svgW": 14,
+        "svgH": 14,
+        "hasStatusGlyph": true
+      }
+    },
+    {
+      "name": "compact row height 30px",
+      "ok": true,
+      "detail": {
+        "x": 371.984375,
+        "y": 178,
+        "width": 976.015625,
+        "height": 30
+      }
+    },
+    {
+      "name": "390px no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "docScrollW": 390,
+        "rootClientW": 390,
+        "rootScrollW": 390,
+        "listScrollW": 390,
+        "listClientW": 390,
+        "row": {
+          "x": 12,
+          "y": 156,
+          "w": 366,
+          "h": 42.296875,
+          "right": 378
+        },
+        "bodyScrollW": 390
+      }
+    },
+    {
+      "name": "dark theme tokens active",
+      "ok": true,
+      "detail": {
+        "bodyAttrs": [
+          [
+            "data-ds-dark-theme",
+            ""
+          ],
+          [
+            "style",
+            "--dsh-content-font-size: 14px; --dsh-code-font-size: 11px; --dsh-terminal-font-size: 13px;"
+          ]
+        ],
+        "bg": "rgb(21, 21, 23)",
+        "labelPrimary": "#f9fafb",
+        "hoverBg": "#ffffff14"
+      }
+    },
+    {
+      "name": "status menu shows current and legal targets",
+      "ok": true,
+      "detail": {
+        "current": "true",
+        "targets": [
+          "todo",
+          "backlog",
+          "in_progress",
+          "canceled",
+          "duplicate"
+        ]
+      }
+    },
+    {
+      "name": "inline status moves row and updates counts",
+      "ok": true,
+      "detail": {
+        "countTodoBefore": 5,
+        "countInProgressBefore": 3
+      }
+    },
+    {
+      "name": "inline title edit saves",
+      "ok": true,
+      "detail": "ITM-7消防验收（复核）01-05 – 01-1201-01"
+    },
+    {
+      "name": "create item appears selected in todo",
+      "ok": true,
+      "detail": {
+        "count": 15,
+        "todo": 6
+      }
+    },
+    {
+      "name": "collapse hides group rows",
+      "ok": true
+    },
+    {
+      "name": "collapse persists across reload",
+      "ok": true,
+      "detail": {
+        "rows": 12
+      }
+    },
+    {
+      "name": "expand restores group rows",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "display changes update storage",
+      "ok": true,
+      "detail": {
+        "view": "list",
+        "groupBy": "status",
+        "sort": {
+          "path": "title",
+          "dir": "asc"
+        },
+        "filter": {
+          "logic": "and",
+          "conditions": []
+        },
+        "query": "",
+        "properties": [
+          "title",
+          "status",
+          "id",
+          "updatedAt"
+        ],
+        "listProperties": [
+          "assignee",
+          "schedule",
+          "progress",
+          "updatedAt",
+          "createdAt"
+        ],
+        "showEmptyGroups": false,
+        "collapsedGroups": [],
+        "compact": true
+      }
+    },
+    {
+      "name": "createdAt column appears immediately",
+      "ok": true,
+      "detail": {
+        "createdText": "01-01",
+        "createdTitle": "创建于 01-01"
+      }
+    },
+    {
+      "name": "display options persist after reload",
+      "ok": true,
+      "detail": {
+        "density": "compact",
+        "height": 30,
+        "createdAt": "01-01",
+        "stored": {
+          "view": "list",
+          "groupBy": "status",
+          "sort": {
+            "path": "title",
+            "dir": "asc"
+          },
+          "filter": {
+            "logic": "and",
+            "conditions": []
+          },
+          "query": "",
+          "properties": [
+            "title",
+            "status",
+            "id",
+            "updatedAt"
+          ],
+          "listProperties": [
+            "assignee",
+            "schedule",
+            "progress",
+            "updatedAt",
+            "createdAt"
+          ],
+          "showEmptyGroups": false,
+          "collapsedGroups": [],
+          "compact": true
+        }
+      }
+    },
+    {
+      "name": "display reset restores defaults",
+      "ok": true,
+      "detail": {
+        "density": "normal",
+        "height": 36,
+        "createdAtCount": 0
+      }
+    },
+    {
+      "name": "search filters rows live",
+      "ok": true,
+      "detail": [
+        "ITM-10",
+        "ITM-3"
+      ]
+    },
+    {
+      "name": "search Escape clears and restores rows",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "name": "filtered empty state shows title and clear action",
+      "ok": true,
+      "detail": "没有匹配的条目请调整搜索或清除筛选条件。清除筛选"
+    },
+    {
+      "name": "clear filter restores rows",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "name": "filter attribute quick-add adds condition and filters",
+      "ok": true,
+      "detail": {
+        "rows": 1,
+        "label": "筛选 · 1"
+      }
+    },
+    {
+      "name": "filter value select updates rows",
+      "ok": true,
+      "detail": 6
+    },
+    {
+      "name": "status value menu uses StatusGlyph for all seven statuses",
+      "ok": true,
+      "detail": [
+        {
+          "text": "选择选项",
+          "glyph": null
+        },
+        {
+          "text": "待排期",
+          "glyph": "backlog"
+        },
+        {
+          "text": "待办",
+          "glyph": "todo"
+        },
+        {
+          "text": "进行中",
+          "glyph": "in_progress"
+        },
+        {
+          "text": "评审中",
+          "glyph": "in_review"
+        },
+        {
+          "text": "已完成",
+          "glyph": "done"
+        },
+        {
+          "text": "已取消",
+          "glyph": "canceled"
+        },
+        {
+          "text": "重复",
+          "glyph": "duplicate"
+        }
+      ]
+    },
+    {
+      "name": "condition field/operator/value are ghost selects",
+      "ok": true,
+      "detail": {
+        "selects": [
+          {
+            "label": "字段",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderTop": "0px",
+            "borderColor": "rgb(97, 102, 107)",
+            "h": 28,
+            "hasStatusGlyph": true
+          },
+          {
+            "label": "操作",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderTop": "0px",
+            "borderColor": "rgb(97, 102, 107)",
+            "h": 28,
+            "hasStatusGlyph": false
+          },
+          {
+            "label": "值",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderTop": "0px",
+            "borderColor": "rgb(97, 102, 107)",
+            "h": 28,
+            "hasStatusGlyph": true
+          }
+        ],
+        "rowH": 28,
+        "fieldIconW": 16
+      }
+    },
+    {
+      "name": "filter clear restores all rows",
+      "ok": true,
+      "detail": 15
+    },
+    {
+      "name": "text condition selects and input are ghost controls",
+      "ok": true,
+      "detail": {
+        "selects": [
+          {
+            "label": "字段",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderTop": "0px",
+            "h": 28
+          },
+          {
+            "label": "操作",
+            "bg": "rgba(0, 0, 0, 0)",
+            "borderTop": "0px",
+            "h": 28
+          }
+        ],
+        "inputBg": "rgba(0, 0, 0, 0)",
+        "inputBorder": "1px",
+        "inputH": 28
+      }
+    },
+    {
+      "name": "filter text condition filters rows",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "refresh keeps rows and clears busy",
+      "ok": true,
+      "detail": {
+        "beforeRefreshRows": 15,
+        "after": 15
+      }
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no failed requests",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no external requests",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "measurements": {
+    "display": {
+      "panel": {
+        "x": 966,
+        "y": 80,
+        "w": 344,
+        "h": 420,
+        "right": 1310
+      },
+      "tabs": [
+        {
+          "key": "list",
+          "selected": "true",
+          "disabled": null,
+          "h": 26
+        },
+        {
+          "key": "board",
+          "selected": "false",
+          "disabled": "true",
+          "h": 26
+        }
+      ],
+      "chips": [
+        {
+          "id": "assignee",
+          "pressed": "true",
+          "text": "负责人"
+        },
+        {
+          "id": "schedule",
+          "pressed": "true",
+          "text": "排期"
+        },
+        {
+          "id": "progress",
+          "pressed": "true",
+          "text": "进度"
+        },
+        {
+          "id": "updatedAt",
+          "pressed": "true",
+          "text": "更新时间"
+        },
+        {
+          "id": "createdAt",
+          "pressed": "false",
+          "text": "创建时间"
+        }
+      ],
+      "chipStyle": {
+        "h": "26px",
+        "radius": "6px",
+        "gridCols": "157px 157px"
+      },
+      "labels": [
+        "分组",
+        "排序",
+        "显示空分组",
+        "列表选项",
+        "紧凑模式",
+        "显示属性"
+      ],
+      "rows": []
+    },
+    "filter": {
+      "panel": {
+        "x": 936,
+        "y": 80,
+        "w": 344,
+        "h": 869
+      },
+      "addText": "添加筛选…",
+      "addH": 30,
+      "fields": [
+        {
+          "path": "title",
+          "text": "标题",
+          "h": 28,
+          "y": 186,
+          "rowCenterY": 200,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 200,
+          "labelX": 978,
+          "labelCenterY": 200,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "status",
+          "text": "状态",
+          "h": 28,
+          "y": 215,
+          "rowCenterY": 229,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 229,
+          "labelX": 978,
+          "labelCenterY": 229,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": true
+        },
+        {
+          "path": "id",
+          "text": "编号",
+          "h": 28,
+          "y": 244,
+          "rowCenterY": 258,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 258,
+          "labelX": 978,
+          "labelCenterY": 258,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "cycle.start",
+          "text": "Cycle · start",
+          "h": 28,
+          "y": 273,
+          "rowCenterY": 287,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 287,
+          "labelX": 978,
+          "labelCenterY": 287,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "cycle.end",
+          "text": "Cycle · end",
+          "h": 28,
+          "y": 302,
+          "rowCenterY": 316,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 316,
+          "labelX": 978,
+          "labelCenterY": 316,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "phase.name",
+          "text": "Phase · name",
+          "h": 28,
+          "y": 331,
+          "rowCenterY": 345,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 345,
+          "labelX": 978,
+          "labelCenterY": 345,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "phase.start",
+          "text": "Phase · start",
+          "h": 28,
+          "y": 360,
+          "rowCenterY": 374,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 374,
+          "labelX": 978,
+          "labelCenterY": 374,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "phase.end",
+          "text": "Phase · end",
+          "h": 28,
+          "y": 389,
+          "rowCenterY": 403,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 403,
+          "labelX": 978,
+          "labelCenterY": 403,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "milestone.title",
+          "text": "Milestone · title",
+          "h": 28,
+          "y": 418,
+          "rowCenterY": 432,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 432,
+          "labelX": 978,
+          "labelCenterY": 432,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "milestone.targetDate",
+          "text": "Milestone · targetDate",
+          "h": 28,
+          "y": 447,
+          "rowCenterY": 461,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 461,
+          "labelX": 978,
+          "labelCenterY": 461,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "acceptance.criteria",
+          "text": "Acceptance · criteria",
+          "h": 28,
+          "y": 476,
+          "rowCenterY": 490,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 490,
+          "labelX": 978,
+          "labelCenterY": 490,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "decision.kind",
+          "text": "决策 · kind",
+          "h": 28,
+          "y": 505,
+          "rowCenterY": 519,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 519,
+          "labelX": 978,
+          "labelCenterY": 519,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "decision.state",
+          "text": "决策 · state",
+          "h": 28,
+          "y": 534,
+          "rowCenterY": 548,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 548,
+          "labelX": 978,
+          "labelCenterY": 548,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "decision.prompt",
+          "text": "决策 · prompt",
+          "h": 28,
+          "y": 563,
+          "rowCenterY": 577,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 577,
+          "labelX": 978,
+          "labelCenterY": 577,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "decision.options",
+          "text": "决策 · options",
+          "h": 28,
+          "y": 592,
+          "rowCenterY": 606,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 606,
+          "labelX": 978,
+          "labelCenterY": 606,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "decision.recommended",
+          "text": "决策 · recommended",
+          "h": 28,
+          "y": 621,
+          "rowCenterY": 635,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 635,
+          "labelX": 978,
+          "labelCenterY": 635,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "decision.answer",
+          "text": "决策 · answer",
+          "h": 28,
+          "y": 650,
+          "rowCenterY": 664,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 664,
+          "labelX": 978,
+          "labelCenterY": 664,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "decision.sessionId",
+          "text": "决策 · sessionId",
+          "h": 28,
+          "y": 679,
+          "rowCenterY": 693,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 693,
+          "labelX": 978,
+          "labelCenterY": 693,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "document.blocks",
+          "text": "文档 · blocks",
+          "h": 28,
+          "y": 708,
+          "rowCenterY": 722,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 722,
+          "labelX": 978,
+          "labelCenterY": 722,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "dependency.blockedBy",
+          "text": "依赖关系 · blockedBy",
+          "h": 28,
+          "y": 737,
+          "rowCenterY": 751,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 751,
+          "labelX": 978,
+          "labelCenterY": 751,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "geo.lat",
+          "text": "位置 · lat",
+          "h": 28,
+          "y": 766,
+          "rowCenterY": 780,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 780,
+          "labelX": 978,
+          "labelCenterY": 780,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "geo.lng",
+          "text": "位置 · lng",
+          "h": 28,
+          "y": 795,
+          "rowCenterY": 809,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 809,
+          "labelX": 978,
+          "labelCenterY": 809,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "geo.label",
+          "text": "位置 · label",
+          "h": 28,
+          "y": 824,
+          "rowCenterY": 838,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 838,
+          "labelX": 978,
+          "labelCenterY": 838,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "schedule.start",
+          "text": "排期 · start",
+          "h": 28,
+          "y": 853,
+          "rowCenterY": 867,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 867,
+          "labelX": 978,
+          "labelCenterY": 867,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "schedule.end",
+          "text": "排期 · end",
+          "h": 28,
+          "y": 882,
+          "rowCenterY": 896,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 896,
+          "labelX": 978,
+          "labelCenterY": 896,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        },
+        {
+          "path": "assignment.assignee",
+          "text": "指派 · assignee",
+          "h": 28,
+          "y": 911,
+          "rowCenterY": 925,
+          "iconX": 954,
+          "iconW": 16,
+          "iconH": 16,
+          "iconCenterY": 925,
+          "labelX": 978,
+          "labelCenterY": 925,
+          "svgW": 14,
+          "svgH": 14,
+          "hasStatusGlyph": false
+        }
+      ],
+      "fieldCount": 26
+    },
+    "mobile390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "docScrollW": 390,
+      "rootClientW": 390,
+      "rootScrollW": 390,
+      "listScrollW": 390,
+      "listClientW": 390,
+      "row": {
+        "x": 12,
+        "y": 156,
+        "w": 366,
+        "h": 42.296875,
+        "right": 378
+      },
+      "bodyScrollW": 390
+    },
+    "dark": {
+      "bodyAttrs": [
+        [
+          "data-ds-dark-theme",
+          ""
+        ],
+        [
+          "style",
+          "--dsh-content-font-size: 14px; --dsh-code-font-size: 11px; --dsh-terminal-font-size: 13px;"
+        ]
+      ],
+      "bg": "rgb(21, 21, 23)",
+      "labelPrimary": "#f9fafb",
+      "hoverBg": "#ffffff14"
+    },
+    "geometry": {
+      "title": {
+        "rect": {
+          "x": 379.984375,
+          "y": 20,
+          "w": 43.6875,
+          "h": 20,
+          "right": 423.671875,
+          "bottom": 40
+        },
+        "style": {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(15, 17, 21)",
+          "radius": "0px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px",
+          "padding": "0px",
+          "minHeight": "auto"
+        },
+        "text": "Matter"
+      },
+      "create": {
+        "rect": {
+          "x": 1258,
+          "y": 16,
+          "w": 82,
+          "h": 28,
+          "right": 1340,
+          "bottom": 44
+        },
+        "text": "新建条目",
+        "style": {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(97, 102, 107)",
+          "radius": "6px",
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "18px",
+          "padding": "0px 8px",
+          "minHeight": "auto"
+        }
+      },
+      "subtitle": false,
+      "tabs": {
+        "count": 7,
+        "activeStyle": {
+          "bg": "rgba(38, 49, 72, 0.1)",
+          "color": "rgb(15, 17, 21)",
+          "radius": "999px",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "lineHeight": "18px",
+          "padding": "0px 10px",
+          "minHeight": "auto"
+        },
+        "activeRect": {
+          "x": 379.984375,
+          "y": 47,
+          "w": 46,
+          "h": 26,
+          "right": 425.984375,
+          "bottom": 73
+        },
+        "rect": {
+          "x": 379.984375,
+          "y": 47,
+          "w": 834.015625,
+          "h": 26,
+          "right": 1214,
+          "bottom": 73
+        }
+      },
+      "toolbar": {
+        "rect": {
+          "x": 1222,
+          "y": 46,
+          "w": 118,
+          "h": 28,
+          "right": 1340,
+          "bottom": 74
+        },
+        "text": "",
+        "iconCount": 4,
+        "iconRects": [
+          {
+            "x": 1222,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1250,
+            "bottom": 74
+          },
+          {
+            "x": 1252,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1280,
+            "bottom": 74
+          },
+          {
+            "x": 1282,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1310,
+            "bottom": 74
+          },
+          {
+            "x": 1312,
+            "y": 46,
+            "w": 28,
+            "h": 28,
+            "right": 1340,
+            "bottom": 74
+          }
+        ]
+      },
+      "titleRowRect": {
+        "x": 379.984375,
+        "y": 0,
+        "w": 960.015625,
+        "h": 44,
+        "right": 1340,
+        "bottom": 44
+      },
+      "viewBar": null,
+      "groupBar": {
+        "rect": {
+          "x": 371.984375,
+          "y": 82,
+          "w": 976.015625,
+          "h": 30,
+          "right": 1348,
+          "bottom": 112
+        },
+        "style": {
+          "bg": "rgba(38, 49, 72, 0.06)",
+          "color": "rgb(15, 17, 21)",
+          "radius": "6px",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "padding": "3px 8px",
+          "minHeight": "30px"
+        },
+        "caretRect": {
+          "x": 379.984375,
+          "y": 89,
+          "w": 28,
+          "h": 16,
+          "right": 407.984375,
+          "bottom": 105
+        },
+        "statusRect": {
+          "x": 379.984375,
+          "y": 116,
+          "w": 28,
+          "h": 28,
+          "right": 407.984375,
+          "bottom": 144
+        },
+        "plusRect": {
+          "x": 1316,
+          "y": 85,
+          "w": 24,
+          "h": 24,
+          "right": 1340,
+          "bottom": 109
+        },
+        "iconRect": {
+          "x": 415.984375,
+          "y": 89,
+          "w": 16,
+          "h": 16,
+          "right": 431.984375,
+          "bottom": 105
+        }
+      },
+      "row": {
+        "rect": {
+          "x": 371.984375,
+          "y": 112,
+          "w": 976.015625,
+          "h": 36,
+          "right": 1348,
+          "bottom": 148
+        },
+        "style": {
+          "bg": "rgba(0, 0, 0, 0)",
+          "color": "rgb(15, 17, 21)",
+          "radius": "6px",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "padding": "0px 8px",
+          "minHeight": "36px"
+        },
+        "hit": {
+          "x": 415.984375,
+          "y": 112,
+          "w": 924.015625,
+          "h": 36,
+          "right": 1340,
+          "bottom": 148
+        },
+        "statusRect": {
+          "x": 379.984375,
+          "y": 116,
+          "w": 28,
+          "h": 28,
+          "right": 407.984375,
+          "bottom": 144
+        }
+      },
+      "rowIdRect": {
+        "x": 415.984375,
+        "y": 121,
+        "w": 56,
+        "h": 18,
+        "right": 471.984375,
+        "bottom": 139
+      },
+      "propWidths": {
+        "assignee": 56,
+        "schedule": 96,
+        "progress": 32,
+        "updatedAt": 36,
+        "createdAt": null
+      },
+      "updatedRightsUnique": [
+        1340
+      ],
+      "assigneeRightsUnique": [
+        1152
+      ],
+      "cellTexts": {
+        "ITM-1": {
+          "assignee": "",
+          "schedule": "12-28 – 01-31",
+          "progress": "2/12",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        },
+        "ITM-12": {
+          "assignee": "BOT-2",
+          "schedule": "01-15 – 01-22",
+          "progress": "",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        },
+        "ITM-6": {
+          "assignee": "",
+          "schedule": "01-02 – 01-09",
+          "progress": "",
+          "updatedAt": "01-01",
+          "updatedTitle": "更新于 01-01",
+          "createdAtExists": false
+        }
+      },
+      "headerRect": {
+        "x": 333.59375,
+        "y": 0,
+        "w": 1052.796875,
+        "h": 82,
+        "right": 1386.390625,
+        "bottom": 82
+      },
+      "listRootRect": {
+        "x": 333.59375,
+        "y": 82,
+        "w": 1052.796875,
+        "h": 774,
+        "right": 1386.390625,
+        "bottom": 856
+      },
+      "groupBarText": "待排期1ITM-12预算与供应商比价BOT-201-15 – 01-2201-01",
+      "dateCellCount": 14
+    },
+    "statusValueMenu": [
+      {
+        "text": "选择选项",
+        "glyph": null
+      },
+      {
+        "text": "待排期",
+        "glyph": "backlog"
+      },
+      {
+        "text": "待办",
+        "glyph": "todo"
+      },
+      {
+        "text": "进行中",
+        "glyph": "in_progress"
+      },
+      {
+        "text": "评审中",
+        "glyph": "in_review"
+      },
+      {
+        "text": "已完成",
+        "glyph": "done"
+      },
+      {
+        "text": "已取消",
+        "glyph": "canceled"
+      },
+      {
+        "text": "重复",
+        "glyph": "duplicate"
+      }
+    ],
+    "filterCondition": {
+      "selects": [
+        {
+          "label": "字段",
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderTop": "0px",
+          "borderColor": "rgb(97, 102, 107)",
+          "h": 28,
+          "hasStatusGlyph": true
+        },
+        {
+          "label": "操作",
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderTop": "0px",
+          "borderColor": "rgb(97, 102, 107)",
+          "h": 28,
+          "hasStatusGlyph": false
+        },
+        {
+          "label": "值",
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderTop": "0px",
+          "borderColor": "rgb(97, 102, 107)",
+          "h": 28,
+          "hasStatusGlyph": true
+        }
+      ],
+      "rowH": 28,
+      "fieldIconW": 16
+    },
+    "filterTextCondition": {
+      "selects": [
+        {
+          "label": "字段",
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderTop": "0px",
+          "h": 28
+        },
+        {
+          "label": "操作",
+          "bg": "rgba(0, 0, 0, 0)",
+          "borderTop": "0px",
+          "h": 28
+        }
+      ],
+      "inputBg": "rgba(0, 0, 0, 0)",
+      "inputBorder": "1px",
+      "inputH": 28
+    }
+  },
+  "shots": [
+    "default-light.png",
+    "hover-light.png",
+    "display-panel.png",
+    "filter-panel.png",
+    "new-dialog.png",
+    "compact.png",
+    "390px.png",
+    "dark.png",
+    "display-panel-dark.png",
+    "filter-panel-dark.png",
+    "new-dialog-dark.png",
+    "filter-status-menu.png",
+    "filter-status-condition.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "externalRequests": [],
+  "finishedAt": "2027-01-01T21:54:59.828Z",
+  "summary": {
+    "total": 58,
+    "passed": 58,
+    "failed": 0
+  }
+}

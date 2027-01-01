@@ -1,8 +1,8 @@
 /**
- * Toolbar for the Matter main views: item count, collapsible search field,
- * filter and display popovers, refresh action with spinner, and the primary
- * new-item entry. Filter and display panels open in anchored popovers backed
- * by the shared MenuSurface material.
+ * List-view toolbar actions aligned to the Linear view bar: collapsible
+ * search, filter and display icon buttons with popovers, and refresh with
+ * spinner. Filter and display panels open in anchored popovers backed by the
+ * shared MenuSurface material.
  *
  * @module @matter/ui-matter/client/apply/views/ViewToolbar
  */
@@ -10,7 +10,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
   Button,
-  IconPlusOutlineRegular,
   IconRefreshOutlineRegular,
   IconSearchOutlineRegular,
   Tooltip,
@@ -32,8 +31,6 @@ import css from './toolbar.module.css'
 
 /** Props the toolbar receives. */
 export interface ViewToolbarProps {
-  /** Visible item count for the current query and search. */
-  readonly count: number
   /** Active view state; search updates it through the callback. */
   readonly viewState: MatterViewState
   /** Available table columns from built-in paths and attached capabilities. */
@@ -42,8 +39,6 @@ export interface ViewToolbarProps {
   readonly capabilities: readonly CapabilityDescriptor[]
   /** Replace the view state. */
   readonly onViewStateChange: (next: MatterViewState) => void
-  /** Open the create-item dialog. */
-  readonly onCreate: () => void
   /** Refresh capabilities and the current list query. */
   readonly onRefresh: () => void
   /** Whether a refresh is in flight. */
@@ -53,17 +48,15 @@ export interface ViewToolbarProps {
 }
 
 /**
- * Render the view toolbar with search, filter, display, refresh, and create actions.
- * @param props - count, view state, columns, descriptors, callbacks, and translator.
+ * Render the view toolbar icon actions: search, filter, display, and refresh.
+ * @param props - view state, columns, descriptors, callbacks, and translator.
  * @returns the toolbar element.
  */
 export function ViewToolbar({
-  count,
   viewState,
   availableColumns,
   capabilities,
   onViewStateChange,
-  onCreate,
   onRefresh,
   refreshing,
   t,
@@ -96,9 +89,6 @@ export function ViewToolbar({
 
   return (
     <div className={css.toolbar} data-matter-toolbar="">
-      <div className={css.leading}>
-        <span className={css.count}>{t('toolbar.count', { count })}</span>
-      </div>
       <div className={css.actions}>
         <Tooltip side="bottom" portal label={t('toolbar.search_label')}>
           <Button
@@ -106,12 +96,12 @@ export function ViewToolbar({
             type="button"
             variant="ghost"
             size="sm"
-            className={css.searchToggle}
+            className={css.iconBtn}
             data-search-toggle=""
             data-open={searchExpanded ? 'true' : 'false'}
             aria-label={t('toolbar.search_label')}
             aria-expanded={searchExpanded}
-            icon={<IconSearchOutlineRegular size={14} />}
+            icon={<IconSearchOutlineRegular size={15} />}
             onClick={() => {
               setSearchExpanded(open => !open)
             }}
@@ -159,17 +149,19 @@ export function ViewToolbar({
           trigger={(toggle) => (
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className={css.action}
+              className={css.iconBtn}
+              data-filter-button=""
               aria-label={filterLabel}
               aria-haspopup="dialog"
               aria-expanded={filterOpen}
-              icon={<Funnel size={14} strokeWidth={1.5} aria-hidden="true" />}
               onClick={toggle}
             >
-              <span>{t('toolbar.filter')}</span>
-              {filterCount > 0 ? <span className={css.badge}>{filterCount}</span> : null}
+              <span className={css.iconWrap}>
+                <Funnel size={15} strokeWidth={1.5} aria-hidden="true" />
+                {filterCount > 0 ? <span className={css.badge}>{filterCount}</span> : null}
+              </span>
             </Button>
           )}
         >
@@ -192,17 +184,19 @@ export function ViewToolbar({
           trigger={(toggle) => (
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className={css.action}
+              className={css.iconBtn}
+              data-display-button=""
               aria-label={t('toolbar.display')}
               aria-haspopup="dialog"
               aria-expanded={displayOpen}
-              icon={<SlidersHorizontal size={14} strokeWidth={1.5} aria-hidden="true" />}
               onClick={toggle}
             >
-              <span>{t('toolbar.display')}</span>
-              {displayChanged ? <span className={css.indicator} aria-hidden="true" /> : null}
+              <span className={css.iconWrap}>
+                <SlidersHorizontal size={15} strokeWidth={1.5} aria-hidden="true" />
+                {displayChanged ? <span className={css.indicator} aria-hidden="true" /> : null}
+              </span>
             </Button>
           )}
         >
@@ -224,20 +218,10 @@ export function ViewToolbar({
             data-refreshing={refreshing ? 'true' : 'false'}
             aria-label={t('toolbar.refresh')}
             disabled={refreshing}
-            icon={<IconRefreshOutlineRegular size={14} className={clsx(refreshing && css.spinning)} />}
+            icon={<IconRefreshOutlineRegular size={15} className={clsx(refreshing && css.spinning)} />}
             onClick={onRefresh}
           />
         </Tooltip>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className={css.action}
-          icon={<IconPlusOutlineRegular size={14} />}
-          onClick={onCreate}
-        >
-          {t('toolbar.create')}
-        </Button>
       </div>
     </div>
   )

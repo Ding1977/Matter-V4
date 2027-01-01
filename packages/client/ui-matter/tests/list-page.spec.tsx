@@ -157,7 +157,7 @@ describe('list page grouping and persistence', () => {
       'duplicate',
     ])
     expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(8)
-    expect(container.querySelector('[data-matter-group="todo"]')?.textContent).toContain('(2)')
+    expect(container.querySelector('[data-matter-group="todo"] [data-group-count]')?.textContent).toBe('2')
     expect(container.querySelector('[data-matter-group="in_progress"]')?.textContent).toContain(en['status.in_progress'])
 
     const parentText = titleOf(container, 'ITM-1') ?? ''
@@ -166,7 +166,11 @@ describe('list page grouping and persistence', () => {
     expect(parentText).toContain('BOT-1')
     expect(parentText).toContain('01-02 – 01-08')
     expect(parentText).toContain('1/2')
-    expect(parentText).toContain(en['list.updated_at'].replace('{date}', '01-04'))
+    const updated = container.querySelector('[data-matter-row="ITM-1"] [data-row-property="updatedAt"]')
+    expect(updated?.textContent).toBe('01-04')
+    expect(updated?.getAttribute('title')).toBe(en['list.updated_at'].replace('{date}', '01-04'))
+    expect(updated?.getAttribute('aria-label')).toBe(en['list.updated_at'].replace('{date}', '01-04'))
+    expect(container.querySelector('[data-matter-row="ITM-1"] [data-row-property="createdAt"]')).toBeNull()
     expect(parentText).not.toContain(en['list.created_at'].replace('{date}', '01-03'))
     expect(container.querySelector('[data-matter-row="ITM-1"] [data-row-property="assignee"]')?.textContent).toBe('BOT-1')
 
@@ -174,7 +178,7 @@ describe('list page grouping and persistence', () => {
     expect(childText).toContain('01-05')
     expect(childText).not.toContain(' – ')
     expect(titleOf(container, 'ITM-4') ?? '').toContain('01-09')
-    expect(titleOf(container, 'ITM-6')?.trim()).toBe('ITM-6旧方案' + en['list.updated_at'].replace('{date}', '01-02'))
+    expect(container.querySelector('[data-matter-row="ITM-6"]')?.textContent).toContain('ITM-6旧方案01-02')
 
     const button = statusButton(container, 'ITM-1')
     expect(button?.getAttribute('aria-label')).toBe('Change status: In progress')
@@ -207,13 +211,13 @@ describe('list page grouping and persistence', () => {
       'canceled',
       'duplicate',
     ])
-    expect(container.querySelector('[data-matter-group="todo"]')?.textContent).toContain('(0)')
+    expect(container.querySelector('[data-matter-group="todo"] [data-group-count]')?.textContent).toBe('0')
     await pressKey(document, 'Escape')
 
     await click(groupHead(container, 'in_progress'))
     expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(0)
     expect(groupHead(container, 'in_progress')?.getAttribute('aria-expanded')).toBe('false')
-    expect(container.querySelector('[data-matter-group="in_progress"]')?.textContent).toContain('(1)')
+    expect(container.querySelector('[data-matter-group="in_progress"] [data-group-count]')?.textContent).toBe('1')
     expect(storedView(storage).collapsedGroups).toEqual(['status:in_progress'])
 
     const displayAgain = await openDisplay(container)
@@ -735,6 +739,8 @@ describe('toolbar search, filter, sort, properties, density, and refresh', () =>
     expect(container.querySelector('[data-matter-row="ITM-1"] [data-row-property="progress"]')).toBeNull()
     await click(chips[4])
     expect(container.querySelector('[data-matter-row="ITM-1"] [data-row-property="createdAt"]')?.textContent)
+      .toBe('01-03')
+    expect(container.querySelector('[data-matter-row="ITM-1"] [data-row-property="createdAt"]')?.getAttribute('title'))
       .toBe(en['list.created_at'].replace('{date}', '01-03'))
     expect(storedView(storage).listProperties).toEqual(['schedule', 'updatedAt', 'createdAt'])
 

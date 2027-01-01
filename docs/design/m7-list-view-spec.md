@@ -1,6 +1,6 @@
 # M7 · 七态状态模型与列表视图重做 · 技术规格
 
-- 状态：已实现（M7，WP1–WP3；七态内核、列表视图重做、隔离宿主浏览器验收与证据）
+- 状态：已实现（M7，WP1–WP4；七态内核、列表视图 Linear 对齐、隔离宿主浏览器验收与证据）
 - 日期：2027-01-01
 - 基线：matter-v4 `main`（2027-01-01，M6 WP6 后）；v3 只读参照 `~/projects/matter-v3/packages/`；Linear 官方文档见 §13
 - 依据：[产品规划](product-plan.md) §3、§6；[Item 内核规格](item-kernel-spec.md) §3.4、§5、§10、§12；[M3a 技术规格](m3a-presentation-spec.md) §4；[M4 技术规格](m4-bots-spec.md)；[M5 技术规格](m5-external-spec.md)；[前端规划](frontend-plan.md)；[阶段真机验证](../cookbook/stage-verification.md)
@@ -10,7 +10,7 @@
 
 | 项 | 值 |
 |---|---|
-| 状态 | 已实现（M7；WP1–WP3 已交付七态内核、列表视图重做与隔离宿主浏览器验收） |
+| 状态 | 已实现（M7；WP1–WP4 已交付七态内核、列表视图 Linear 对齐与隔离宿主浏览器验收） |
 | 日期 | 2027-01-01 |
 | 代码基线 | `main`（2027-01-01，M6 WP6 后）；`@matter/item` 为四态内核（`open / in_progress / done / canceled`）；`@matter/ui-matter` 有七视图原型，列表行为 44/32px、按状态分组、本地折叠、三列（状态点 / 编号 / 标题 + 状态文字 / 更新时间） |
 | v3 参照 | `~/projects/matter-v3/packages/storage/vocab/src/index.ts`（`ISSUE_STATUSES` 七态）；`packages/pm/issue/src/index.ts`（状态写入与 close gate）；`packages/client/ui-matter/src/client/templates/list-template.{tsx,module.css}`（列表模板）；`views/WorkspaceView.tsx`、`ListToolbar.tsx`、`DisplayPanel.tsx`、`FilterBuilder.tsx`、`IssueCreateDialog.tsx`、`icons.tsx`、`locale.ts` |
@@ -156,25 +156,22 @@ M7 只做两件事：第一，把 `@matter/item` 的 `ItemStatus` 从四态改�
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Matter                                                                       │  ← 页头 20/28/500
-│ 条目、文档与决策                                                              │
-│ [ 列表 ] [ 表格 ] [ 看板 ] [ 进度 ] [ 日历 ] [ 卡片 ] [ 地图 ]              │  ← 分段页签 34px（其余六视图保留入口）
+│ Matter                                                           + 新建条目  │  ← 标题行 14/20/500；右上文本按钮
+│ [ 列表 ] 表格  看板  进度  日历  卡片  地图            🔍  ⛃  ☷  ↻          │  ← 视图条：26px pill tabs（激活实心）+ 28px 图标按钮
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ 11 项             [🔍 搜索标题或编号 ] [筛选 2] [显示 •] [↻] [+ 新建条目]    │  ← 工具栏 28px 控件
-├──────────────────────────────────────────────────────────────────────────────┤
-│ ▾ ⚙ 待排期 (1)                                        [+]                    │  ← 分组头 34px 底 layer-1
-│    ⚙ ITM-12  接入远程契约的 SSE 重放            张三 · 2/9 · 更新于 01-01    │  ← 行 44px（紧凑 32px）
-│ ▾ ○ 待办 (4)                                           [+]                    │
-│    ○ ITM-11  补齐决策队列回答规则               张三 · 01-02–01-08 · 更新于 12-31│
-│    ○ ITM-10  设计列表切换                       未指派 · 更新于 12-30        │
-│ ▾ ◐ 进行中 (3)                                         [+]                    │
-│    ◐ ITM-9   门店保洁外包                       李四 · 3/5 · 更新于 12-30    │
-│ ▾ ◔ 评审中 (1)                                         [+]                    │
-│    ◔ ITM-8   招牌与菜单设计                     更新于 12-29                 │
-│ ▾ ✓ 已完成 (1)                                         [+]                    │
-│    ✓ ITM-2   选址                              更新于 12-28                 │
-│ ▾ ✕ 已取消 (0)                                         [+]                    │  ← 仅显示空分组开启时出现
-│ ▾ ▤ 重复 (0)                                           [+]                    │
+│ ▾ ⚙ 待排期 1                                          [+]                    │  ← 分组条 30px 圆角 6 浅底整行
+│    ⚙ ITM-12  接入远程契约的 SSE 重放        BOT-2  01-15–01-22       01-01   │  ← 行 36px（紧凑 30px）固定列右对齐
+│ ▾ ○ 待办 4                                             [+]                    │
+│    ○ ITM-11  补齐决策队列回答规则                                   01-01   │
+│    ○ ITM-10  设计列表切换                                           01-01   │
+│ ▾ ◐ 进行中 3                                           [+]                    │
+│    ◐ ITM-9   门店保洁外包                                           01-01   │
+│ ▾ ◔ 评审中 1                                           [+]                    │
+│    ◔ ITM-8   招牌与菜单设计                                         01-01   │
+│ ▾ ✓ 已完成 1                                           [+]                    │
+│    ✓ ITM-2   选址                                                   01-01   │
+│ ▾ ✕ 已取消 0                                           [+]                    │  ← 仅显示空分组开启时出现
+│ ▾ ▤ 重复 0                                             [+]                    │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -191,7 +188,7 @@ M7 只做两件事：第一，把 `@matter/item` 的 `ItemStatus` 从四态改�
 └──────────────────────────┘                          │                            │
                                                       │           [取消] [创建]    │
                                                       └────────────────────────────┘
-状态互斥：加载（骨架 5 行 44px 轴）  空（暂无条目 + 新建条目）  筛选空（没有匹配的条目 + 清除筛选）  错误（加载失败 + 重试）
+状态互斥：加载（骨架 5 行 36px 轴）  空（暂无条目 + 新建条目）  筛选空（没有匹配的条目 + 清除筛选）  错误（加载失败 + 重试）
 刷新失败（保留现有行，列表上方错误条 + 重试）
 ```
 
@@ -199,15 +196,15 @@ M7 只做两件事：第一，把 `@matter/item` 的 `ItemStatus` 从四态改�
 
 ```text
 MatterMainPage                     ← 持有 ItemClient、视图状态（localStorage v2）、items、capabilities、加载/刷新/错误、selectedId、创建弹窗
-├─ header                         ← 标题 + 说明 + 分段页签（保持现有七视图入口）
-├─ ViewToolbar                    ← 计数 / 搜索 / 筛选 / 显示 / 刷新 / 新建条目
+├─ header                         ← 标题行（Matter 14/500 + 右上「+ 新建条目」）+ 视图条（pill tabs + ViewToolbar）
+├─ ViewToolbar                    ← 搜索 / 筛选 / 显示 / 刷新图标按钮（28×28）
 │  ├─ SearchField                 ← 折叠式搜索框 168×28
-│  ├─ Popover + FilterPanel       ← AND/OR 条件构建器
-│  └─ Popover + DisplayPanel      ← 分组 / 排序 / 空分组 / 紧凑 / listProperties / 重置
-├─ ListView                       ← 分组 + 行 + 三态 + 持久化折叠
-│  ├─ StatusGlyph                 ← 七态 14px 字形（新组件，v3 SVG 形态 + token 颜色）
+│  ├─ Popover + FilterPanel       ← Add filter 输入 + 属性列表 + AND/OR 条件构建器
+│  └─ Popover + DisplayPanel      ← List/Board tabs / 分组 / 排序 / 空分组 / 紧凑 / listProperties / 重置
+├─ ListView                       ← 分组条 + 固定列行 + 三态 + 持久化折叠
+│  ├─ StatusGlyph                 ← 七态 14px 字形（v3 SVG 形态 + token 颜色）
 │  ├─ ListGroupHeader             ← 折叠箭头 + 分组图标 + 名称 + 计数 + 「+」
-│  ├─ ListRow                     ← 状态按钮 + 行命中区 + 行尾属性 + 行内标题编辑 + 行内错误
+│  ├─ ListRow                     ← 状态按钮 + 行命中区 + 行尾固定列属性 + 行内标题编辑 + 行内错误
 │  ├─ StatusMenu                  ← Popover / MenuSurface，当前 + 合法目标
 │  └─ StateBox                    ← 骨架 / 空 / 错误 / 筛选空
 └─ CreateItemDialog               ← 标题 + 状态；Enter 创建、Esc 关闭、pending 锁、错误提示
@@ -216,25 +213,25 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 - 数据流：`MatterMainPage` 调 `client.list(toItemQuery(viewState))`（含 `include: ['progress']`）与 `client.capabilities()`；`filterViewItems`（搜索 / OR 筛选）与 `sortItems` 客户端投影；`toListViewModel` 输出分组与行模型。写操作统一封装为 `applyItem(item)` 用返回的 `Item` 替换列表项，并触发分组 / 计数重算。
 - 层级依赖保持 `contract → domain → apply`（`client-domain-graph`）：状态词表 / 转换表从 `@matter/item` 经 `contract/index.ts` 重导出（值导出）；`domain` 放视图状态、列表投影与属性解析；`apply` 只放 React 组件、样式与 locale。
 
-### 6.3 几何与 token 表（逐值对照 v3）
+### 6.3 几何与 token 表（Linear 对齐）
 
-| 元素 | 值（M7 采用） | 对照 v3 |
-|---|---|---|
-| 页框 / 页头 | 最大宽 960px；内缩 `clamp(24px, 4cqw, 48px)`；容器 ≤480px 内缩 20px；页头上内距 28px（macOS 加 `--dsh-frame-top-clearance`）；标题 20/28/500；副标题 13/20 次色；间距 16px | 同 v3 |
-| 视图页签 | 轨道 padding 4px、圆角 16px（`--dsw-radius-lg`）、底 `--dsw-alias-bg-module-platform`；页签高 34px、padding 0 12px、圆角 12px、14/20；激活 `--dsw-alias-bg-layer-3` + 0.5px `--dsw-alias-border-l3`、500 | 同 v3 |
-| 工具栏 | padding `10px var(--page-inset) 6px`；gap 8px；可折行；控件高 28px（coarse 36px）；图标按钮 28×28（coarse 36×36）；搜索框 168×28、0.5px `-l3`、圆角 8px、底 `-l1`、12px | 同 v3 |
-| 筛选 / 显示 popover | 宽 344px（`max-width: calc(100vw - 16px)`）；区块 padding 10px 12px、间隔 0.5px `-l1`；条件行网格 `82px 82px minmax(0,1fr) 28px` gap 4px；属性 chip 高 24px 圆角 999；footer padding 6px 12px | 同 v3 |
-| 列表容器 | 根 font-size `--dsh-content-font-size`；行列表横向 padding `calc(var(--page-inset) - 8px)`；组间 6px；容器名 `matter-list` | 同 v3 |
-| 行 | min-height 44px（紧凑 32px）；padding `6px 8px`（紧凑 `4px 8px`）；gap 8px；圆角 `--dsw-radius-sm`（8px）；无分隔线；transition 背景 120ms；hover `--dsw-alias-interactive-bg-hover`（仅 hover:hover）；选中 `--dsw-alias-interactive-bg-active`；焦点环 2px business offset -2px | 同 v3 |
-| 行前导 | 状态按钮 28×28 命中区（内含 14×14 字形）；编号 56px 宽、12px 三级色、等宽数字、单行省略；前导 gap 8px；标题 14/1.45/500、单行省略 | 同 v3（v3 无独立状态按钮命中区，M7 为行内改状态加 28px 热区） |
-| 行尾属性 | gap 8px；文字 12px/18px 三级色或次色、等宽数字；负责人胶囊高 20px、padding 0 7px、0.5px `-l2`、底 `-l1`、圆角 999、11.5px 次色；排期 / 进度 / 时间 12px 三级色 | 同 v3 标签 / 时间 / 截止日期几何 |
-| 分组头 | min-height 34px（coarse 36px）；padding 4px 10px；gap 6px；圆角 8px；底 `--dsw-alias-bg-layer-1`；13px/1.4 次色；箭头 12×12（收起 -90°）；图标槽 16×16；组名 500；计数 12px 三级色等宽、min-width 16px 高 16px padding 0 2px；分组「+」26×26（coarse 32×32） | 同 v3 |
-| 状态字形 / 颜色 | 14×14px SVG；七态颜色见 §4.5 | 同 v3 形态，颜色换 DSH token |
-| 状态菜单 | 宽 208px（上限 `calc(100vw - 16px)`）；padding 4px；项高 30px、padding 0 8px、gap 8px、圆角 8px；13px；当前项 500 + 勾；hover `--dsw-alias-interactive-bg-hover`；浮层阴影 `--dsw-elevation-panel` | v3 无（10% DSH 浮层材质） |
-| 新建对话框 | 宽 `min(560px, 100%)`；内容 padding 20px 24px 12px、gap 10px；圆角 `--dsw-radius-lg`；底 `--dsw-alias-bg-layer-2`；阴影 `--dsw-elevation-prominent`；遮罩 `--dsw-alias-bg-mask-1`；标题输入无边框、20/28/500；属性行胶囊高 30px；footer padding 12px 24px 16px、右对齐 gap 8px | v3 对话框几何缩小版（仅标题 + 状态） |
-| 行内标题输入 | 高 28px；padding 0 8px；0.5px `--dsw-alias-border-l3`；圆角 8px；底 `--dsw-alias-bg-layer-1`；14/1.45/500 | v3 视图重命名输入同几何 |
-| 骨架 | 5 行、44px（紧凑 32px）行轴、脉冲 1.4s（1 → .6）；mark 14px 圆、编号 56×8、标题高 9px（42/56/34/48/38%）、meta 28×8；reduced-motion 停动画 | 同 v3 |
-| 空 / 错 / 刷新错误 | 居中 flex gap 8px、padding 24px 16px（页级空态 48px 20px）；图标槽 40×40 圆角 12px 底 `-l1`；标题 14/500；说明 13px 三级色；按钮高 28px 圆角 8px 底 `-l2` 12.5px（coarse 36px）；刷新错误条 12px `--dsw-alias-state-error-primary` | 同 v3 |
+| 元素 | 值（M7 采用） |
+|---|---|
+| 页框 / 标题行 | 最大宽 960px；内缩 `clamp(24px, 4cqw, 48px)`；容器 ≤480px 内缩 20px；标题行上内距 16px（macOS 加 `--dsh-frame-top-clearance`）、高 32px；标题 14/20/500，无副标题；右上「+ 新建条目」28px 高、padding 0 8px、圆角 6、12px 次色文本按钮；视图条下内距 8px |
+| 视图页签 | 无轨道；pill gap 2px；页签高 26px、padding 0 10px、圆角 999、13/18；未激活透明次色；激活 `--dsw-alias-interactive-bg-active` + 0.5px `-l2`、字重 500；容器查询 ≤640px 横向滚动 |
+| 工具栏 | 视图条右侧图标按钮组 gap 2px；搜索 / 筛选 / 显示 / 刷新 28×28（coarse 36×36）、圆角 6、ghost 次色；hover `--dsw-alias-interactive-bg-hover`；展开/激活 `--dsw-alias-interactive-bg-active`；筛选数量徽标 12px 圆角 999，显示设置更改时小圆点；搜索框 168×28（≤480px 120px）、0.5px `-l3`、圆角 8px、底 `-l1`、12px；不显示条目计数 |
+| 筛选 / 显示 popover | 宽 344px（`max-width: calc(100vw - 16px)`）；显示面板顶部 List / Board tabs 高 26px 圆角 6；区块 padding 10px 12px、间隔 0.5px `-l1`；分组 / 排序行高 30px，行内 SelectMenu 平铺无边框（高 26px、13px、右对齐）；属性 chips 两列网格 gap 6px、高 26px、圆角 6px、未启用透明三级色、启用亮底 + `-l2` 边框；筛选面板顶部 Add filter 输入行高 30px 圆角 6、底 `-l1`、0.5px `-l2`；属性行高 28px（图标槽固定 16px、图标与文字垂直居中、右 chevron；状态属性用 14px StatusGlyph）；条件行网格 `minmax(0,1.1fr) 64px minmax(0,1fr) 24px` gap 2px、无边框；字段 / 操作符 / 值都是 ghost select（高 28px、透明底无边框、hover `--dsw-alias-interactive-bg-hover`、展开 `--dsw-alias-interactive-bg-active`，字段与状态值带 16px 图标槽及 StatusGlyph）；footer padding 6px 12px |
+| 列表容器 | 根与 header 同最大宽 `calc(960px + 2 * var(--page-inset))` 居中；根 font-size `--dsh-content-font-size`；行列表横向 padding `calc(var(--page-inset) - 8px)`、底 24px；组间 6px；body 声明 `container: matter-list / inline-size`（padding 按外层容器计算，行与 header 左右边缘对齐） |
+| 行 | min-height 36px（紧凑 30px）；padding `0 8px`；gap 8px；圆角 6px；无分隔线；transition 背景 120ms；hover `--dsw-alias-interactive-bg-hover`（仅 hover:hover）；选中 `--dsw-alias-interactive-bg-active`；焦点环 2px business offset -2px |
+| 行前导 | 状态按钮 28×28 命中区（内含 14×14 字形）；编号 56px 宽、12px 三级色、等宽数字、单行省略；前导 gap 8px；标题 14/1.45/500、单行省略 |
+| 行尾属性 | 固定列右对齐、gap 8px、统一高 20px、12px 三级色、`font-variant-numeric: tabular-nums`；负责人列宽 56px（胶囊高 20px、padding 0 6px、0.5px `-l2`、底 `-l1`、圆角 999、11.5px 次色）、排期 96px、进度 32px、更新时间 36px、创建时间 36px；时间列只显示 `MM-DD`，语义放 `title` / `aria-label`；缺值仍保留空列宽 |
+| 分组条 | 整行 `groupHeadRow` 含「+」：min-height 30px（coarse 36px）；padding 3px 8px；圆角 6px；底 `--dsw-alias-interactive-bg-hover`；hover `--dsw-alias-interactive-bg-active`；左右各超出 header 内容 8px；13px/1.4 次色；gap 8px；箭头槽 28×16（中心与行首状态字形对齐，收起 -90°）；图标槽 16×16（起点与行编号起点对齐）；组名 500；计数 12px 三级色等宽、无括号；分组「+」24×24（coarse 32×32）圆角 6 |
+| 状态字形 / 颜色 | 14×14px SVG；七态颜色见 §4.5 |
+| 状态菜单 | 宽 208px（上限 `calc(100vw - 16px)`）；padding 4px；项高 30px、padding 0 8px、gap 8px、圆角 6px；13px；当前项 500 + 勾；hover `--dsw-alias-interactive-bg-hover`；浮层阴影 `--dsw-elevation-panel` |
+| 新建对话框 | 宽 `min(560px, 100%)`；内容 padding 20px 24px 12px、gap 10px；圆角 `--dsw-radius-lg`；底 `--dsw-alias-bg-layer-2`；阴影 `--dsw-elevation-prominent`；遮罩 `--dsw-alias-bg-mask-1`；标题输入无边框、20/28/500；属性行胶囊高 30px；footer padding 12px 24px 16px、右对齐 gap 8px |
+| 行内标题输入 | 高 28px；padding 0 8px；0.5px `--dsw-alias-border-l3`；圆角 6px；底 `--dsw-alias-bg-layer-1`；14/1.45/500 |
+| 骨架 | 5 行、36px（紧凑 30px）行轴、脉冲 1.4s（1 → .6）；mark 14px 圆、编号 56×8、标题高 9px（42/56/34/48/38%）、meta 28×8；reduced-motion 停动画 |
+| 空 / 错 / 刷新错误 | 居中 flex gap 8px、padding 24px 16px（页级空态 48px 20px）；图标槽 40×40 圆角 12px 底 `-l1`；标题 14/500；说明 13px 三级色；按钮高 28px 圆角 8px 底 `-l2` 12.5px（coarse 36px）；刷新错误条 12px `--dsw-alias-state-error-primary` |
 
 ### 6.4 行属性数据来源
 
@@ -243,11 +240,11 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 | 前导 | 状态字形 | `item.status`（`ItemStatus`） | 恒显（不可在显示属性里关闭） | 14px 字形 + 颜色；按钮带当前状态 `aria-label` 与 tooltip |
 | 前导 | 编号 | `item.id` | 恒显 | 56px、12px 三级色、等宽数字、单行省略 |
 | 主列 | 标题 | `item.title` | 恒显 | 14/1.45/500、单行省略；空标题兜底文案 |
-| 行尾 | 负责人 | `fields.assignment.assignee`（Bot id 字符串） | 开 | 胶囊显示原值（未指派不渲染；M7 不额外拉取 Bot 名称） |
-| 行尾 | 排期 | `fields.schedule.start` / `end`（ISO date） | 开 | `MM-DD – MM-DD`（单边缺失只显一侧；都没有不渲染；UTC 月/日避免时区偏移） |
-| 行尾 | 进度 | `derived.progress`（`{ done, total, ratio }`） | 开 | 显示 `done/total`（无 `children` / `progress`、或 `total === 0` 不渲染）；依赖 `list` 请求 `include: ['progress']` |
-| 行尾 | 更新时间 | `item.updatedAt` | 开 | `更新于 MM-DD`（12px 三级色等宽） |
-| 行尾 | 创建时间 | `item.createdAt` | 关 | `创建于 MM-DD`（12px 三级色等宽） |
+| 行尾 | 负责人 | `fields.assignment.assignee`（Bot id 字符串） | 开 | 固定 56px 列；有值显示 20px 高胶囊原值（未指派保留空列宽，不渲染胶囊；M7 不额外拉取 Bot 名称） |
+| 行尾 | 排期 | `fields.schedule.start` / `end`（ISO date） | 开 | 固定 96px 列右对齐；`MM-DD – MM-DD`（单边缺失只显一侧；都没有保留空列宽；UTC 月/日避免时区偏移） |
+| 行尾 | 进度 | `derived.progress`（`{ done, total, ratio }`） | 开 | 固定 32px 列右对齐；显示 `done/total`（无 `children` / `progress`、或 `total === 0` 保留空列宽）；依赖 `list` 请求 `include: ['progress']` |
+| 行尾 | 更新时间 | `item.updatedAt` | 开 | 固定 36px 列右对齐；只显 `MM-DD`，`title` / `aria-label` 用 `list.updated_at` 语义（`更新于 MM-DD`） |
+| 行尾 | 创建时间 | `item.createdAt` | 关 | 固定 36px 列右对齐；只显 `MM-DD`，`title` / `aria-label` 用 `list.created_at` 语义（`创建于 MM-DD`） |
 
 - `listProperties` 是列表专属的可见属性 id 数组，默认 `['assignee', 'schedule', 'progress', 'updatedAt']`；不改动既有 `properties`（表格 / 看板继续使用），避免影响其他视图。
 - 属性按固定顺序渲染：`assignee → schedule → progress → updatedAt → createdAt`（不随勾选顺序变化）。
@@ -256,17 +253,17 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 
 | # | 交互 | 行为与契约 |
 |---|---|---|
-| 1 | 新建条目 | 工具栏「新建条目」或状态分组头「+」打开 `CreateItemDialog`（后者预选该分组状态）。标题文本框自动聚焦；标题去空白后 1–500 字符，空或超长就地报错不提交；状态下拉列七态（默认 `todo`，按词序带字形）。Enter 提交（IME 组合中不提交）、Esc 关闭（pending 时禁用）、遮罩点击关闭（非 pending）。每次打开生成一个 `requestId`，失败重试复用同一个；提交中按钮锁定显示「创建中…」。成功：`client.create({ title, status, actor, requestId })` 返回 `Item` → 关闭弹窗 → 重新 `list` 当前查询 → 选中并滚动到新行；若当前搜索 / 筛选把新条目隐藏，则清空搜索文本与筛选条件后再选中（或显示「已创建 ITM-n，当前筛选下不可见」+「清除筛选」提示，二选一由实现固定为清空筛选路径并在测试锁定）。不自动打开详情（留在列表）。 |
+| 1 | 新建条目 | 标题行右上「新建条目」或状态分组头「+」打开 `CreateItemDialog`（后者预选该分组状态）。标题文本框自动聚焦；标题去空白后 1–500 字符，空或超长就地报错不提交；状态下拉列七态（默认 `todo`，按词序带字形）。Enter 提交（IME 组合中不提交）、Esc 关闭（pending 时禁用）、遮罩点击关闭（非 pending）。每次打开生成一个 `requestId`，失败重试复用同一个；提交中按钮锁定显示「创建中…」。成功：`client.create({ title, status, actor, requestId })` 返回 `Item` → 关闭弹窗 → 重新 `list` 当前查询 → 选中并滚动到新行；若当前搜索 / 筛选把新条目隐藏，则清空搜索文本与筛选条件后再选中（或显示「已创建 ITM-n，当前筛选下不可见」+「清除筛选」提示，二选一由实现固定为清空筛选路径并在测试锁定）。不自动打开详情（留在列表）。 |
 | 2 | 行内改状态 | 行前导状态字形是 `<button>`（28×28 热区，`aria-haspopup="menu"`、`aria-expanded`）。点击打开 `StatusMenu`：顶部当前状态（勾选、不触发），下方按词表顺序列 `ALLOWED_TRANSITIONS[current]` 中的合法目标；无合法目标时菜单只显示当前状态。键盘：上下键移动、Home/End、Enter/Space 选择、Esc 关闭并把焦点还给状态按钮。选择目标 → 禁用菜单并调 `client.update(id, { status: target, expectedRev: item.rev, actor })`；成功用返回的 `Item` 替换行数据（行移动到目标分组、组计数与空组随之更新），焦点回到该行状态按钮。失败：`item/conflict` 时先 `client.get(id)` 同步最新 `rev` 再显示行内错误（`role="alert"`）并允许重新操作；`item/transition-invalid` 同样 `get` 同步并提示；`item/invalid` / `remote-access/denied` 等按 `error.code` 显示对应错误文案。不做乐观改状态。 |
 | 3 | 行内改标题 | 双击标题或焦点在行上按 F2 进入编辑（详情进入方式不变）。编辑时标题位置替换为 28px 高输入框（自动聚焦并全选），行命中区切换为不可点击容器；Enter 或失焦保存、Esc 取消并恢复焦点到行；IME 组合中 Enter 不保存。保存前 trim；空串或 >500 字符就地报错、不调 RPC；内容未变直接退出。保存调 `client.update(id, { title, expectedRev: item.rev, actor })`；成功替换行数据并退出编辑；`item/conflict` 时 `get` 同步最新 `rev`、保留草稿并显示错误，用户再次 Enter 用新 `rev` 重试；`item/invalid` 保留草稿就地提示。 |
 | 4 | 打开详情 | 点击行命中区（编号 / 标题 / 行尾空白）调用 `onOpenItem(id)`，默认写入 `?item=ITM-n` 并切到 `DocumentDetailPage`；从详情返回列表保留视图状态与数据（现有 `openedItemId` 机制）。选中行背景 `--dsw-alias-interactive-bg-active`；状态按钮、标题编辑输入、菜单点击不冒泡触发行打开。 |
 | 5 | 分组 | 默认 `groupBy: 'status'`；Display 面板可选：不分组 / 状态 / 任一非 `string[]` / `object` 的 capability 字段（沿用现有选项生成）。状态分组固定按词表顺序；capability 字段分组保持现有 `groupItems` 顺序。`showEmptyGroups` 默认 `false`；为 `true` 时状态分组补齐全部 7 组（可折叠，计数 0）。每组头点击折叠 / 展开；`aria-expanded`；状态分组头右侧「+」打开新建弹窗并预选该状态；不分组时不渲染分组头。 |
 | 6 | 折叠持久化 | 折叠状态存 `viewState.collapsedGroups`（键 `${groupBy}:${key}`），随 `matter.view.v2` 写 localStorage；刷新页面后保持；切换 `groupBy` 互不影响；重置显示设置清空折叠。折叠组不渲染行，计数保留。 |
 | 7 | 搜索 | 工具栏搜索按钮展开 168px 行内输入框（自动聚焦）；输入实时按标题或编号不区分大小写过滤（客户端）；有内容时显示清除按钮；Esc 收起并清空搜索，焦点回到搜索按钮；再次打开保留已有文本。搜索与筛选叠加（AND）。 |
-| 8 | 筛选 | `FilterPanel` 条件构建器：AND / OR、字段（内置 title / status / id + descriptor 能力字段）、操作符、值、添加 / 删除 / 清除；status 选项中七态按词序；AND 条件随 `ItemQuery.where` 下推，OR 与搜索客户端执行；工具按钮显示条件数徽标与激活指示；无匹配时展示筛选空态与「清除筛选」。 |
+| 8 | 筛选 | `FilterPanel`：顶部 `Add filter…` 输入行添加条件，空条件时显示带图标的属性快速添加列表（内置 title / status / id + descriptor 能力字段；状态属性用列表同款 StatusGlyph，图标槽 16px 对齐），条件行是 ghost select 可编辑 AND / OR、字段、操作符、值、删除 / 清除；status 选项中七态按词序；AND 条件随 `ItemQuery.where` 下推，OR 与搜索客户端执行；工具按钮显示条件数徽标与激活指示；无匹配时展示筛选空态与「清除筛选」。 |
 | 9 | 排序 | Display 面板排序字段（创建时间 / 更新时间 / 标题 / 状态 / 能力字段）+ 方向按钮；以 `ItemQuery.orderBy` 下推并在客户端 `sortItems` 兜底；分组内按排序，状态组顺序不随排序改变。默认 `createdAt desc`。 |
 | 10 | 显示属性 | Display 面板「显示属性」chips（`listProperties`）：负责人 / 排期 / 进度 / 更新时间 / 创建时间；`aria-pressed` 切换；行尾即时增减；刷新后保持（localStorage v2）。 |
-| 11 | 密度 | Display 面板「紧凑模式」开关；行 44 ↔ 32px（padding 6/8 ↔ 4/8）；分组头与字号不变；刷新后保持。工具栏不再放紧凑图标按钮。 |
+| 11 | 密度 | Display 面板 List options 下的「紧凑模式」开关；行 36 ↔ 30px（padding 均 0/8）；分组条与字号不变；刷新后保持。工具栏不放紧凑图标按钮。 |
 | 12 | 刷新 | 工具栏刷新图标按钮（28×28，`aria-label` / tooltip「刷新」）。点击重新拉取 `capabilities()` 与 `list(query)`：保留现有行与筛选 / 排序 / 折叠，列表根 `aria-busy="true"`，按钮禁用并转圈；成功替换数据；失败若有旧数据则在列表上方显示错误条 +「重试」（不清空列表），无旧数据走错误态。首次进入仍显示骨架。 |
 | 13 | 三态与错误 | 初始加载：骨架 5 行（按当前密度）；无任何条目：空态「暂无条目」+ 说明 +「新建条目」动作；有数据但被搜索 / 筛选清空：筛选空态「没有匹配的条目」+「清除筛选」；首次加载失败：错误态「加载失败」+「重试」；行内操作错误显示在行下方 `role="alert"` 小字（按 `error.code` 取文案）。 |
 | 14 | 不做项 | 多选 / 批量、拖拽排序、右键菜单、分页（列表最多渲染服务端默认 100 条）、保存自定义视图、URL 共享筛选、SSE 实时推送 —— 明确留待后续，不在 M7 做半成品控件。 |
@@ -289,9 +286,9 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 
 ### 6.7 响应式（390px）
 
-- 主容器 `matter-main` ≤480px 时页面内缩 20px；列表根声明 `container: matter-list / inline-size`。
+- 主容器 `matter-main` ≤480px 时页面内缩 20px；列表根与页头同宽居中，列表 body 声明 `container: matter-list / inline-size`。
 - ≤440px：行命中区允许换行、标题最小保底 96px、行尾 `flex: 0 1 auto`；≤380px：行尾整体折到第二行（`flex: 1 0 100%`），不隐藏任何属性。
-- 触控（`pointer: coarse`）：工具栏控件 36px、图标按钮 36×36、分组头 36px、分组「+」32×32、输入框 36px；状态按钮 28px 热区在 44px 行内仍可点。
+- 触控（`pointer: coarse`）：工具栏图标按钮 36×36、分组条 36px、分组「+」32×32、输入框 36px；状态按钮 28px 热区在 36px 行内仍可点。
 - 弹窗 / 菜单：宽 `min(560px, calc(100vw - 32px))` 与 `min(208px, calc(100vw - 16px))`；最大高度受视口约束可滚动。
 - reduced-motion：禁用背景过渡、箭头旋转过渡与骨架脉冲。
 
@@ -333,9 +330,15 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 | `list.error_denied` | You do not have permission to change items | 没有权限修改条目 |
 | `list.error_not_found` | Item no longer exists | 条目已不存在 |
 | `display.show_empty_groups` | Show empty groups | 显示空分组 |
+| `display.list_options` | List options | 列表选项 |
+| `display.compact` | Compact mode | 紧凑模式 |
+| `display.properties` | Display properties | 显示属性 |
+| `display.board_unavailable` | Board display options are not available yet | 看板显示选项暂未开放 |
+| `filter.add` | Add filter… | 添加筛选… |
 | `field.assignee` | Assignee | 负责人 |
 | `field.schedule` | Schedule | 排期 |
 | `field.progress` | Progress | 进度 |
+| `list.updated_at` | Updated {date} | 更新于 {date} |
 | `list.created_at` | Created {date} | 创建于 {date} |
 
 ## 7. 数据与契约
@@ -440,6 +443,7 @@ MatterMainPage                     ← 持有 ItemClient、视图状态（localS
 | WP1 · 内核七态与下游适配 | `packages/item/item`（types / service / capabilities / 测试 / demo）、`packages/api/item-controller` 测试、`packages/bot/bot`（runtime + 测试）、`packages/api/bot-controller` 测试、`packages/external/external`（task-service + 测试）、`packages/api/external-controller` 测试、内核 / bot / external 文档与预算 | 七态转换全矩阵单测通过；默认 `todo`；bot 与外部推进与 §4.4 一致；插件测试仍绿；`typecheck`、文档门禁绿 |
 | WP2 · 列表视图重做 | `packages/client/ui-matter`：contract / domain（状态词表、视图状态 v2、mock）、apply 列表组件与样式、工具栏 / 筛选 / 显示 / 状态字形 / 新建弹窗 / locale、其余六视图状态适配与全部客户端测试 | 列表交互 jsdom 单测全绿；客户端门禁（domain-graph / i18n / css / locale）绿；390px 与明暗主题人工核对；无假交互（所有写操作经 RPC） |
 | WP3 · 真机验证与宿主重启 | 更新 `.playwright-mcp/web-host` seed / README / 检查脚本；重建客户端与 controller 产物；重启隔离 Web 宿主并跑 §9.4 验收；归档 `default-workspace/verification/M7/`；录屏 GIF；规格与架构现状收口 | §9.4 全部步骤有证据；无 pageerror / console error / 外部请求；GIF 附 PR；`pnpm run check-all` 绿 |
+| WP4 · Linear 对齐 | `MatterMainPage` / `ViewToolbar` / `ListView` / `DisplayPanel` / `FilterPanel` / `StateBox` 与对应 CSS、`locale.ts` 与测试；更新 §6 规格 | 页头 / 视图条 / 分组条 / 固定列行 / 显示与筛选面板对齐 Linear；13 条交互无回归；明暗主题与 390px 验收 |
 
 ## 11. 已定决策
 
