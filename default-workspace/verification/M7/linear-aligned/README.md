@@ -77,3 +77,11 @@
 - 无头 Chrome 在重启后的隔离宿主（1440×900）17 项断言全部通过：14 行编号均为 `#n`、ITM-12 显示 `#12` 且无 `ITM-` 泄漏；搜索三种写法均命中 ITM-12；筛选 `编号 等于 #12` 只剩 ITM-12 且回显 `#12`；详情面包屑 / meta / 编号 chip 均显示 `#12`，地址与 `data-matter-item` 仍为 `ITM-12`；console error / pageerror 均为 0。
 - 报告见 `wp6-report.json`，断言脚本见 `verify-numbering.mjs`，门禁输出见 `wp6-gates.txt`。
 - 截图：`14-numbering-list.png`（列表编号 `#12` 等）、`15-numbering-filter.png`（编号筛选归一 `#12` 只剩一条）、`16-numbering-detail.png`（详情面包屑 / meta / chip 显示 `#12`）。
+
+## WP7 · 优先级图标改用 v3 单色样式（2027-01-02）
+
+- `PriorityGlyph` 改为 v3 `PriorityIcon` 形态，单色 `currentColor`（不再按档位用颜色 token）：`none` 三条短横（opacity 0.9）、`low` 竖条 1 / 0.4 / 0.4、`medium` 1 / 1 / 0.4、`high` 1 / 1 / 1（从左到右 `fill-opacity`）、`urgent` 圆角方框感叹号 path；枚举值与标签（无 / 低 / 中 / 高 / 紧急）不变。
+- 删除 `PRIORITY_GLYPH_COLOR` 领域颜色映射；`docs/design/m7-list-view-spec.md` §4.5 与组件树同步为单色三竖条 + 三短横。
+- 无头 Chrome（1440×900）15 项断言全部通过：列表五档字形均为 `fill="currentColor"` 且无内联颜色、形状与 v3 一致；筛选优先级值菜单五档单色字形与标签正确；console error / pageerror 均为 0。
+- 报告见 `wp7-report.json`，断言脚本见 `verify-wp7.mjs`，门禁输出见 `gates-wp7.txt`。
+- 截图：`17-priority-list.png`（列表单色优先级图标）、`18-priority-filter-values.png`（筛选面板优先级值菜单）。

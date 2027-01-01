@@ -42,7 +42,6 @@ export {
   type RunEvidenceViewModel,
 } from './bot-views.ts'
 export {
-  PRIORITY_GLYPH_COLOR,
   STATUS_GLYPH_COLOR,
   readListProperty,
   readPriority,

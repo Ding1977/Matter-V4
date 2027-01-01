@@ -110,7 +110,7 @@ WP5 第二轮 Linear 对齐补齐三件事：列表顶部改为保存的视图 t
 | `duplicate` | 实心圆 + 两条斜杠 | `--dsw-alias-label-tertiary` |
 
 - 状态点（8–10px，看板 / 卡片 / 日历 / 表格等复用）：`backlog / todo` 用中性三级色（`--dsw-alias-label-tertiary` 或 `--dsw-alias-label-caption`），`in_progress` business、`in_review` warn、`done` success、`canceled` error、`duplicate` caption；颜色之外必须有文字或字形差异（不单靠颜色）。
-- 优先级字形（14px，`PriorityGlyph`；枚举顺序 `none → low → medium → high → urgent`，内置 capability `priority.level` 缺省 `none`）：`none` 三条短横灰、`low` 单根短条、`medium` 亮 1 格、`high` 亮 2 格、`urgent` 亮 3 格（红/橙）；token 依次为 `label-tertiary / label-secondary / state-business-primary / state-warn-primary / state-error-primary`。
+- 优先级字形（14px，`PriorityGlyph`；枚举顺序 `none → low → medium → high → urgent`，内置 capability `priority.level` 缺省 `none`）：沿用 v3 单色 `currentColor` 样式，不按档位上色；`none` 三条短横（`opacity 0.9`），`low / medium / high` 为三根圆角竖条（`viewBox 0 0 16 16`），以 `fill-opacity` 逐级点亮（`low: 1 / 0.4 / 0.4`、`medium: 1 / 1 / 0.4`、`high: 1 / 1 / 1`，从左到右），`urgent` 为圆角方框感叹号 path。
 
 ## 5. v3 与 Linear 调研结论
 
@@ -207,7 +207,7 @@ MatterMainPage                     ← 持有 ItemClient、保存视图状态（
 │  ├─ Popover + FilterPanel       ← 可搜索 ghost 字段选择器 → 值菜单 → ghost 条件行 + AND/OR 构建器
 │  └─ Popover + DisplayPanel      ← 七形态 tabs（列表/表格/看板/进度/日历/卡片/地图）+ 分组 / 排序 / 空分组 / 紧凑 / listProperties / 重置
 ├─ ListView                       ← 分组条 + 固定列行 + 三态 + 持久化折叠
-│  ├─ PriorityGlyph               ← 五档 14px 优先级字形（颜色 token 见 §4.5）
+│  ├─ PriorityGlyph               ← 五档 14px 单色优先级字形（形态见 §4.5）
 │  ├─ StatusGlyph                 ← 七态 14px 字形（v3 SVG 形态 + token 颜色）
 │  ├─ ListGroupHeader             ← 折叠箭头 + 优先级/状态图标槽 + 名称 + 计数 + 「+」
 │  ├─ ListRow                     ← 优先级图标 + 状态按钮 + 行命中区 + 行尾固定列属性 + 行内标题编辑 + 行内错误

@@ -38,15 +38,6 @@ export const STATUS_GLYPH_COLOR: Readonly<Record<ItemStatus, string>> = {
   duplicate: 'var(--dsw-alias-label-tertiary)',
 }
 
-/** Color tokens for the five priority glyphs. */
-export const PRIORITY_GLYPH_COLOR: Readonly<Record<PriorityLevel, string>> = {
-  none: 'var(--dsw-alias-label-tertiary)',
-  low: 'var(--dsw-alias-label-secondary)',
-  medium: 'var(--dsw-alias-state-business-primary)',
-  high: 'var(--dsw-alias-state-warn-primary)',
-  urgent: 'var(--dsw-alias-state-error-primary)',
-}
-
 /** One row in the list view. */
 export interface ListRowViewModel {
   /** Item id. */

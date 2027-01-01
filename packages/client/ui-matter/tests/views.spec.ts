@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CapabilityDescriptor, Item } from '../src/client/contract/index.ts'
 import {
-  PRIORITY_GLYPH_COLOR,
   STATUS_GLYPH_COLOR,
   readListProperty,
   readPriority,
@@ -176,7 +175,7 @@ describe('toListViewModel', () => {
     expect(readListProperty(withProgress, 'progress')).toBe('1/3')
   })
 
-  it('exposes the seven status glyph colors and five priority glyph colors', () => {
+  it('exposes the seven status glyph colors', () => {
     expect(STATUS_GLYPH_COLOR).toEqual({
       backlog: 'var(--dsw-alias-label-secondary)',
       todo: 'var(--dsw-alias-state-done-primary)',
@@ -185,13 +184,6 @@ describe('toListViewModel', () => {
       done: 'var(--dsw-alias-state-success-primary)',
       canceled: 'var(--dsw-alias-state-error-primary)',
       duplicate: 'var(--dsw-alias-label-tertiary)',
-    })
-    expect(PRIORITY_GLYPH_COLOR).toEqual({
-      none: 'var(--dsw-alias-label-tertiary)',
-      low: 'var(--dsw-alias-label-secondary)',
-      medium: 'var(--dsw-alias-state-business-primary)',
-      high: 'var(--dsw-alias-state-warn-primary)',
-      urgent: 'var(--dsw-alias-state-error-primary)',
     })
   })
 
