@@ -11,7 +11,7 @@ Bot 领域包：Bot 与 Run 实体、`BotStore` / `RunStore` 端口与内存 pro
 - 事件流由 `RunStore` 持有（共享 `bot_events`）：`bot/created`、`run/queued`、`run/started`、`run/failed`、`run/succeeded`、`run/escalated`，`seq` 单调只追加。
 - actor：人调用写 `user:owner`；运行时只按落盘 `Run.botId` 派生 `bot:<botId>` 推进 Item 状态与创建升级 decision。
 - 重试：`attempts < maxAttempts`（默认 2，1–5）回 `queued` 重排；耗尽创建 decision Item（`options: ['retry','cancel']`、`recommended: 'retry'`、`sessionId` 为失败会话、无 `parentId`），成功后转 `escalated` 记 `escalationItemId`，失败停在 `failed` 并在 `run/failed` 记 `escalationError`。
-- `BotStore` / `RunStore` 的内存 provider 为 `MemoryBotStore` / `MemoryRunStore`；`MemoryBotStore` 接收共享事件写入者以原子记录 `bot/created`。
+- `BotStore` / `RunStore` 的内存 provider 为 `MemoryBotStore` / `MemoryRunStore`；`MemoryBotStore` 接收共享事件写入者以原子记录 `bot/created`；`BotRuntime.stop()` 停止接收新 Run 并清空排队，进行中的尝试继续完成。
 - 错误码共 7 个：`bot/not-found`、`bot/invalid`、`bot/conflict`、`bot/not-assigned`、`bot/run-not-found`、`bot/run-active`、`bot/home-failed`。Worker 失败码：`worker/failed`、`worker/timeout`、`worker/unavailable`、`worker/invalid-result`。
 
 ## Model Experience

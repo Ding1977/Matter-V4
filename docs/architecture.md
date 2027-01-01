@@ -20,6 +20,7 @@
 | `packages/view-*/` | 呈现层：7 种视图 + 文档详情（client 插件，走 DSH `ui-slots`） |
 | `packages/client/ui-matter/` | 客户端外壳（三层、路由、槽位、locale）与视图原型 |
 | `packages/bot/bot/` | `@matter/bot`：Bot / Run 实体、存储端口、服务、运行时、重试与升级 |
+| `packages/api/bot-controller/` | `@matter/bot-controller`：`matterBots` Remote、Bot home、DSH worker 与 host 插件 |
 | `plugins/` | DSH 宿主侧插件 row（`cordis.patch.yml` insert 一行挂上） |
 | `apps/` | 空（Web 用 DSH 的 Web；桌面用 DSH 桌面壳） |
 

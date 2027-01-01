@@ -22,6 +22,9 @@ export const PROFILE_NAME = 'm2a'
 /** Package name linked into the profile and registered with `typert-loader`. */
 export const CONTROLLER_PACKAGE = '@matter/item-controller'
 
+/** Bot controller package linked into the profile when bot verification is requested. */
+export const BOT_CONTROLLER_PACKAGE = '@matter/bot-controller'
+
 /** Client UI package linked into the profile for browser verification. */
 export const UI_MATTER_PACKAGE = '@matter/ui-matter'
 
@@ -31,18 +34,32 @@ export const UI_MATTER_PACKAGE = '@matter/ui-matter'
  * @returns the profile overlay YAML.
  */
 export function hostPatchYaml(options = {}) {
+  const packages = [
+    "      - '@deepseek-ai/dsh-file-reference'",
+    "      - '@matter/item-controller'",
+  ]
+  const insert = [
+    '    - id: matter-item-controller',
+    "      name: '@matter/item-controller/host'",
+    '      config: {}',
+  ]
+  if (options.withBots === true) {
+    packages.push("      - '@matter/bot-controller'")
+    insert.push(
+      '    - id: matter-bot-controller',
+      "      name: '@matter/bot-controller/host'",
+      '      config: {}',
+    )
+  }
   const rows = [
     '# M2a isolated host overlay: mount the Item controller host plugin and',
     '# register its generated Typert contract with the loader.',
     '- id: typert-loader',
     '  config:',
     '    packages:',
-    "      - '@deepseek-ai/dsh-file-reference'",
-    "      - '@matter/item-controller'",
+    ...packages,
     '- insert:',
-    '    - id: matter-item-controller',
-    "      name: '@matter/item-controller/host'",
-    '      config: {}',
+    ...insert,
   ]
   if (options.withUiMatter === true) {
     rows.push(
@@ -68,11 +85,17 @@ export function hostPaths(root, profileName = PROFILE_NAME) {
  * @param options - repository root, isolation root, and profile name.
  * @returns absolute paths of the assembled profile.
  */
-export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false }) {
+export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false }) {
   const controllerDir = join(repo, 'packages', 'api', 'item-controller')
   if (!existsSync(join(controllerDir, 'lib', 'host.js'))) {
     throw new Error(
       `missing ${join(controllerDir, 'lib', 'host.js')}; build the controller first: pnpm --filter @matter/item-controller build`,
+    )
+  }
+  const botControllerDir = join(repo, 'packages', 'api', 'bot-controller')
+  if (withBots && !existsSync(join(botControllerDir, 'lib', 'host.js'))) {
+    throw new Error(
+      `missing ${join(botControllerDir, 'lib', 'host.js')}; build the bot controller first: pnpm --filter @matter/bot-controller build`,
     )
   }
   const uiMatterDir = join(repo, 'packages', 'client', 'ui-matter')
@@ -101,13 +124,21 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
     }, null, 2)}\n`,
   )
   writeFileSync(join(paths.profile, 'cordis.yml'), '[]\n')
-  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter }))
+  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter, withBots }))
   symlinkSync(controllerDir, join(paths.profile, 'node_modules', '@matter', 'item-controller'), 'dir')
+  if (withBots) {
+    symlinkSync(botControllerDir, join(paths.profile, 'node_modules', '@matter', 'bot-controller'), 'dir')
+  }
   if (withUiMatter) {
     symlinkSync(uiMatterDir, join(paths.profile, 'node_modules', '@matter', 'ui-matter'), 'dir')
   }
 
-  return { ...paths, controllerDir, ...(withUiMatter ? { uiMatterDir } : {}) }
+  return {
+    ...paths,
+    controllerDir,
+    ...(withBots ? { botControllerDir } : {}),
+    ...(withUiMatter ? { uiMatterDir } : {}),
+  }
 }
 
 /** Minimal environment that keeps the host isolated from the real user home. */
