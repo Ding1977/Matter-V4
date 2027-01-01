@@ -1,0 +1,5 @@
+# Matter team plugin bundle: mount the Team host plugin row.
+- insert:
+    - id: matter-plugin-team
+      name: '@matter/plugin-team/host'
+      config: {}

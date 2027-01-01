@@ -6,6 +6,7 @@
     "@matter/external-controller": "internal",
     "@matter/item": "internal",
     "@matter/item-controller": "internal",
-    "@matter/ui-matter": "internal"
+    "@matter/ui-matter": "internal",
+    "@matter/plugin-team": "internal"
   }
 }

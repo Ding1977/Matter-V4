@@ -10,7 +10,7 @@
  * Re-running the assembler rebuilds the profile directory from scratch, so the
  * verification always starts from a clean host state.
  *
- * Usage: node assemble.mjs [--root <dir>] [--repo <dir>]
+ * Usage: node assemble.mjs [--root <dir>] [--repo <dir>] [--plugin <pkg>]... [--disable-plugin <pkg>]...
  */
 import { existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -35,11 +35,35 @@ export const UI_MATTER_PACKAGE = '@matter/ui-matter'
 export const SCRIPTED_LLM_PACKAGE = '@matter-verification/scripted-llm'
 
 /**
+ * Resolve a `@matter/plugin-<name>` package to its workspace directory.
+ * @param repo - repository root.
+ * @param packageName - plugin package name.
+ * @returns the package directory.
+ */
+export function pluginDirOf(repo, packageName) {
+  if (!packageName.startsWith('@matter/plugin-')) {
+    throw new Error(`unsupported plugin package ${packageName}; expected @matter/plugin-<name>`)
+  }
+  return join(repo, 'packages', 'plugins', packageName.slice('@matter/plugin-'.length))
+}
+
+/**
+ * Derive the profile row id inserted by a plugin bundle patch.
+ * @param packageName - plugin package name.
+ * @returns the row id, e.g. `matter-plugin-team`.
+ */
+export function pluginRowId(packageName) {
+  return `matter-${packageName.split('/').at(-1) ?? packageName}`
+}
+
+/**
  * Patch layer that mounts the controller and registers its Typert contract.
  * @param options - optional browser plugin mounting.
  * @returns the profile overlay YAML.
  */
 export function hostPatchYaml(options = {}) {
+  const plugins = options.plugins ?? []
+  const disabledPlugins = options.disabledPlugins ?? []
   const packages = [
     "      - '@deepseek-ai/dsh-file-reference'",
     "      - '@matter/item-controller'",
@@ -72,6 +96,9 @@ export function hostPatchYaml(options = {}) {
       '      config: {}',
     )
   }
+  for (const plugin of plugins) {
+    packages.push(`      - '${plugin}'`)
+  }
   const rows = [
     '# M2a isolated host overlay: mount the Item controller host plugin and',
     '# register its generated Typert contract with the loader.',
@@ -86,6 +113,12 @@ export function hostPatchYaml(options = {}) {
     rows.push(
       '    - id: matter-ui-matter',
       `      name: '${UI_MATTER_PACKAGE}'`,
+    )
+  }
+  for (const plugin of disabledPlugins) {
+    rows.push(
+      `- id: ${pluginRowId(plugin)}`,
+      '  disabled: true',
     )
   }
   rows.push('')
@@ -106,7 +139,7 @@ export function hostPaths(root, profileName = PROFILE_NAME) {
  * @param options - repository root, isolation root, and profile name.
  * @returns absolute paths of the assembled profile.
  */
-export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false, withExternal = false, withScriptedLlm = false }) {
+export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMatter = false, withBots = false, withExternal = false, withScriptedLlm = false, plugins = [], disabledPlugins = [] }) {
   const controllerDir = join(repo, 'packages', 'api', 'item-controller')
   if (!existsSync(join(controllerDir, 'lib', 'host.js'))) {
     throw new Error(
@@ -135,11 +168,30 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
   if (withScriptedLlm && !existsSync(join(scriptedLlmDir, 'index.mjs'))) {
     throw new Error(`missing ${join(scriptedLlmDir, 'index.mjs')}; M4 scripted LLM verification plugin is required`)
   }
+  const pluginDirs = {}
+  for (const plugin of plugins) {
+    const dir = pluginDirOf(repo, plugin)
+    if (!existsSync(join(dir, 'lib', 'host.js'))) {
+      throw new Error(
+        `missing ${join(dir, 'lib', 'host.js')}; build the plugin first: pnpm --filter ${plugin} build`,
+      )
+    }
+    if (!existsSync(join(dir, 'cordis.patch.yml'))) {
+      throw new Error(`missing ${join(dir, 'cordis.patch.yml')}; plugin ${plugin} must declare a bundle patch`)
+    }
+    pluginDirs[plugin] = dir
+  }
   const paths = hostPaths(root, profileName)
   for (const dir of [paths.profile, paths.workspace, paths.home]) rmSync(dir, { recursive: true, force: true })
   mkdirSync(join(paths.profile, 'node_modules', '@matter'), { recursive: true })
   if (withScriptedLlm) {
     mkdirSync(join(paths.profile, 'node_modules', '@matter-verification'), { recursive: true })
+  }
+  for (const plugin of plugins) {
+    const parts = plugin.split('/')
+    if (parts.length === 2 && parts[0].startsWith('@')) {
+      mkdirSync(join(paths.profile, 'node_modules', parts[0]), { recursive: true })
+    }
   }
   mkdirSync(paths.home, { recursive: true })
   mkdirSync(paths.workspace, { recursive: true })
@@ -152,13 +204,16 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
       dependencies: {},
       dsh: {
         profile: {
-          bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
+          bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', ...plugins],
         },
       },
     }, null, 2)}\n`,
   )
   writeFileSync(join(paths.profile, 'cordis.yml'), '[]\n')
-  writeFileSync(join(paths.profile, 'cordis.patch.yml'), hostPatchYaml({ withUiMatter, withBots, withExternal, withScriptedLlm }))
+  writeFileSync(
+    join(paths.profile, 'cordis.patch.yml'),
+    hostPatchYaml({ withUiMatter, withBots, withExternal, withScriptedLlm, plugins, disabledPlugins }),
+  )
   symlinkSync(controllerDir, join(paths.profile, 'node_modules', '@matter', 'item-controller'), 'dir')
   if (withBots) {
     symlinkSync(botControllerDir, join(paths.profile, 'node_modules', '@matter', 'bot-controller'), 'dir')
@@ -172,6 +227,9 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
   if (withScriptedLlm) {
     symlinkSync(scriptedLlmDir, join(paths.profile, 'node_modules', '@matter-verification', 'scripted-llm'), 'dir')
   }
+  for (const plugin of plugins) {
+    symlinkSync(pluginDirs[plugin], join(paths.profile, 'node_modules', ...plugin.split('/')), 'dir')
+  }
 
   return {
     ...paths,
@@ -180,6 +238,7 @@ export function assembleHost({ root, repo, profileName = PROFILE_NAME, withUiMat
     ...(withExternal ? { externalControllerDir } : {}),
     ...(withUiMatter ? { uiMatterDir } : {}),
     ...(withScriptedLlm ? { scriptedLlmDir } : {}),
+    ...(plugins.length === 0 ? {} : { pluginDirs }),
   }
 }
 
@@ -197,11 +256,15 @@ function main(argv) {
   const scriptsDir = dirname(fileURLToPath(import.meta.url))
   let repo = resolve(scriptsDir, '..', '..', '..', '..', '..')
   let root = join(process.env.TMPDIR ?? '/tmp', 'm2a-host')
+  const plugins = []
+  const disabledPlugins = []
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--root' && argv[i + 1] !== undefined) root = resolve(argv[++i])
     else if (argv[i] === '--repo' && argv[i + 1] !== undefined) repo = resolve(argv[++i])
+    else if (argv[i] === '--plugin' && argv[i + 1] !== undefined) plugins.push(argv[++i])
+    else if (argv[i] === '--disable-plugin' && argv[i + 1] !== undefined) disabledPlugins.push(argv[++i])
   }
-  const assembled = assembleHost({ root, repo })
+  const assembled = assembleHost({ root, repo, plugins, disabledPlugins })
   console.log(JSON.stringify(assembled, null, 2))
 }
 
