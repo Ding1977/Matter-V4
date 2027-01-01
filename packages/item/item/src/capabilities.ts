@@ -141,6 +141,17 @@ export const scheduleCapability: Capability = {
   version: 1,
 }
 
+/** The Bot currently responsible for this Item. */
+export const assignmentCapability: Capability = {
+  id: 'assignment',
+  label: '指派',
+  description: '该 Item 当前归哪个 Bot 负责',
+  fields: {
+    assignee: { type: 'string' },
+  },
+  version: 1,
+}
+
 /** All built-in capabilities in registration order. */
 export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   childrenCapability,
@@ -154,6 +165,7 @@ export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   dependencyCapability,
   geoCapability,
   scheduleCapability,
+  assignmentCapability,
 ]
 
 /** Register every built-in capability into the given registry. */

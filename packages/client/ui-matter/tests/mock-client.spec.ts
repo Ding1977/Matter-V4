@@ -13,9 +13,12 @@ describe('createMockItemClient', () => {
     const children = result.items.filter(item => item.parentId === 'ITM-1')
     expect(children).toHaveLength(2)
     expect(children.some(child => child.status === 'done')).toBe(true)
+    const assigned = result.items.find(item => item.id === 'ITM-3')
+    expect(assigned?.capabilities).toContain('assignment')
+    expect(assigned?.fields.assignment).toEqual({ assignee: 'BOT-1' })
   })
 
-  it('exposes all eleven built-in capability descriptors', async () => {
+  it('exposes all twelve built-in capability descriptors', async () => {
     const client = createMockItemClient()
     const descriptors = await client.capabilities()
     expect(descriptors.map(descriptor => descriptor.id)).toEqual([
@@ -30,12 +33,21 @@ describe('createMockItemClient', () => {
       'dependency',
       'geo',
       'schedule',
+      'assignment',
     ])
     const progress = descriptors.find(descriptor => descriptor.id === 'progress')
     expect(progress?.dependsOn).toEqual(['children'])
     expect(progress?.version).toBe(1)
     const document = descriptors.find(descriptor => descriptor.id === 'document')
     expect(document?.fields).toEqual({ blocks: { type: 'string' } })
+    const assignment = descriptors.find(descriptor => descriptor.id === 'assignment')
+    expect(assignment).toEqual({
+      id: 'assignment',
+      label: '指派',
+      description: '该 Item 当前归哪个 Bot 负责',
+      fields: { assignee: { type: 'string' } },
+      version: 1,
+    })
   })
 
   it('attaches derived progress when include requests it', async () => {

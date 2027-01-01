@@ -23,7 +23,7 @@ import type {
 export interface MockItemClientSeed {
   /** Items loaded into the in-memory store; defaults to three sample Items. */
   readonly items?: readonly Item[]
-  /** Capability descriptors exposed by the client; defaults to all eleven built-ins. */
+  /** Capability descriptors exposed by the client; defaults to all twelve built-ins. */
   readonly capabilities?: readonly CapabilityDescriptor[]
 }
 
@@ -148,6 +148,15 @@ const DEFAULT_CAPABILITIES: readonly CapabilityDescriptor[] = [
     },
     version: 1,
   },
+  {
+    id: 'assignment',
+    label: '指派',
+    description: '该 Item 当前归哪个 Bot 负责',
+    fields: {
+      assignee: { type: 'string' },
+    },
+    version: 1,
+  },
 ]
 
 function defaultSeedItems(): Item[] {
@@ -186,8 +195,10 @@ function defaultSeedItems(): Item[] {
       createdAt: 3,
       updatedAt: 3,
       parentId: 'ITM-1',
-      capabilities: [],
-      fields: {},
+      capabilities: ['assignment'],
+      fields: {
+        assignment: { assignee: 'BOT-1' },
+      },
     },
   ]
 }
