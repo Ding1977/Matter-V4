@@ -34,6 +34,7 @@ jobs:
       - run: pnpm --filter @matter/bot-controller build
       - run: pnpm --filter @matter/external-controller build
       - run: pnpm --filter @matter/plugin-team build
+      - run: pnpm --filter @matter/plugin-access build
       - run: pnpm run build:client
       - run: pnpm run typecheck:packages
       - run: pnpm run check:docs

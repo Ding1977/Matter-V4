@@ -1,0 +1,45 @@
+# M6 WP2 isolated host access smoke
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+plugin: @matter/plugin-access (packages/plugins/access)
+
+## Bundle row (--dump-config excerpt)
+```yaml
+- id: matter-plugin-access
+  name: '@matter/plugin-access/host'
+  config: {}
+# == <isolated-root>/dsh-home/profiles/m2a/cordis.patch.yml
+```
+PASS dumpConfigShowsPluginRow :: {"status":0,"stderr":""}
+PASS hostBootAndCookie :: {"startupMs":1324,"connectStatus":302,"setCookieCount":1}
+
+## Owner creates a member
+createMember: memberId=MEM-1 name=Smoke Member tokenLength=47 tokenPrefixValid=true
+PASS ownerCreateMemberReturnsTokenOnce :: {"memberId":"MEM-1","name":"Smoke Member","tokenLength":47,"tokenPrefixValid":true,"tokenPatternValid":true,"tokenReturnedOnce":true}
+PASS memberListingNeverContainsToken :: {"listedCount":1,"keys":["id","name","createdAt"]}
+
+## Member RPC calls through the Gateway
+member whoami: {"actor":"user:MEM-1","kind":"member","id":"MEM-1"}
+PASS memberWhoamiMapsToUserActor :: {"actor":"user:MEM-1","kind":"member","id":"MEM-1"}
+PASS memberCanCallMatterItemsList :: {"httpStatus":200}
+PASS memberMatterItemsUpdateDenied :: {"httpStatus":200,"error":{"code":"remote-access/denied","message":"remote access: matterItems/update: access denied (no-allow)","details":{"action":"matterItems/update","reason":"no-allow"}}}
+PASS memberMatterAccessCreateMemberDenied :: {"httpStatus":200,"error":{"code":"remote-access/denied","message":"remote access: matterAccess/createMember: access denied (no-allow)","details":{"action":"matterAccess/createMember","reason":"no-allow"}}}
+
+## Provider rejects non-Matter-RPC paths
+member GET /api/v1/events -> 401
+PASS memberSseRejected :: {"status":401}
+member POST /api/session/list -> 401
+PASS memberNonMatterNamespaceRejected :: {"status":401}
+
+## Revocation
+PASS ownerRevokeMemberSetsRevokedAt :: {"member":{"id":"MEM-1","revokedAt":1798798501331}}
+revoked member POST /api/matterAccess/whoami -> http 401 ok=false
+PASS revokedMemberTokenRejected401 :: {"namespace":"matterAccess","method":"whoami","httpStatus":401,"ok":false,"error":{"parseError":"unauthorized"}}
+PASS ownerCallsUnchangedAfterRevocation :: {"actor":"user:owner","kind":"owner"}
+
+PASS hostStopped :: {"code":0,"signal":null}
+
+PASS isolatedRootCleaned :: {"roots":["<isolated-root>"],"cleaned":[true]}
+
+M6 WP2 smoke summary: 15/15 checks passed, ok=true
+redaction scan: {"memberToken":false,"bearer":false,"cookie":false} leakFree=true

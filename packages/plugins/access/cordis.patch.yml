@@ -1,0 +1,5 @@
+# Matter access plugin bundle: mount the member access host plugin row.
+- insert:
+    - id: matter-plugin-access
+      name: '@matter/plugin-access/host'
+      config: {}
