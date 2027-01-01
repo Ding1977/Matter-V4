@@ -1,6 +1,6 @@
 # M4 · bots（Bot 实体、派单与 Timeline 回写）· 技术规格
 
-- 状态：设计稿（M4 规格；Bot 实体、`assignment` 能力、dispatch/run 与 Timeline 回写未实现）
+- 状态：设计稿（M4 规格；WP1–WP3 已实现 Bot 实体、`assignment` 能力、dispatch/run、契约与隔离宿主验证，最小 UI 与浏览器验证归 WP4）
 - 日期：2027-01-01
 - 基线：matter-v4 `main`（2027-01-01，M3b 合并后）；DSH 宿主 `/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh` `0.4.0-rc.1`（标称 `@deepseek-ai/*` 0.4.0-rc.1、cordis 4.3.0）
 - 依据：[产品规划](product-plan.md) §3、§4、§6（M4 行）、§7、§8、§9；[Matter V4 定位](agent-first.md) §9.2、§10.2、§12；[Item 内核规格](item-kernel-spec.md) §3、§5、§6、§12；[M2a 远程契约层](remote-contract.md)；[M2b 决策与时间线](m2b-decision-spec.md)；[M3b 呈现层](m3b-presentation-spec.md)；[阶段真机验证](../cookbook/stage-verification.md) M4 小节；v3 参照 `~/projects/matter-v3/plugins/dsh-bots`（只读，不移植）
@@ -165,7 +165,7 @@ queued ──start──► running ──success──► succeeded            
 
 ### 5.5 隔离宿主能否驱动真实 agent（调研结论）
 
-**结论：能，但需要一个验证专用的模型适配器；不需要外网或真实凭据。** 依据：DSH `ctx.llm` 是适配器注册表，`registerAdapter(providers, adapter)` 接受任意 `LlmAdapter` 子类，唯一必须实现的方法是 `stream(options)`（返回 `StreamChunk` 异步迭代器：`block-start`、`text-delta`、`block-end`、`usage`、`finish`）；`dsh-agent-loop` 在每步准备时调用 `ctx.llm.prepareCall(config)` 解析适配器，没有适配器才抛 `NO_ADAPTER`，`dsh-base` 已挂 `dsh-agent` + `dsh-agent-loop` + `dsh-session-store` + `dsh-session-data-persisted` + `dsh-session-persistence-jsonl` + `dsh-llm`。因此隔离宿主验证用一份**只挂在验证 overlay 的测试插件**（不进入生产包），在 `apply(ctx)` 里 `ctx.llm.registerAdapter(['matter-scripted'], scriptedAdapter)`，脚本化适配器读最新 user 消息里的标记（如 `[m4:fail-once]`、`[m4:fail-always]`）决定产出正常文本块或 `finish { reason: error/failure }`；Bot 记录填 `provider: 'matter-scripted', model: 'scripted'`。这样跑的是真实 DSH agent：真实 `ctx.agents.create`、真实会话日志（持久化 JSONL）、真实 turn/step/tool 事件、真实 `whenIdle`；不真实的是模型本身（脚本输出）。真实模型调用（带凭据）不属于 M4 验收；若将来要跑真实模型，只需换成宿主已挂的远端适配器，Matter 代码不改。**只读核查阶段未实测该脚本化路径**，由 WP3 首次实测并记录证据。
+**结论：能，但需要一个验证专用的模型适配器；不需要外网或真实凭据。** 依据：DSH `ctx.llm` 是适配器注册表，`registerAdapter(providers, adapter)` 接受任意 `LlmAdapter` 子类，唯一必须实现的方法是 `stream(options)`（返回 `StreamChunk` 异步迭代器：`block-start`、`text-delta`、`block-end`、`usage`、`finish`）；`dsh-agent-loop` 在每步准备时调用 `ctx.llm.prepareCall(config)` 解析适配器，没有适配器才抛 `NO_ADAPTER`，`dsh-base` 已挂 `dsh-agent` + `dsh-agent-loop` + `dsh-session-store` + `dsh-session-data-persisted` + `dsh-session-persistence-jsonl` + `dsh-llm`。因此隔离宿主验证用一份**只挂在验证 overlay 的测试插件**（不进入生产包），在 `apply(ctx)` 里 `ctx.llm.registerAdapter(['matter-scripted'], scriptedAdapter)`，脚本化适配器读最新 user 消息里的标记（如 `[m4:fail-once]`、`[m4:fail-always]`）决定产出正常文本块或 `finish { reason: error/failure }`；Bot 记录填 `provider: 'matter-scripted', model: 'scripted'`。这样跑的是真实 DSH agent：真实 `ctx.agents.create`、真实会话日志（持久化 JSONL）、真实 turn/step/tool 事件、真实 `whenIdle`；不真实的是模型本身（脚本输出）。真实模型调用（带凭据）不属于 M4 验收；若将来要跑真实模型，只需换成宿主已挂的远端适配器，Matter 代码不改。WP3 已实测该脚本化路径：验证插件位于 `default-workspace/verification/M4/scripted-llm-plugin/`，经 `ctx.llm.registerAdapter(['matter-scripted'], ...)` 驱动真实 `ctx.agents.create` 与 `dsh-agent-loop`，会话 JSONL 落盘并可由 `session/events` 冷读；证据见 `default-workspace/verification/M4/`。
 
 ## 6. actor 与权限
 

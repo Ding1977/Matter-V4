@@ -1,0 +1,10 @@
+{
+  "name": "@matter-verification/scripted-llm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Verification-only scripted LLM adapter plugin for the isolated M4 DSH host.",
+  "exports": {
+    "./host": "./index.mjs"
+  }
+}

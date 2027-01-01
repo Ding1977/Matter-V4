@@ -56,9 +56,10 @@
 
 ## M4 · bots
 
-1. 让一个 bot 接活、推进、写回证据。
-2. 制造一次失败，确认重试与升级路径。
-3. 证据：会话记录、Timeline。
+1. `pnpm run generate:typert`、`pnpm --filter @matter/item-controller build`、`pnpm --filter @matter/bot-controller build` 后跑 `node default-workspace/verification/M4/run-m4.mjs`：隔离 `HOME` / `DSH_HOME` / profile，挂两个 host 与 `default-workspace/verification/M4/scripted-llm-plugin/` 脚本化 LLM 适配器，断言场景 A 成功、B `[m4:fail-once]` 重试成功、C `[m4:fail-always]` 升级 decision 并 `answer`、D 伪造 `actor` 被剥离，退出码 `0`。
+2. 确认真实 DSH 会话事件经 `session/events` 可读（`user/message`、`assistant/message`、`turn/start`、`step/start`）、Item 状态 `open → in_progress → done`、Run 事件序列完整、三路 Timeline 合并（item / run / session）。
+3. 证据归档到 `default-workspace/verification/M4/`：`README.md`、`run-m4.mjs`、`transcript.json`、`session-records.json`、`timeline.json`、`host-log.txt`、`wp-m4-output.txt`、`gates.txt`。
+4. UI：Item 详情「执行 / 活动」页签、Bots 面板与录屏 GIF 见 WP4。
 
 ## M5 · 外部执行体
 
