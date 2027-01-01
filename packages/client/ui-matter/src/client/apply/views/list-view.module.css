@@ -48,7 +48,7 @@
   gap: 4px;
   min-width: 0;
   min-height: 30px;
-  padding: 3px 8px;
+  padding: 0 8px;
   box-sizing: border-box;
   border-radius: 6px;
   background: var(--dsw-alias-interactive-bg-hover);
@@ -65,7 +65,7 @@
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0;
   width: 100%;
   min-width: 0;
   min-height: 36px;
@@ -80,6 +80,15 @@
 
 .compact {
   min-height: 30px;
+}
+
+.rowIndent {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 100%;
 }
 
 .row[data-selected='true'] {
@@ -126,6 +135,7 @@
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 0;
+  margin-left: 8px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -242,10 +252,10 @@
 .groupHead {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 22px;
+  min-height: 30px;
   padding: 0;
   box-sizing: border-box;
   border: 0;
@@ -264,7 +274,7 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  width: 16px;
   height: 16px;
   color: var(--dsw-alias-label-tertiary);
 }
@@ -282,11 +292,13 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 28px;
+  height: 28px;
+  line-height: 0;
 }
 
 .groupLabel {
+  margin-left: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -297,7 +309,7 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  margin-left: 2px;
+  margin-left: 6px;
   color: var(--dsw-alias-label-tertiary);
   font-size: var(--dsw-font-markdown-small-font-size);
   font-variant-numeric: tabular-nums;

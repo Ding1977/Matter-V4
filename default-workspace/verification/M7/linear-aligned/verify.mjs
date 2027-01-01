@@ -260,6 +260,8 @@ const geom = await page.evaluate(() => {
   const groupBar = q('[data-matter-group="backlog"] > div')
   const groupCaret = q('[data-group-caret]')
   const groupIcon = q('[data-group-icon]')
+  const groupLabel = q('[data-group-label]')
+  const rowIndent = q('[data-matter-row="ITM-12"] [data-row-indent]')
   const rowId = q('[data-matter-row="ITM-12"] [data-row-id]')
   const statusBtn = q('[data-status-button="ITM-12"]')
   const row = q('[data-matter-row="ITM-12"]')
@@ -299,8 +301,8 @@ const geom = await page.evaluate(() => {
     toolbar: { rect: rect(toolbar), text: (toolbar?.textContent ?? '').trim(), iconCount: iconBtns.length, iconRects: iconBtns.map(b => rect(b)) },
     titleRowRect: rect(headerTitleRow),
     viewBar: rect('[data-matter-toolbar]') && rect(q('[data-matter-toolbar]')) ? rect('[data-main]') : null,
-    groupBar: { rect: rect(groupBar), style: style(groupBar), caretRect: rect(groupCaret), statusRect: rect(statusBtn), plusRect: rect(q('[data-group-add]')), iconRect: rect(groupIcon) },
-    row: { rect: rect(row), style: style(row), hit: rect(rowHit), statusRect: rect(statusBtn) },
+    groupBar: { rect: rect(groupBar), style: style(groupBar), caretRect: rect(groupCaret), statusRect: rect(statusBtn), plusRect: rect(q('[data-group-add]')), iconRect: rect(groupIcon), labelRect: rect(groupLabel) },
+    row: { rect: rect(row), style: style(row), hit: rect(rowHit), statusRect: rect(statusBtn), indentRect: rect(rowIndent) },
     rowIdRect: rect(rowId),
     propWidths: widths,
     updatedRightsUnique: Array.from(new Set(updatedRights)),
@@ -323,7 +325,8 @@ check('seven pill tabs, active 26px radius 999', geom.tabs.count === 7 && geom.t
 check('toolbar has 4 icon buttons 28x28 and no count', geom.toolbar.iconCount === 4 && geom.toolbar.iconRects.every(r => r && Math.abs(r.w - 28) < 1 && Math.abs(r.h - 28) < 1) && !/[0-9]+\s*项/.test(geom.toolbar.text), geom.toolbar)
 check('tabs and toolbar share one row', Math.abs(geom.tabs.rect.y - geom.toolbar.rect.y) < 20, { tabs: geom.tabs.rect, toolbar: geom.toolbar.rect })
 check('group bar 30px radius 6 tinted', geom.groupBar.style && Math.abs(geom.groupBar.rect.h - 30) < 1 && geom.groupBar.style.radius === '6px' && geom.groupBar.style.bg !== 'rgba(0, 0, 0, 0)', geom.groupBar)
-check('group caret centered on row status glyph', geom.groupBar.caretRect && geom.groupBar.statusRect && Math.abs((geom.groupBar.caretRect.x + geom.groupBar.caretRect.w / 2) - (geom.groupBar.statusRect.x + geom.groupBar.statusRect.w / 2)) < 1.2, { caret: geom.groupBar.caretRect, status: geom.groupBar.statusRect })
+check('group chevron slot matches row leading indent slot', geom.groupBar.caretRect && geom.row.indentRect && Math.abs(geom.groupBar.caretRect.x - geom.row.indentRect.x) < 0.6 && Math.abs(geom.groupBar.caretRect.w - 16) < 0.6 && Math.abs(geom.row.indentRect.w - 16) < 0.6, { caret: geom.groupBar.caretRect, indent: geom.row.indentRect })
+check('group status glyph column matches row status column', geom.groupBar.iconRect && geom.row.statusRect && Math.abs(geom.groupBar.iconRect.x - geom.row.statusRect.x) < 0.6 && Math.abs(geom.groupBar.iconRect.w - 28) < 0.6 && Math.abs((geom.groupBar.iconRect.x + geom.groupBar.iconRect.w / 2) - (geom.row.statusRect.x + geom.row.statusRect.w / 2)) < 0.6, { groupGlyphSlot: geom.groupBar.iconRect, rowStatus: geom.row.statusRect })
 check('group plus inside bar', geom.groupBar.plusRect && geom.groupBar.rect && geom.groupBar.plusRect.x >= geom.groupBar.rect.x && geom.groupBar.plusRect.right <= geom.groupBar.rect.right + 0.5 && geom.groupBar.plusRect.y >= geom.groupBar.rect.y && geom.groupBar.plusRect.bottom <= geom.groupBar.rect.bottom + 0.5, { plus: geom.groupBar.plusRect, bar: geom.groupBar.rect })
 check('group count has no parentheses', !/\(/.test(geom.groupBarText) && /待排期\s*1/.test(geom.groupBarText), geom.groupBarText)
 check('row height 36px radius 6', geom.row.rect && Math.abs(geom.row.rect.h - 36) < 0.6 && geom.row.style.radius === '6px', geom.row)
@@ -334,9 +337,10 @@ check('dates show MM-DD with locale tooltip', geom.cellTexts['ITM-12'].updatedAt
 check('row values map to columns', geom.cellTexts['ITM-12'].assignee === 'BOT-2' && geom.cellTexts['ITM-12'].schedule === '01-15 – 01-22' && geom.cellTexts['ITM-1'].progress === '2/12', geom.cellTexts)
 check('createdAt hidden by default', geom.cellTexts['ITM-1'].createdAtExists === false)
 check('list root same width as header', geom.headerRect && geom.listRootRect && Math.abs(geom.headerRect.w - geom.listRootRect.w) < 1.5 && Math.abs(geom.headerRect.x - geom.listRootRect.x) < 1.5, { header: geom.headerRect, list: geom.listRootRect })
-check('row status slot aligns with header content left and group caret', Math.abs(geom.row.statusRect.x - geom.title.rect.x) < 0.6 && Math.abs(geom.groupBar.caretRect.x - geom.title.rect.x) < 0.6 && Math.abs((geom.groupBar.caretRect.x + geom.groupBar.caretRect.w / 2) - (geom.groupBar.statusRect.x + geom.groupBar.statusRect.w / 2)) < 0.6, { status: geom.row.statusRect, caret: geom.groupBar.caretRect, title: geom.title.rect })
-check('group icon aligns with row id start', geom.groupBar.iconRect && geom.rowIdRect && Math.abs(geom.groupBar.iconRect.x - geom.rowIdRect.x) < 0.6, { icon: geom.groupBar.iconRect, id: geom.rowIdRect })
+check('row leading slot aligns with header content left and group chevron', Math.abs(geom.row.indentRect.x - geom.title.rect.x) < 0.6 && Math.abs(geom.row.statusRect.x - (geom.title.rect.x + 16)) < 0.6 && Math.abs(geom.groupBar.caretRect.x - geom.title.rect.x) < 0.6, { indent: geom.row.indentRect, status: geom.row.statusRect, caret: geom.groupBar.caretRect, title: geom.title.rect })
+check('group name aligns with row id column', geom.groupBar.labelRect && geom.rowIdRect && Math.abs(geom.groupBar.labelRect.x - geom.rowIdRect.x) < 0.6, { groupName: geom.groupBar.labelRect, id: geom.rowIdRect })
 check('row content right aligns with header content right', geom.titleRowRect && geom.create.rect && Math.abs(geom.create.rect.right - geom.titleRowRect.right) < 0.6 && Math.abs(geom.updatedRightsUnique[0] - geom.titleRowRect.right) < 0.8, { createRight: geom.create.rect?.right, headerRight: geom.titleRowRect?.right, cellRight: geom.updatedRightsUnique[0] })
+check('group plus right edge aligns with row trailing right edge', geom.groupBar.plusRect && Math.abs(geom.groupBar.plusRect.right - geom.updatedRightsUnique[0]) < 0.8 && Math.abs(geom.groupBar.plusRect.right - geom.titleRowRect.right) < 0.8, { plusRight: geom.groupBar.plusRect?.right, cellRight: geom.updatedRightsUnique[0], headerRight: geom.titleRowRect.right })
 check('group bar extends 8px around header content', Math.abs(geom.groupBar.rect.x - (geom.title.rect.x - 8)) < 0.6 && Math.abs(geom.groupBar.rect.right - (geom.titleRowRect.right + 8)) < 0.6, { bar: geom.groupBar.rect, title: geom.title.rect, headerRight: geom.titleRowRect.right })
 
 // Display panel assertions
