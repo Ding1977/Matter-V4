@@ -16,6 +16,9 @@
       "@matter/bot-controller": [
         "./packages/api/bot-controller/src/index.ts"
       ],
+      "@matter/external": [
+        "./packages/external/external/src/index.ts"
+      ],
       "@matter/ui-matter": [
         "./packages/client/ui-matter/src/client/apply/index.ts"
       ],

@@ -21,6 +21,7 @@
 | `packages/client/ui-matter/` | 客户端外壳（三层、路由、槽位、locale）与视图原型 |
 | `packages/bot/bot/` | `@matter/bot`：Bot / Run 实体、存储端口、服务、运行时、重试与升级 |
 | `packages/api/bot-controller/` | `@matter/bot-controller`：`matterBots` Remote、Bot home、DSH worker 与 host 插件 |
+| `packages/external/external/` | `@matter/external`：外部执行体与任务实体、存储端口、回执状态机、逾期扫描与升级 |
 | `plugins/` | DSH 宿主侧插件 row（`cordis.patch.yml` insert 一行挂上） |
 | `apps/` | 空（Web 用 DSH 的 Web；桌面用 DSH 桌面壳） |
 
@@ -44,6 +45,7 @@
 | `docs/design/item-kernel-spec.md` | Item 内核 + capability 机制的技术规格 |
 | `docs/subsystems/item.md` | Item 内核子系统页（类型定义、语义、已知限制） |
 | `docs/subsystems/bots.md` | Bot 领域子系统页（Bot / Run 类型、端口、运行时与升级） |
+| `docs/subsystems/external.md` | 外部执行体子系统页（Executor / Task 类型、端口、回执状态机与升级） |
 | `docs/design/prj-iss-boundary-external-reference.md` | Linear/PMBOK 的 PRJ/ISS 定义（外部参照） |
 | `docs/dsh-14-tier-doc-architecture.md` | DSH 的 14 层文档架构（来源） |
 | `docs/dsh-gate-parity.md` | 与 DSH 门禁的对齐表 |
