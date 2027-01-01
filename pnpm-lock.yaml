@@ -106,6 +106,12 @@ importers:
         specifier: ^24.0.0
         version: 24.19.4
 
+  packages/bot/bot:
+    dependencies:
+      '@matter/item':
+        specifier: workspace:*
+        version: link:../../item/item
+
   packages/client/ui-matter:
     dependencies:
       '@matter/item':
@@ -117,10 +123,10 @@ importers:
         version: 0.57.0(@types/hast@3.0.5)
       '@blocknote/mantine':
         specifier: 0.57.0
-        version: 0.57.0(@floating-ui/dom@1.8.1)(@mantine/core@8.3.11(@mantine/hooks@8.3.11(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@8.3.11(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+        version: 0.57.0(@mantine/core@8.3.11(@mantine/hooks@8.3.11(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@8.3.11(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@blocknote/react':
         specifier: 0.57.0
-        version: 0.57.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+        version: 0.57.0(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@deepseek-ai/dsh-client-locale':
         specifier: 0.4.0-rc.1
         version: 0.4.0-rc.1(@deepseek-ai/cordis@4.3.0)
@@ -1033,23 +1039,10 @@ packages:
     peerDependencies:
       '@tiptap/core': 3.35.4
 
-  '@tiptap/extension-bubble-menu@3.35.4':
-    resolution: {integrity: sha512-bxc5La5WjAXNTlDXGWjTd+baz3cgNdEZS2nr6aonk9qJ+YZthCNUO9sDf0cxBoimq5z7mzGUlVu81yHFs26/Zg==}
-    peerDependencies:
-      '@tiptap/core': 3.35.4
-      '@tiptap/pm': 3.35.4
-
   '@tiptap/extension-code@3.35.4':
     resolution: {integrity: sha512-gpMp8A6rknBD23hCM5S1BeovUfJuF1GADebfYlCXagJoMO5Anf226koNIU7LhviUKVF+PdwuEgW4YdIFDshZMA==}
     peerDependencies:
       '@tiptap/core': 3.35.4
-
-  '@tiptap/extension-floating-menu@3.35.4':
-    resolution: {integrity: sha512-0VSnrKkyZ2a35Jk319fQS7V0nfb1JwivN6qQtA+fpkB6DhgOE9E1AWoiyJxNApNBDg4k9Pv/pLDmzB+rnDkjHg==}
-    peerDependencies:
-      '@floating-ui/dom': ^1.0.0
-      '@tiptap/core': 3.35.4
-      '@tiptap/pm': 3.35.4
 
   '@tiptap/extension-italic@3.35.4':
     resolution: {integrity: sha512-I1wUnxtN/opUCsoPIP2MAz1LDKkm5u4C/f+eqAZxHuGnQ7WQ3h/Eb+FOl0ObWmWDubvzY6gRjfMv8qA7/kyVjA==}
@@ -2942,16 +2935,15 @@ snapshots:
       - refractor
       - sugar-high
 
-  '@blocknote/mantine@0.57.0(@floating-ui/dom@1.8.1)(@mantine/core@8.3.11(@mantine/hooks@8.3.11(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@8.3.11(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@blocknote/mantine@0.57.0(@mantine/core@8.3.11(@mantine/hooks@8.3.11(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@8.3.11(react@19.3.1))(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@blocknote/core': 0.57.0(@types/hast@3.0.5)
-      '@blocknote/react': 0.57.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@blocknote/react': 0.57.0(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@mantine/core': 8.3.11(@mantine/hooks@8.3.11(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/hooks': 8.3.11(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
-      - '@floating-ui/dom'
       - '@lezer/common'
       - '@lezer/highlight'
       - '@types/hast'
@@ -2969,13 +2961,13 @@ snapshots:
       - y-protocols
       - yjs
 
-  '@blocknote/react@0.57.0(@floating-ui/dom@1.8.1)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@blocknote/react@0.57.0(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@blocknote/core': 0.57.0(@types/hast@3.0.5)
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tiptap/core': 3.35.4(@tiptap/pm@3.35.4)
       '@tiptap/pm': 3.35.4
-      '@tiptap/react': 3.35.4(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tiptap/react': 3.35.4(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       fast-deep-equal: 3.1.5
       frimousse: 0.4.0(react@19.3.1)(typescript@6.0.3)
       react: 19.3.1
@@ -2984,7 +2976,6 @@ snapshots:
     optionalDependencies:
       '@types/use-sync-external-store': 1.5.0
     transitivePeerDependencies:
-      - '@floating-ui/dom'
       - '@lezer/common'
       - '@lezer/highlight'
       - '@types/hast'
@@ -3509,23 +3500,9 @@ snapshots:
     dependencies:
       '@tiptap/core': 3.35.4(@tiptap/pm@3.35.4)
 
-  '@tiptap/extension-bubble-menu@3.35.4(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)':
-    dependencies:
-      '@floating-ui/dom': 1.8.1
-      '@tiptap/core': 3.35.4(@tiptap/pm@3.35.4)
-      '@tiptap/pm': 3.35.4
-    optional: true
-
   '@tiptap/extension-code@3.35.4(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))':
     dependencies:
       '@tiptap/core': 3.35.4(@tiptap/pm@3.35.4)
-
-  '@tiptap/extension-floating-menu@3.35.4(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)':
-    dependencies:
-      '@floating-ui/dom': 1.8.1
-      '@tiptap/core': 3.35.4(@tiptap/pm@3.35.4)
-      '@tiptap/pm': 3.35.4
-    optional: true
 
   '@tiptap/extension-italic@3.35.4(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))':
     dependencies:
@@ -3564,7 +3541,7 @@ snapshots:
       prosemirror-transform: 1.14.0
       prosemirror-view: 1.46.0
 
-  '@tiptap/react@3.35.4(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tiptap/react@3.35.4(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tiptap/core': 3.35.4(@tiptap/pm@3.35.4)
       '@tiptap/pm': 3.35.4
@@ -3575,11 +3552,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       use-sync-external-store: 1.6.0(react@19.3.1)
-    optionalDependencies:
-      '@tiptap/extension-bubble-menu': 3.35.4(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)
-      '@tiptap/extension-floating-menu': 3.35.4(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)
-    transitivePeerDependencies:
-      - '@floating-ui/dom'
 
   '@types/chai@5.2.3':
     dependencies:

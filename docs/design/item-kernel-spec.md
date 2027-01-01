@@ -290,6 +290,7 @@ M3 的表格排序、看板分组、日历按日期都依赖按 capability 字�
 | `dependency` | `blockedBy: string[]` | — | — | 被哪些 Item 阻塞（单方向，元素为 Item id） |
 | `geo` | `lat: number(-90..90)`、`lng: number(-180..180)`、`label: string` | — | — | 经纬度坐标与可选展示名 |
 | `schedule` | `start: date`、`end: date` | — | — | Item 自身的计划起止 |
+| `assignment` | `assignee: string` | — | — | 该 Item 当前归哪个 Bot 负责（Bot id） |
 
 **验收判据**：一个 Item 挂上 `children` + `milestone` 后，数据形态上「当项目形状看」成立（不要求 UI）。
 
@@ -407,6 +408,7 @@ register(def) ──► 可用（registry 里） ──► attach(item, id) ─�
 | Q20 | `actor` 来源 | 服务端从认证上下文推导；远程 DTO 不暴露 `actor` 输入 |
 | Q21 | FieldDef 范围约束 | 可选 `min` / `max` 仅用于 `number` 闭区间，越界拒绝 `item/field-invalid`（[M3b 规格](m3b-presentation-spec.md) §13 Q2） |
 | Q22 | M3b 内置能力 | 追加 `dependency`、`geo`、`schedule`（第 9–11 个，§6；[M3b 规格](m3b-presentation-spec.md) §4.1） |
+| Q23 | M4 指派能力 | 追加 `assignment`（第 12 个，§6；[M4 规格](m4-bots-spec.md) §4.3） |
 
 取舍理由见 Agent Notes；实施影响见 [M1 实施计划](m1-kernel-plan.md)。
 

@@ -38,7 +38,7 @@ function registerField(field: Capability['fields'][string]): { code: string; det
 
 describe('M3b builtin capabilities', () => {
   it('appends dependency, geo, and schedule as the ninth, tenth, and eleventh builtins', () => {
-    expect(BUILTIN_CAPABILITIES).toHaveLength(11)
+    expect(BUILTIN_CAPABILITIES).toHaveLength(12)
     expect(BUILTIN_CAPABILITIES.map(capability => capability.id)).toEqual([
       'children',
       'cycle',
@@ -51,6 +51,7 @@ describe('M3b builtin capabilities', () => {
       'dependency',
       'geo',
       'schedule',
+      'assignment',
     ])
     expect(BUILTIN_CAPABILITIES[8]).toBe(dependencyCapability)
     expect(BUILTIN_CAPABILITIES[9]).toBe(geoCapability)
@@ -59,7 +60,7 @@ describe('M3b builtin capabilities', () => {
 
   it('declares the new capabilities without required fields, derive, or dependsOn', () => {
     const { registry } = setup()
-    expect(registry.list()).toHaveLength(11)
+    expect(registry.list()).toHaveLength(12)
     expect(dependencyCapability).toEqual({
       id: 'dependency',
       label: '依赖关系',

@@ -1,0 +1,17 @@
+{
+  "name": "@matter/bot",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "description": "Bot domain: Bot and Run records, storage ports, services, runtime, retry, and escalation.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@matter/item": "workspace:*"
+  }
+}
