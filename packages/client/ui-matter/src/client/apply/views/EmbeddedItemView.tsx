@@ -2,8 +2,8 @@
  * Read-only embedded Item view rendered by the `matterItemView` document
  * block. The block carries only a query reference (view, capability, parentId,
  * groupBy, sort, limit); Items are fetched live through the current Item client
- * and projected through the shared list, table, or board views without copying
- * or writing back source Items.
+ * and projected through the shared list, table, board, progress, calendar,
+ * card, or map views without copying or writing back source Items.
  *
  * @module @matter/ui-matter/client/apply/views/EmbeddedItemView
  */
@@ -20,9 +20,14 @@ import type {
 import { DEFAULT_VIEW_PROPERTIES, toMatterItemViewQuery } from '../../domain/index.ts'
 import { createTranslator, type Translate } from '../locale.ts'
 import { BoardView } from './BoardView.tsx'
+import { CalendarView } from './CalendarView.tsx'
+import { CardView } from './CardView.tsx'
 import { ListView } from './ListView.tsx'
+import { MapView } from './MapView.tsx'
+import { ProgressView } from './ProgressView.tsx'
 import { TableView } from './TableView.tsx'
 import { EMBEDDED_VIEW_KINDS, describeEmbeddedQuery } from './document-editor-blocks.ts'
+import { viewKindLabel } from './view-helpers.tsx'
 import css from './embedded-item-view.module.css'
 
 const defaultTranslator = createTranslator()
@@ -45,12 +50,6 @@ type EmbeddedLoad =
   | { readonly status: 'loading' }
   | { readonly status: 'error' }
   | { readonly status: 'ready'; readonly items: readonly Item[]; readonly descriptors: readonly CapabilityDescriptor[] }
-
-function viewLabel(t: Translate, view: MatterViewKind): string {
-  if (view === 'list') return t('view.list')
-  if (view === 'table') return t('view.table')
-  return t('view.board')
-}
 
 /**
  * Render one embedded Item view block with its title bar and view switcher.
@@ -153,6 +152,50 @@ export function EmbeddedItemView({
         />
       )
     }
+    if (props.view === 'progress') {
+      return (
+        <ProgressView
+          items={load.items}
+          descriptors={load.descriptors}
+          viewState={viewState}
+          onOpenItem={noopOpen}
+          t={t}
+        />
+      )
+    }
+    if (props.view === 'calendar') {
+      return (
+        <CalendarView
+          items={load.items}
+          descriptors={load.descriptors}
+          viewState={viewState}
+          onOpenItem={noopOpen}
+          t={t}
+        />
+      )
+    }
+    if (props.view === 'card') {
+      return (
+        <CardView
+          items={load.items}
+          descriptors={load.descriptors}
+          viewState={viewState}
+          onOpenItem={noopOpen}
+          t={t}
+        />
+      )
+    }
+    if (props.view === 'map') {
+      return (
+        <MapView
+          items={load.items}
+          descriptors={load.descriptors}
+          viewState={viewState}
+          onOpenItem={noopOpen}
+          t={t}
+        />
+      )
+    }
     return (
       <ListView
         items={load.items}
@@ -182,7 +225,7 @@ export function EmbeddedItemView({
               disabled={!switchable}
               onClick={() => { onViewChange?.(kind) }}
             >
-              {viewLabel(t, kind)}
+              {viewKindLabel(t, kind)}
             </button>
           ))}
         </span>

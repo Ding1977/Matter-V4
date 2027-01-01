@@ -7,7 +7,7 @@
  * @module @matter/ui-matter/client/apply/views/view-helpers
  */
 import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { CapabilityDescriptor, FieldDef, ItemStatus, PredicateOp } from '../../contract/index.ts'
+import type { CapabilityDescriptor, FieldDef, ItemStatus, MatterViewKind, PredicateOp } from '../../contract/index.ts'
 import { STATUS_GROUP_ORDER } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
 
@@ -95,7 +95,31 @@ export function fieldLabel(t: Translate, path: string, fallbackLabel?: string): 
   if (path === 'updatedAt') return t('field.updatedAt')
   if (path === 'createdAt') return t('field.createdAt')
   if (path === 'rev') return t('field.rev')
+  if (path === 'schedule.start') return t('field.schedule.start')
+  if (path === 'schedule.end') return t('field.schedule.end')
+  if (path === 'dependency.blockedBy') return t('field.dependency.blockedBy')
+  if (path === 'geo.lat') return t('field.geo.lat')
+  if (path === 'geo.lng') return t('field.geo.lng')
+  if (path === 'geo.label') return t('field.geo.label')
+  if (path === 'milestone.title') return t('field.milestone.title')
+  if (path === 'milestone.targetDate') return t('field.milestone.targetDate')
   return fallbackLabel ?? path
+}
+
+/**
+ * Translate one Item view kind for tabs and embedded view switchers.
+ * @param t - Matter translator.
+ * @param view - view kind.
+ * @returns localized view label.
+ */
+export function viewKindLabel(t: Translate, view: MatterViewKind): string {
+  if (view === 'list') return t('view.list')
+  if (view === 'table') return t('view.table')
+  if (view === 'board') return t('view.board')
+  if (view === 'progress') return t('view.progress')
+  if (view === 'calendar') return t('view.calendar')
+  if (view === 'card') return t('view.card')
+  return t('view.map')
 }
 
 /**

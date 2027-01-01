@@ -45,10 +45,12 @@
 
 .views {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   margin-left: auto;
+  justify-content: flex-end;
 }
 
 .viewBtn {
@@ -85,7 +87,9 @@
 }
 
 .body {
+  --page-inset: 0px;
   min-width: 0;
+  container: matter-main / inline-size;
 }
 
 .status,

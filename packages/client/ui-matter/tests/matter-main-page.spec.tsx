@@ -15,7 +15,12 @@ import {
   pressKey,
   type,
 } from './component-harness.tsx'
-import { TEST_CAPABILITIES, TEST_ITEMS } from './fixtures.tsx'
+import {
+  TEST_CAPABILITIES,
+  TEST_ITEMS,
+  TEST_M3B_CAPABILITIES,
+  TEST_M3B_ITEMS,
+} from './fixtures.tsx'
 
 vi.mock('../src/client/apply/views/BlockNoteSurface.tsx', async () => {
   const { MockBlockNoteSurface } = await import('./blocknote-mock.tsx')
@@ -279,4 +284,94 @@ describe('MatterMainPage', () => {
     expect(mounted.container.querySelector('[data-matter-column="phase.name"]')).toBeNull()
     await mounted.unmount()
   })
+
+  it('switches across all seven views over the same items and keeps session view state', async () => {
+    const client = createMockItemClient({ items: TEST_M3B_ITEMS, capabilities: TEST_M3B_CAPABILITIES })
+    const listSpy = vi.spyOn(client, 'list')
+    const onOpenItem = vi.fn()
+    const mounted = await mount(createElement(MatterMainPage, {
+      client,
+      storage: memoryStorage(),
+      t: createTranslator(),
+      onOpenItem,
+    }))
+    await flush()
+    const { container } = mounted
+    const tabs = Array.from(container.querySelectorAll('[role="tab"]'))
+    expect(tabs.map(tab => tab.textContent)).toEqual([
+      en['view.list'],
+      en['view.table'],
+      en['view.board'],
+      en['view.progress'],
+      en['view.calendar'],
+      en['view.card'],
+      en['view.map'],
+    ])
+    expect(listSpy).toHaveBeenCalledTimes(1)
+
+    await click(byText(container, '[role="tab"]', en['view.progress']))
+    expect(container.querySelector('[data-matter-view="progress"]')).not.toBeNull()
+    expect(container.querySelectorAll('[data-progress-row]').length).toBeGreaterThan(0)
+    const progressBefore = container.querySelector('[data-progress-canvas]')?.getAttribute('data-day-width')
+    await click(container.querySelector('[data-progress-control="zoom-out"]'))
+    const progressZoomed = container.querySelector('[data-progress-canvas]')?.getAttribute('data-day-width')
+    expect(progressZoomed).not.toBe(progressBefore)
+    await click(container.querySelector('[data-progress-row="ITM-10"] button'))
+    expect(onOpenItem).toHaveBeenCalledWith('ITM-10')
+
+    await click(byText(container, '[role="tab"]', en['view.calendar']))
+    expect(container.querySelector('[data-matter-view="calendar"]')).not.toBeNull()
+    const monthBefore = container.querySelector('[data-calendar-month]')?.getAttribute('data-calendar-month')
+    await click(container.querySelector('[data-calendar-control="next"]'))
+    const monthAfter = container.querySelector('[data-calendar-month]')?.getAttribute('data-calendar-month')
+    expect(monthAfter).not.toBe(monthBefore)
+
+    await click(byText(container, '[role="tab"]', en['view.card']))
+    expect(container.querySelector('[data-matter-view="card"]')).not.toBeNull()
+    expect(container.querySelectorAll('[data-matter-card]')).toHaveLength(13)
+
+    await click(byText(container, '[role="tab"]', en['view.map']))
+    expect(container.querySelector('[data-matter-view="map"]')).not.toBeNull()
+    expect(container.querySelector('[data-map-point="ITM-15"]')).not.toBeNull()
+    const mapZoomBefore = container.querySelector('[data-map-canvas]')?.getAttribute('data-map-zoom')
+    await click(container.querySelector('[data-map-control="zoom-out"]'))
+    const mapZoomAfter = container.querySelector('[data-map-canvas]')?.getAttribute('data-map-zoom')
+    expect(mapZoomAfter).not.toBe(mapZoomBefore)
+
+    await click(byText(container, '[role="tab"]', en['view.list']))
+    expect(container.querySelector('[data-matter-view="list"]')).not.toBeNull()
+    await click(byText(container, '[role="tab"]', en['view.progress']))
+    expect(container.querySelector('[data-progress-canvas]')?.getAttribute('data-day-width')).toBe(progressZoomed)
+    await click(byText(container, '[role="tab"]', en['view.calendar']))
+    expect(container.querySelector('[data-calendar-month]')?.getAttribute('data-calendar-month')).toBe(monthAfter)
+    await click(byText(container, '[role="tab"]', en['view.map']))
+    expect(container.querySelector('[data-map-canvas]')?.getAttribute('data-map-zoom')).toBe(mapZoomAfter)
+
+    expect(listSpy).toHaveBeenCalledTimes(1)
+    await mounted.unmount()
+  })
+
+  it('moves across view tabs with arrow, Home, and End keys', async () => {
+    const client = makeClient()
+    const mounted = await mount(createElement(MatterMainPage, {
+      client,
+      storage: memoryStorage(),
+      t: createTranslator(),
+    }))
+    await flush()
+    const { container } = mounted
+    const listTab = container.querySelector('#matter-view-list') as HTMLElement
+    listTab.focus()
+    await pressKey(listTab, 'ArrowRight')
+    expect(container.querySelector('[data-matter-view="table"]')).not.toBeNull()
+    expect(container.querySelector('#matter-view-table')?.getAttribute('aria-selected')).toBe('true')
+    await pressKey(container.querySelector('#matter-view-table') as HTMLElement, 'End')
+    expect(container.querySelector('[data-matter-view="map"]')).not.toBeNull()
+    await pressKey(container.querySelector('#matter-view-map') as HTMLElement, 'Home')
+    expect(container.querySelector('[data-matter-view="list"]')).not.toBeNull()
+    await pressKey(container.querySelector('#matter-view-list') as HTMLElement, 'ArrowLeft')
+    expect(container.querySelector('[data-matter-view="map"]')).not.toBeNull()
+    await mounted.unmount()
+  })
+
 })

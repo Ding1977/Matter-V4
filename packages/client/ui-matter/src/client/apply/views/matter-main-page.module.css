@@ -92,12 +92,53 @@ html[data-platform='darwin'] .headerBar {
 }
 
 .tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   width: fit-content;
-  min-width: 240px;
   max-width: 100%;
+  min-width: 0;
+  padding: 4px;
   box-sizing: border-box;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-bg-module-platform);
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--dsw-alias-bg-layer-3);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);
+}
+
+.tab:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
 }
 
 .createBtn:focus-visible {
@@ -115,6 +156,34 @@ html[data-platform='darwin'] .headerBar {
   box-sizing: border-box;
 }
 
+@media (hover: hover) {
+  .tab:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+
+  .tab[aria-selected='true']:hover {
+    background: var(--dsw-alias-bg-layer-3);
+  }
+}
+
+@container matter-main (max-width: 640px) {
+  .tabsWrap {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabsWrap::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabs {
+    width: max-content;
+    max-width: none;
+    min-width: 0;
+  }
+}
+
 @container matter-main (max-width: 480px) {
   .frame {
     --page-inset: 20px;
@@ -126,12 +195,21 @@ html[data-platform='darwin'] .headerBar {
 
   .tabs {
     min-width: 0;
-    width: 100%;
   }
 }
 
 @media (pointer: coarse) {
   .createBtn {
     min-height: 36px;
+  }
+
+  .tab {
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
   }
 }
