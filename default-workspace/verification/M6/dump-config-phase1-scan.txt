@@ -1,0 +1,27 @@
+# M6 WP6 --dump-config excerpt: phase 1 mount-scan profile (seed fixture + five plugins)
+# dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+
+## matter-verification-seed-open-decision
+- id: matter-verification-seed-open-decision
+  name: '@matter-verification/seed-open-decision/host'
+  config: {}
+## matter-plugin-team
+- id: matter-plugin-team
+  name: '@matter/plugin-team/host'
+  config: {}
+## matter-plugin-access
+- id: matter-plugin-access
+  name: '@matter/plugin-access/host'
+  config: {}
+## matter-plugin-comments
+- id: matter-plugin-comments
+  name: '@matter/plugin-comments/host'
+  config: {}
+## matter-plugin-notifications
+- id: matter-plugin-notifications
+  name: '@matter/plugin-notifications/host'
+  config: {}
+## matter-plugin-integration
+- id: matter-plugin-integration
+  name: '@matter/plugin-integration/host'
+  config: {}

@@ -1,0 +1,5 @@
+# Verification-only bundle: mount the seed plugin before the notifications plugin.
+- insert:
+    - id: matter-verification-seed-open-decision
+      name: '@matter-verification/seed-open-decision/host'
+      config: {}

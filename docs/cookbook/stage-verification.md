@@ -71,6 +71,6 @@
 
 ## M6 · 插件化
 
-1. 挂上团队 / 权限 / 评论 / 通知插件，再逐个摘掉。
-2. 确认内核行为不变。
-3. 证据：挂摘前后对比输出。
+1. 跑 `pnpm run generate:typert`，再构建 `@matter/item-controller`、`@matter/bot-controller`、`@matter/external-controller` 与五个插件包（`pnpm --filter @matter/plugin-<name> build`）。
+2. 跑 `node default-workspace/verification/M6/run-m6.mjs`（退出码 `0`）：隔离 `HOME` / `DSH_HOME` / profile `m6`，内核宿主挂三个 controller；阶段 0 基线跑内核场景 A 并产出归一化指纹；阶段 1 用 `dsh plugin --profile m6 add --offline link:<repo>/packages/plugins/<pkg>` 挂团队 / 权限 / 评论 / 通知 / 集成插件，`--dump-config` 断言五行，重跑场景 A 与基线逐字段相等，并验团队、成员权限（只读允许 / 内核写与插件管理拒绝 / SSE 401 / 吊销 401）、评论 actor 与分页、通知挂载扫描与去重 / ack / answered、集成回环 HTTP 成功与 `integration/provider-failed`、M5 匿名回调兼容；阶段 2 逐个 `dsh plugin --profile m6 remove @matter/plugin-<pkg>`（默认 notifications → comments → access → team → integration），每轮重启宿主重跑场景 A 与基线相等、被摘命名空间 404、权限摘掉后成员令牌 401，另以 `disabled: true` patch 验证停用；阶段 3 全摘并确认 profile 与基线等价、指纹一致。
+3. 证据归档到 `default-workspace/verification/M6/`：`README.md`、`run-m6.mjs`、`baseline.json`、`transcript.json`、`comparison.json`、`dump-config-*.txt`、`host-log.txt`、`wp-m6-output.txt`、`gates.txt` 与 `fixtures/`（`fake-integration-system.mjs`、`seed-open-decision-plugin/`）；token / Cookie / 端口 / 隔离根脱敏并写后回读零泄漏。

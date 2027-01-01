@@ -1,0 +1,74 @@
+{
+  "schema": "m6-comparison-v1",
+  "scenario": "A",
+  "baseline": {
+    "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+    "summary": {
+      "itemCount": 5,
+      "itemEvents": 17,
+      "botEvents": 1,
+      "externalEvents": 2,
+      "errorProbes": 30,
+      "surfaceMethods": 27
+    }
+  },
+  "comparisons": [
+    {
+      "phase": "phase1-all-mounted",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    },
+    {
+      "phase": "phase2-step-1-remove-notifications",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    },
+    {
+      "phase": "phase2-step-2-remove-comments",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    },
+    {
+      "phase": "phase2-step-3-remove-access",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    },
+    {
+      "phase": "phase2-step-4-remove-team",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    },
+    {
+      "phase": "phase2-step-5-remove-integration",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    },
+    {
+      "phase": "phase3-all-removed",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    },
+    {
+      "phase": "disabled",
+      "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+      "equal": true,
+      "diffCount": 0,
+      "diffs": []
+    }
+  ],
+  "allEqual": true
+}

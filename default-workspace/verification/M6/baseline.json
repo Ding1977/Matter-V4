@@ -1,0 +1,1091 @@
+{
+  "schema": "m6-baseline-v1",
+  "scenario": "A",
+  "description": "Normalized kernel scenario A fingerprint (timestamps, tokens, ports, and isolated roots removed; keys sorted).",
+  "digest": "a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53",
+  "summary": {
+    "itemCount": 5,
+    "itemEvents": 17,
+    "botEvents": 1,
+    "externalEvents": 2,
+    "errorProbes": 30,
+    "surfaceMethods": 27
+  },
+  "fingerprint": {
+    "bots": {
+      "eventsPage": {
+        "events": [
+          {
+            "botId": "BOT-1",
+            "kind": "bot/created",
+            "payload": {
+              "actor": "user:owner",
+              "folder": "m6-kernel-bot",
+              "name": "M6 kernel bot",
+              "preset": "default"
+            },
+            "seq": 1
+          }
+        ],
+        "next": null
+      },
+      "list": [
+        {
+          "description": "M6 baseline bot",
+          "folder": "m6-kernel-bot",
+          "id": "BOT-1",
+          "name": "M6 kernel bot",
+          "owner": "user:owner",
+          "preset": "default"
+        }
+      ],
+      "runs": {
+        "runs": []
+      }
+    },
+    "capabilities": [
+      {
+        "description": "Marks this Item as a container for child Items.",
+        "fields": {},
+        "id": "children",
+        "label": "Children",
+        "version": 1
+      },
+      {
+        "description": "A time-boxed cycle with start and end dates.",
+        "fields": {
+          "end": {
+            "type": "date"
+          },
+          "start": {
+            "type": "date"
+          }
+        },
+        "id": "cycle",
+        "label": "Cycle",
+        "version": 1
+      },
+      {
+        "description": "A named phase with start and end dates.",
+        "fields": {
+          "end": {
+            "type": "date"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "type": "date"
+          }
+        },
+        "id": "phase",
+        "label": "Phase",
+        "version": 1
+      },
+      {
+        "description": "A milestone with a title and target date.",
+        "fields": {
+          "targetDate": {
+            "type": "date"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "id": "milestone",
+        "label": "Milestone",
+        "version": 1
+      },
+      {
+        "description": "A list of acceptance criteria for this Item.",
+        "fields": {
+          "criteria": {
+            "type": "string[]"
+          }
+        },
+        "id": "acceptance",
+        "label": "Acceptance",
+        "version": 1
+      },
+      {
+        "dependsOn": [
+          "children"
+        ],
+        "description": "Derived progress computed from child Item statuses.",
+        "fields": {},
+        "id": "progress",
+        "label": "Progress",
+        "version": 1
+      },
+      {
+        "description": "需要人拍板、回答或批准的事项",
+        "fields": {
+          "answer": {
+            "type": "string"
+          },
+          "kind": {
+            "default": "decision",
+            "enum": [
+              "decision",
+              "question",
+              "approval"
+            ],
+            "type": "enum"
+          },
+          "options": {
+            "type": "string[]"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "recommended": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "state": {
+            "default": "open",
+            "enum": [
+              "open",
+              "answered"
+            ],
+            "type": "enum"
+          }
+        },
+        "id": "decision",
+        "label": "决策",
+        "version": 1
+      },
+      {
+        "description": "以序列化块树存储的文档正文",
+        "fields": {
+          "blocks": {
+            "type": "string"
+          }
+        },
+        "id": "document",
+        "label": "文档",
+        "version": 1
+      },
+      {
+        "description": "该 Item 被哪些 Item 阻塞；元素为 Item id，单方向",
+        "fields": {
+          "blockedBy": {
+            "type": "string[]"
+          }
+        },
+        "id": "dependency",
+        "label": "依赖关系",
+        "version": 1
+      },
+      {
+        "description": "经纬度坐标与可选展示名",
+        "fields": {
+          "label": {
+            "type": "string"
+          },
+          "lat": {
+            "max": 90,
+            "min": -90,
+            "type": "number"
+          },
+          "lng": {
+            "max": 180,
+            "min": -180,
+            "type": "number"
+          }
+        },
+        "id": "geo",
+        "label": "位置",
+        "version": 1
+      },
+      {
+        "description": "Item 自身的计划起止",
+        "fields": {
+          "end": {
+            "type": "date"
+          },
+          "start": {
+            "type": "date"
+          }
+        },
+        "id": "schedule",
+        "label": "排期",
+        "version": 1
+      },
+      {
+        "description": "该 Item 当前归哪个 Bot 负责",
+        "fields": {
+          "assignee": {
+            "type": "string"
+          }
+        },
+        "id": "assignment",
+        "label": "指派",
+        "version": 1
+      }
+    ],
+    "decisionQueues": {
+      "historyAfterAnswer": [
+        {
+          "answer": "yes",
+          "id": "ITM-3",
+          "state": "answered"
+        }
+      ],
+      "openAfterAnswer": [],
+      "openAfterCreate": [
+        "ITM-3"
+      ]
+    },
+    "derivedProgressFinal": {
+      "done": 1,
+      "ratio": 1,
+      "total": 1
+    },
+    "external": {
+      "eventsPage": {
+        "events": [
+          {
+            "executorId": "EXT-1",
+            "itemId": "ITM-5",
+            "kind": "external/dispatched",
+            "payload": {
+              "actor": "user:owner",
+              "executorId": "EXT-1",
+              "instructions": "Complete the M6 baseline external task."
+            },
+            "seq": 1,
+            "taskId": "TASK-1"
+          },
+          {
+            "executorId": "EXT-1",
+            "itemId": "ITM-5",
+            "kind": "external/completed",
+            "payload": {
+              "actor": "external:EXT-1",
+              "evidence": [
+                {
+                  "kind": "text",
+                  "label": "Summary",
+                  "value": "M6 baseline external work completed."
+                }
+              ],
+              "receiptSeq": 1,
+              "summary": "M6 baseline external work completed."
+            },
+            "seq": 2,
+            "taskId": "TASK-1"
+          }
+        ],
+        "next": null
+      },
+      "executors": [
+        {
+          "description": "M6 baseline external executor",
+          "endpoint": "https://external.example/m6",
+          "id": "EXT-1",
+          "name": "M6 kernel external system",
+          "owner": "user:owner",
+          "type": "system"
+        }
+      ],
+      "tasks": {
+        "tasks": [
+          {
+            "evidence": [
+              {
+                "kind": "text",
+                "label": "Summary",
+                "value": "M6 baseline external work completed."
+              }
+            ],
+            "executorId": "EXT-1",
+            "id": "TASK-1",
+            "instructions": "Complete the M6 baseline external task.",
+            "itemId": "ITM-5",
+            "lastReceiptSeq": 1,
+            "status": "completed",
+            "summary": "M6 baseline external work completed."
+          }
+        ]
+      }
+    },
+    "itemEventsPage": {
+      "events": [
+        {
+          "itemId": "ITM-1",
+          "kind": "item/created",
+          "payload": {
+            "actor": "user:owner",
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-1",
+              "parentId": null,
+              "rev": 1,
+              "status": "open",
+              "title": "M6 kernel scenario A root"
+            }
+          },
+          "seq": 1
+        },
+        {
+          "itemId": "ITM-2",
+          "kind": "item/created",
+          "payload": {
+            "actor": "user:owner",
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-2",
+              "parentId": "ITM-1",
+              "rev": 1,
+              "status": "open",
+              "title": "M6 kernel scenario A child"
+            }
+          },
+          "seq": 2
+        },
+        {
+          "itemId": "ITM-1",
+          "kind": "capability/attached",
+          "payload": {
+            "actor": "user:owner",
+            "capabilityId": "children",
+            "itemId": "ITM-1"
+          },
+          "seq": 3
+        },
+        {
+          "itemId": "ITM-1",
+          "kind": "capability/attached",
+          "payload": {
+            "actor": "user:owner",
+            "capabilityId": "progress",
+            "itemId": "ITM-1"
+          },
+          "seq": 4
+        },
+        {
+          "itemId": "ITM-1",
+          "kind": "capability/attached",
+          "payload": {
+            "actor": "user:owner",
+            "capabilityId": "geo",
+            "itemId": "ITM-1"
+          },
+          "seq": 5
+        },
+        {
+          "itemId": "ITM-1",
+          "kind": "capability/attached",
+          "payload": {
+            "actor": "user:owner",
+            "capabilityId": "acceptance",
+            "itemId": "ITM-1"
+          },
+          "seq": 6
+        },
+        {
+          "itemId": "ITM-2",
+          "kind": "item/updated",
+          "payload": {
+            "actor": "user:owner",
+            "changed": [
+              "status"
+            ],
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-2",
+              "parentId": "ITM-1",
+              "rev": 2,
+              "status": "in_progress",
+              "title": "M6 kernel scenario A child"
+            }
+          },
+          "seq": 7
+        },
+        {
+          "itemId": "ITM-2",
+          "kind": "item/updated",
+          "payload": {
+            "actor": "user:owner",
+            "changed": [
+              "status"
+            ],
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-2",
+              "parentId": "ITM-1",
+              "rev": 3,
+              "status": "done",
+              "title": "M6 kernel scenario A child"
+            }
+          },
+          "seq": 8
+        },
+        {
+          "itemId": "ITM-1",
+          "kind": "item/updated",
+          "payload": {
+            "actor": "user:owner",
+            "changed": [
+              "fields.geo"
+            ],
+            "item": {
+              "capabilities": [
+                "children",
+                "progress",
+                "geo",
+                "acceptance"
+              ],
+              "fields": {
+                "acceptance": {
+                  "criteria": [
+                    "deliverable",
+                    "summary"
+                  ]
+                },
+                "children": {},
+                "geo": {
+                  "label": "M6 Pudong",
+                  "lat": 31.23,
+                  "lng": 121.47
+                },
+                "progress": {}
+              },
+              "id": "ITM-1",
+              "parentId": null,
+              "rev": 6,
+              "status": "open",
+              "title": "M6 kernel scenario A root"
+            }
+          },
+          "seq": 9
+        },
+        {
+          "itemId": "ITM-1",
+          "kind": "capability/detached",
+          "payload": {
+            "actor": "user:owner",
+            "capabilityId": "acceptance",
+            "itemId": "ITM-1"
+          },
+          "seq": 10
+        },
+        {
+          "itemId": "ITM-3",
+          "kind": "item/created",
+          "payload": {
+            "actor": "user:owner",
+            "item": {
+              "capabilities": [
+                "decision"
+              ],
+              "fields": {
+                "decision": {
+                  "kind": "decision",
+                  "options": [
+                    "yes",
+                    "no"
+                  ],
+                  "prompt": "Approve the M6 baseline?",
+                  "recommended": "yes",
+                  "sessionId": "ses-m6-kernel",
+                  "state": "open"
+                }
+              },
+              "id": "ITM-3",
+              "parentId": null,
+              "rev": 1,
+              "status": "open",
+              "title": "M6 kernel scenario A decision"
+            }
+          },
+          "seq": 11
+        },
+        {
+          "itemId": "ITM-3",
+          "kind": "item/updated",
+          "payload": {
+            "actor": "user:owner",
+            "changed": [
+              "fields.decision"
+            ],
+            "item": {
+              "capabilities": [
+                "decision"
+              ],
+              "fields": {
+                "decision": {
+                  "answer": "yes",
+                  "kind": "decision",
+                  "options": [
+                    "yes",
+                    "no"
+                  ],
+                  "prompt": "Approve the M6 baseline?",
+                  "recommended": "yes",
+                  "sessionId": "ses-m6-kernel",
+                  "state": "answered"
+                }
+              },
+              "id": "ITM-3",
+              "parentId": null,
+              "rev": 2,
+              "status": "open",
+              "title": "M6 kernel scenario A decision"
+            }
+          },
+          "seq": 12
+        },
+        {
+          "itemId": "ITM-4",
+          "kind": "item/created",
+          "payload": {
+            "actor": "user:owner",
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-4",
+              "parentId": null,
+              "rev": 1,
+              "status": "open",
+              "title": "M6 kernel scenario A assigned item"
+            }
+          },
+          "seq": 13
+        },
+        {
+          "itemId": "ITM-4",
+          "kind": "capability/attached",
+          "payload": {
+            "actor": "user:owner",
+            "capabilityId": "assignment",
+            "itemId": "ITM-4"
+          },
+          "seq": 14
+        },
+        {
+          "itemId": "ITM-5",
+          "kind": "item/created",
+          "payload": {
+            "actor": "user:owner",
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-5",
+              "parentId": null,
+              "rev": 1,
+              "status": "open",
+              "title": "M6 kernel scenario A external item"
+            }
+          },
+          "seq": 15
+        },
+        {
+          "itemId": "ITM-5",
+          "kind": "item/updated",
+          "payload": {
+            "actor": "user:owner",
+            "changed": [
+              "status"
+            ],
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-5",
+              "parentId": null,
+              "rev": 2,
+              "status": "in_progress",
+              "title": "M6 kernel scenario A external item"
+            }
+          },
+          "seq": 16
+        },
+        {
+          "itemId": "ITM-5",
+          "kind": "item/updated",
+          "payload": {
+            "actor": "external:EXT-1",
+            "changed": [
+              "status"
+            ],
+            "item": {
+              "capabilities": [],
+              "fields": {},
+              "id": "ITM-5",
+              "parentId": null,
+              "rev": 3,
+              "status": "done",
+              "title": "M6 kernel scenario A external item"
+            }
+          },
+          "seq": 17
+        }
+      ],
+      "next": null
+    },
+    "itemEventsPagedSeqs": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10
+    ],
+    "itemViewDerived": {
+      "capabilities": [
+        "children",
+        "progress",
+        "geo"
+      ],
+      "derived": {
+        "progress": {
+          "done": 1,
+          "ratio": 1,
+          "total": 1
+        }
+      },
+      "fields": {
+        "children": {},
+        "geo": {
+          "label": "M6 Pudong",
+          "lat": 31.23,
+          "lng": 121.47
+        },
+        "progress": {}
+      },
+      "id": "ITM-1",
+      "parentId": null,
+      "rev": 7,
+      "status": "open",
+      "title": "M6 kernel scenario A root"
+    },
+    "items": [
+      {
+        "capabilities": [
+          "children",
+          "progress",
+          "geo"
+        ],
+        "fields": {
+          "children": {},
+          "geo": {
+            "label": "M6 Pudong",
+            "lat": 31.23,
+            "lng": 121.47
+          },
+          "progress": {}
+        },
+        "id": "ITM-1",
+        "parentId": null,
+        "rev": 7,
+        "status": "open",
+        "title": "M6 kernel scenario A root"
+      },
+      {
+        "capabilities": [],
+        "fields": {},
+        "id": "ITM-2",
+        "parentId": "ITM-1",
+        "rev": 3,
+        "status": "done",
+        "title": "M6 kernel scenario A child"
+      },
+      {
+        "capabilities": [
+          "decision"
+        ],
+        "fields": {
+          "decision": {
+            "answer": "yes",
+            "kind": "decision",
+            "options": [
+              "yes",
+              "no"
+            ],
+            "prompt": "Approve the M6 baseline?",
+            "recommended": "yes",
+            "sessionId": "ses-m6-kernel",
+            "state": "answered"
+          }
+        },
+        "id": "ITM-3",
+        "parentId": null,
+        "rev": 2,
+        "status": "open",
+        "title": "M6 kernel scenario A decision"
+      },
+      {
+        "capabilities": [
+          "assignment"
+        ],
+        "fields": {
+          "assignment": {
+            "assignee": "BOT-1"
+          }
+        },
+        "id": "ITM-4",
+        "parentId": null,
+        "rev": 2,
+        "status": "open",
+        "title": "M6 kernel scenario A assigned item"
+      },
+      {
+        "capabilities": [],
+        "fields": {},
+        "id": "ITM-5",
+        "parentId": null,
+        "rev": 3,
+        "status": "done",
+        "title": "M6 kernel scenario A external item"
+      }
+    ],
+    "observedErrors": [
+      {
+        "code": "item/not-found",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_updateMissing"
+      },
+      {
+        "code": "item/conflict",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_conflictExpectedRev"
+      },
+      {
+        "code": "item/transition-invalid",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_transitionInvalid"
+      },
+      {
+        "code": "item/cycle",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_cycle"
+      },
+      {
+        "code": "item/parent-not-found",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_parentNotFound"
+      },
+      {
+        "code": "item/invalid",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_invalidTitle"
+      },
+      {
+        "code": "item/field-unknown",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_fieldUnknown"
+      },
+      {
+        "code": "item/field-invalid",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_fieldInvalid"
+      },
+      {
+        "code": "capability/unknown",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_capabilityUnknown"
+      },
+      {
+        "code": "capability/already-attached",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_capabilityAlreadyAttached"
+      },
+      {
+        "code": "capability/dependency-missing",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_capabilityDependencyMissing"
+      },
+      {
+        "code": "capability/not-attached",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_capabilityNotAttached"
+      },
+      {
+        "code": "capability/in-use",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_capabilityInUse"
+      },
+      {
+        "code": "capability/no-derive",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "itemError_capabilityNoDerive"
+      },
+      {
+        "code": "item/field-invalid",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "decisionError_invalidOption"
+      },
+      {
+        "code": "capability/not-attached",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "decisionError_notDecisionItem"
+      },
+      {
+        "code": "item/not-found",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "decisionError_missingItem"
+      },
+      {
+        "code": "item/invalid",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "decisionError_answerTwice"
+      },
+      {
+        "code": "bot/not-found",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "botError_assignUnknownBot"
+      },
+      {
+        "code": "bot/conflict",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "botError_duplicateFolder"
+      },
+      {
+        "code": "bot/invalid",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "botError_invalidName"
+      },
+      {
+        "code": "bot/not-assigned",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "botError_dispatchUnassigned"
+      },
+      {
+        "code": "bot/run-not-found",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "botError_getRunMalformed"
+      },
+      {
+        "code": "item/not-found",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "externalError_dispatchMissingItem"
+      },
+      {
+        "code": "external/executor-not-found",
+        "httpStatus": 200,
+        "ok": false,
+        "probe": "externalError_dispatchUnknownExecutor"
+      },
+      {
+        "code": "external/unauthorized",
+        "httpStatus": 401,
+        "ok": false,
+        "probe": "externalError_callbackMissingToken"
+      },
+      {
+        "code": "external/unauthorized",
+        "httpStatus": 401,
+        "ok": false,
+        "probe": "externalError_callbackBadToken"
+      },
+      {
+        "code": "external/token-mismatch",
+        "httpStatus": 403,
+        "ok": false,
+        "probe": "externalError_callbackTokenMismatch"
+      },
+      {
+        "code": "external/task-closed",
+        "httpStatus": 409,
+        "ok": false,
+        "probe": "externalError_callbackTerminalTaskClosed"
+      },
+      {
+        "code": "external/invalid",
+        "httpStatus": 400,
+        "ok": false,
+        "probe": "externalError_callbackStrictBody"
+      }
+    ],
+    "surface": [
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/get",
+        "ok": false
+      },
+      {
+        "httpStatus": 200,
+        "method": "matterItems/list",
+        "ok": true
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/create",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/update",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/attach",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/detach",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/setFields",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/answer",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/events",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterItems/derive",
+        "ok": false
+      },
+      {
+        "httpStatus": 200,
+        "method": "matterItems/capabilities",
+        "ok": true
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterBots/createBot",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterBots/getBot",
+        "ok": false
+      },
+      {
+        "httpStatus": 200,
+        "method": "matterBots/listBots",
+        "ok": true
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterBots/assign",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterBots/dispatch",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterBots/getRun",
+        "ok": false
+      },
+      {
+        "httpStatus": 200,
+        "method": "matterBots/listRuns",
+        "ok": true
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterBots/events",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterExternal/createExecutor",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterExternal/getExecutor",
+        "ok": false
+      },
+      {
+        "httpStatus": 200,
+        "method": "matterExternal/listExecutors",
+        "ok": true
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterExternal/dispatch",
+        "ok": false
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterExternal/getTask",
+        "ok": false
+      },
+      {
+        "httpStatus": 200,
+        "method": "matterExternal/listTasks",
+        "ok": true
+      },
+      {
+        "code": "gateway/arguments-invalid",
+        "httpStatus": 200,
+        "method": "matterExternal/events",
+        "ok": false
+      },
+      {
+        "code": null,
+        "httpStatus": 404,
+        "method": "matterItems/__unknown_method__",
+        "ok": false
+      }
+    ]
+  }
+}
