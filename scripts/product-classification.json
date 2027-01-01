@@ -2,6 +2,7 @@
   "products": {
     "@matter/bot": "internal",
     "@matter/bot-controller": "internal",
+    "@matter/external": "internal",
     "@matter/item": "internal",
     "@matter/item-controller": "internal",
     "@matter/ui-matter": "internal"

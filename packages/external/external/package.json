@@ -1,0 +1,18 @@
+{
+  "name": "@matter/external",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "description": "External executor domain: executors, tasks, receipt tokens, storage ports, services, state machine, and escalation.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@matter/bot": "workspace:*",
+    "@matter/item": "workspace:*"
+  }
+}

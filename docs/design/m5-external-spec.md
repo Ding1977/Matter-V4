@@ -90,7 +90,7 @@ owner 侧新增 Typert Remote 命名空间 `matterExternal`（7 个方法：创�
 | `instructions` | `string` | 可选派单说明，≤ 2000 字符 |
 | `deadlineAt` | `number` | 截止时间 epoch ms；缺省 `now + defaultDeadlineMs`（默认 86400000），必须为有限整数且大于当前时间 |
 | `lastReceiptSeq` | `number` | 已应用的最大回执序号，初始 0；回执幂等与乱序判定的依据 |
-| `summary` | `string` | 最近一次回执的摘要，≤ 4096 UTF-8 字节（超长截断） |
+| `summary` | `string` | 最近一次回执的摘要（无回执摘要时缺省），≤ 4096 UTF-8 字节（超长截断） |
 | `evidence` | `EvidenceRef[]` | 完成时回传的证据引用，最多 20 条，单条 `label` / `value` ≤ 1000 字符 |
 | `escalationItemId` | `string` | 升级创建的 decision Item id；升级只发生一次 |
 | `createdAt` / `updatedAt` | `number` | epoch ms |
@@ -131,9 +131,9 @@ in_progress 可同态进度更新，或进入 completed / rejected / failed。
 
 - `seq` 为任务内回执序号，正整数，从 1 开始；允许跳号（外部可合并状态）；`status` 取 `accepted | in_progress | completed | rejected | failed`。
 - **幂等与乱序（已定）**：先比较 `seq`。`seq <= task.lastReceiptSeq` 视为重复或迟到回执——返回 200 与当前任务，不改变状态、`lastReceiptSeq` 与事件流（先到先得，不比较内容差异）。这样外部重试安全，乱序旧事件不会回退状态。
-- `seq > task.lastReceiptSeq`：再判终态（`external/task-closed`，409）与截止时间（活跃态且 `deadlineAt <= now` 时先转 overdue + 升级，再回 `external/task-closed`，409）；再判目标状态转换合法性（非法回 `external/transition-invalid`，409，且不更新 `lastReceiptSeq`）；合法则更新任务（`status`、`lastReceiptSeq = seq`、`summary`、终态 `completed` 时 `evidence`、`updatedAt`）并与回执事件同一次原子写入；Item 状态推进与升级 decision 随后执行（失败记入事件 payload 的 `escalationError`）。
+- `seq > task.lastReceiptSeq`：再判终态（`external/task-closed`，409）与截止时间（活跃态且 `deadlineAt <= now` 时先转 overdue + 升级，再回 `external/task-closed`，409）；再判目标状态转换合法性（非法回 `external/transition-invalid`，409，且不更新 `lastReceiptSeq`）；合法则更新任务（`status`、`lastReceiptSeq = seq`、`summary`、终态 `completed` 时 `evidence`、`updatedAt`），对 `rejected` / `failed` 先尝试创建升级 decision Item（失败记入事件 payload 的 `escalationError`），再把任务更新、回执事件与升级成功时的 `external/escalated` 同一次原子写入；`completed` 的 Item 状态推进随后执行。
 - `summary` 超 4096 UTF-8 字节截断；`evidence` 仅在 `completed` 回执允许，且最多 20 条、单条字段 ≤ 1000 字符、`kind` 合法；其他状态携带 `evidence` 或超限/非法一律拒绝 `external/invalid`。`completed` 时写入 `task.evidence` 与 `external/completed` 事件 payload。
-- 回执事件 `actor` 固定 `external:<executorId>`（来自 token 对应任务，不来自请求体）；`at` 取服务端时钟；payload 带 `receiptSeq`、`status`、`summary?`、`evidence?`。
+- 回执事件 `actor` 固定 `external:<executorId>`（来自 token 对应任务，不来自请求体）；`at` 取服务端时钟；payload 字段按 §7 表（`receiptSeq`、`summary?`、`evidence?`，`completed` 带 `evidence`），`status` 只体现在事件 `kind`。
 - 单宿主进程内同步串行处理（store 写方法同步且先校验后写），无锁、无并发竞争；多进程/多实例一致性留后续。
 
 ## 6. 外部身份与鉴权
@@ -244,7 +244,7 @@ controller 用 `declare module '@deepseek-ai/dsh-typert-protocol'` 扩展 `Remot
 | `external/token-mismatch` | `{ taskId: string }` | token 有效但指向另一条任务 |
 | `external/internal` | `{ reason?: string }` | 回调路由未预期异常（HTTP 500） |
 
-总键集以代码常量为准并与 `RemoteErrorDetailsMap` 一致性测试一一对应；如实现需要新增错误码，须先更新本规格。`ExternalError` 形状与 `BotError` 同构（`{ code, message, details }`、`isExternalError`）；`ItemError` 沿用既有映射。客户端按 `code` 路由、读 `details`，不解析 `message`。
+总键集以代码常量为准并与 `RemoteErrorDetailsMap` 一致性测试一一对应；如实现需要新增错误码，须先更新本规格。`ExternalError` 形状与 `BotError` 同构（`{ code, message, details }`、`isExternalError`、`toJSON`），另带默认 HTTP 状态 getter `httpStatus`（与 `externalErrorHttpStatus(code)` 一致；回调路由对 `external/invalid` 的 body 超限改回 413）；`ItemError` 沿用既有映射。客户端按 `code` 路由、读 `details`，不解析 `message`。
 
 ### 8.3 回调路由（非 Typert Remote）
 
