@@ -1,0 +1,702 @@
+{
+  "phase": "M3b",
+  "startedAt": "2027-01-01T00:43:07.689Z",
+  "ok": true,
+  "environment": {
+    "node": "v24.13.1",
+    "repo": "/Users/dylan/projects/matter-v4",
+    "root": "/var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m3b-host",
+    "dshBin": "/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh",
+    "evidenceDir": "/Users/dylan/projects/matter-v4/default-workspace/verification/M3b",
+    "workDir": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "narrowViewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "chrome (Playwright channel=chrome, headless)",
+    "playwright": "1.59.1",
+    "dshVersion": "0.4.0-rc.1",
+    "port": 63601,
+    "startupMs": 1326,
+    "connectStatus": 302,
+    "setCookieCount": 1,
+    "todayLocal": "2027-01-01",
+    "monthLocal": "2027-01",
+    "hostAliveAtEnd": true,
+    "hostExitedEarly": false,
+    "hostStopped": true,
+    "hostLog": "dsh web: http://127.0.0.1:63601/?token=<redacted>\n(node:11198) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+  },
+  "dumpConfig": {
+    "status": 0,
+    "controllerMounted": true,
+    "uiMatterMounted": true,
+    "typertLoaderHasController": true,
+    "stderr": ""
+  },
+  "seed": {
+    "descriptorGeoBounds": {
+      "latMin": -90,
+      "latMax": 90,
+      "lngMin": -180,
+      "lngMax": 180
+    },
+    "ids": {
+      "parent": "ITM-1",
+      "site": "ITM-2",
+      "build": "ITM-3",
+      "opening": "ITM-4",
+      "depA": "ITM-5",
+      "depB": "ITM-6",
+      "depC": "ITM-7",
+      "cycleA": "ITM-8",
+      "cycleB": "ITM-9",
+      "dangling": "ITM-10",
+      "reversed": "ITM-11",
+      "milestone": "ITM-12",
+      "unscheduled": "ITM-13",
+      "geoBeijing": "ITM-14",
+      "geoBeijing2": "ITM-15",
+      "geoShanghai": "ITM-16",
+      "geoTokyo": "ITM-17",
+      "geoNewYork": "ITM-18",
+      "geoMissing": "ITM-19"
+    },
+    "itemCount": 19,
+    "rpcCalls": 37,
+    "listCount": 19
+  },
+  "browser": {
+    "steps": [
+      {
+        "step": "screenshot",
+        "name": "00-list.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "01-progress.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "02-calendar.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "03-calendar-overflow.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "04-card.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "05-map.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "06-calendar-narrow.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "07-card-narrow.png"
+      },
+      {
+        "step": "screenshot",
+        "name": "08-map-narrow.png"
+      }
+    ],
+    "consoleErrors": [],
+    "consoleWarnings": [
+      "[BlockNote] This page's viewport meta tag is missing \"interactive-widget=resizes-content\" in its content attribute. Add it to ensure proper mobile functionality, e.g. <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, interactive-widget=resizes-content\">. See https://www.blocknotejs.org/docs/getting-started#mobile-compatibility for more information"
+    ],
+    "pageErrors": [],
+    "externalRequests": [],
+    "screencastFrames": 617
+  },
+  "views": {
+    "listIds": [
+      "ITM-1",
+      "ITM-10",
+      "ITM-11",
+      "ITM-12",
+      "ITM-13",
+      "ITM-14",
+      "ITM-15",
+      "ITM-16",
+      "ITM-17",
+      "ITM-18",
+      "ITM-19",
+      "ITM-2",
+      "ITM-3",
+      "ITM-4",
+      "ITM-5",
+      "ITM-6",
+      "ITM-7",
+      "ITM-8",
+      "ITM-9"
+    ],
+    "tableIds": [
+      "ITM-1",
+      "ITM-10",
+      "ITM-11",
+      "ITM-12",
+      "ITM-13",
+      "ITM-14",
+      "ITM-15",
+      "ITM-16",
+      "ITM-17",
+      "ITM-18",
+      "ITM-19",
+      "ITM-2",
+      "ITM-3",
+      "ITM-4",
+      "ITM-5",
+      "ITM-6",
+      "ITM-7",
+      "ITM-8",
+      "ITM-9"
+    ],
+    "boardIds": [
+      "ITM-1",
+      "ITM-10",
+      "ITM-11",
+      "ITM-12",
+      "ITM-13",
+      "ITM-14",
+      "ITM-15",
+      "ITM-16",
+      "ITM-17",
+      "ITM-18",
+      "ITM-19",
+      "ITM-2",
+      "ITM-3",
+      "ITM-4",
+      "ITM-5",
+      "ITM-6",
+      "ITM-7",
+      "ITM-8",
+      "ITM-9"
+    ],
+    "progress": {
+      "rows": [
+        "ITM-1",
+        "ITM-10",
+        "ITM-11",
+        "ITM-12",
+        "ITM-2",
+        "ITM-3",
+        "ITM-4",
+        "ITM-5",
+        "ITM-6",
+        "ITM-7",
+        "ITM-8",
+        "ITM-9"
+      ],
+      "depths": {
+        "rootDepth": 0,
+        "childDepth": 1,
+        "rootPadding": "10px",
+        "childPadding": "22px"
+      },
+      "bars": [
+        {
+          "id": "ITM-11",
+          "status": "open",
+          "background": "rgb(255, 255, 255)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-9",
+          "status": "open",
+          "background": "rgb(255, 255, 255)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-7",
+          "status": "open",
+          "background": "rgb(255, 255, 255)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-4",
+          "status": "open",
+          "background": "rgb(255, 255, 255)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-8",
+          "status": "in_progress",
+          "background": "rgb(65, 118, 230)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-6",
+          "status": "in_progress",
+          "background": "rgb(65, 118, 230)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-3",
+          "status": "in_progress",
+          "background": "rgb(65, 118, 230)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-1",
+          "status": "in_progress",
+          "background": "rgb(65, 118, 230)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-12",
+          "status": "done",
+          "background": "rgb(34, 197, 94)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-5",
+          "status": "done",
+          "background": "rgb(34, 197, 94)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-2",
+          "status": "done",
+          "background": "rgb(34, 197, 94)",
+          "opacity": "1"
+        },
+        {
+          "id": "ITM-10",
+          "status": "canceled",
+          "background": "rgba(0, 0, 0, 0)",
+          "opacity": "0.75"
+        }
+      ],
+      "barStatuses": [
+        "canceled",
+        "done",
+        "in_progress",
+        "open"
+      ],
+      "barBackgrounds": [
+        "rgb(255, 255, 255)",
+        "rgb(65, 118, 230)",
+        "rgb(34, 197, 94)",
+        "rgba(0, 0, 0, 0)"
+      ],
+      "edges": [
+        "ITM-5->ITM-6",
+        "ITM-6->ITM-7",
+        "ITM-8->ITM-9",
+        "ITM-9->ITM-8"
+      ],
+      "edgeCycleFlags": {
+        "cycle": "true",
+        "normal": "false",
+        "arrows": 4
+      },
+      "warnings": {
+        "cycle": "1 处依赖成环",
+        "missing": "1 处依赖引用缺失",
+        "invalidRange": "1 处日期区间倒置"
+      },
+      "badgeCounts": {
+        "cycleA": 1,
+        "cycleB": 1,
+        "reversed": 1
+      },
+      "milestoneInfo": {
+        "count": 1,
+        "state": "done",
+        "label": "里程碑 · M3 里程碑"
+      },
+      "unscheduledIds": [
+        "ITM-13",
+        "ITM-14",
+        "ITM-15",
+        "ITM-16",
+        "ITM-17",
+        "ITM-18",
+        "ITM-19"
+      ],
+      "todayX": {
+        "left": 209.609,
+        "frameWidth": 1067.21875
+      },
+      "canvas": {
+        "initial": {
+          "dayWidth": 24,
+          "startDay": 20810.77
+        },
+        "zoomedOut": {
+          "dayWidth": 19.2,
+          "startDay": 20806.21
+        },
+        "zoomedBack": {
+          "dayWidth": 24,
+          "startDay": 20810.77
+        },
+        "fitted": {
+          "dayWidth": 24,
+          "startDay": 20810.77
+        },
+        "today": {
+          "dayWidth": 24,
+          "startDay": 20801.27
+        }
+      }
+    },
+    "calendar": {
+      "month": "2027-01",
+      "weekdayHeaders": [
+        "周一",
+        "周二",
+        "周三",
+        "周四",
+        "周五",
+        "周六",
+        "周日"
+      ],
+      "dayCellCount": 42,
+      "todayCell": {
+        "dataToday": "true",
+        "ariaCurrent": "date"
+      },
+      "overflowCell": {
+        "entries": 3,
+        "overflowText": "+3",
+        "ariaLabel": "2027-01-15 还有 3 项"
+      },
+      "undatedIds": [
+        "ITM-13",
+        "ITM-14",
+        "ITM-15",
+        "ITM-16",
+        "ITM-17",
+        "ITM-18",
+        "ITM-19"
+      ],
+      "popoverEntries": 6,
+      "popoverMilestone": 1,
+      "monthSeq": [
+        "2027-02",
+        "2027-01",
+        "2026-12",
+        "2027-01"
+      ],
+      "escapeState": {
+        "dialogGone": true,
+        "focusTag": "2027-01-15"
+      }
+    },
+    "card": {
+      "cardIds": [
+        "ITM-1",
+        "ITM-10",
+        "ITM-11",
+        "ITM-12",
+        "ITM-13",
+        "ITM-14",
+        "ITM-15",
+        "ITM-16",
+        "ITM-17",
+        "ITM-18",
+        "ITM-19",
+        "ITM-2",
+        "ITM-3",
+        "ITM-4",
+        "ITM-5",
+        "ITM-6",
+        "ITM-7",
+        "ITM-8",
+        "ITM-9"
+      ],
+      "pressedProps": [
+        "标题",
+        "状态",
+        "编号",
+        "更新时间",
+        "里程碑日期",
+        "被阻塞",
+        "排期开始"
+      ],
+      "cardSummary": {
+        "parentStart": "排期开始 · 2026-12-28 → 2027-01-20",
+        "parentUpdated": "更新时间 · 01-01",
+        "depABlockedBy": "被阻塞 · 被 0 项 · 阻塞 1 项",
+        "depBBlockedBy": "被阻塞 · 被 1 项 · 阻塞 1 项",
+        "milestoneDate": "里程碑日期 · M3 里程碑 · 2027-01-15",
+        "depAFields": [
+          "id",
+          "updatedAt",
+          "schedule.start",
+          "dependency.blockedBy",
+          "milestone.targetDate"
+        ],
+        "depBFields": [
+          "id",
+          "updatedAt",
+          "schedule.start",
+          "dependency.blockedBy",
+          "milestone.targetDate"
+        ]
+      }
+    },
+    "map": {
+      "outlineCount": 14,
+      "mapCanvasSize": {
+        "x": 326.390625,
+        "y": 239,
+        "width": 1067.21875,
+        "height": 504
+      },
+      "mapPointIds": [
+        "ITM-16",
+        "ITM-17",
+        "ITM-18"
+      ],
+      "clusterInfo": [
+        {
+          "id": "cluster-0",
+          "count": "2",
+          "label": "2 个条目聚合"
+        }
+      ],
+      "pointStatuses": {
+        "ITM-18": "open",
+        "ITM-17": "done",
+        "ITM-16": "in_progress"
+      },
+      "unlocatedIds": 14,
+      "unlocatedWarning": "1 个条目只有单个坐标分量",
+      "missingTag": "ITM-19\n缺经度示例\n缺经度",
+      "zoom": {
+        "initial": {
+          "zoom": 1.38,
+          "center": "35.97,32.82"
+        },
+        "zoomedIn": {
+          "zoom": 2.06,
+          "center": "35.97,32.82"
+        },
+        "zoomedOut": 1.38,
+        "fitted": 1.38
+      },
+      "pan": {
+        "zoom": 1.38,
+        "center": "47.71,9.35"
+      },
+      "wheel": {
+        "before": 1.38,
+        "after": 1.72
+      },
+      "cluster": {
+        "before": {
+          "zoom": 1.38,
+          "center": "35.97,32.82"
+        },
+        "after": {
+          "zoom": 2.06,
+          "center": "39.91,116.41"
+        }
+      },
+      "selection": {
+        "selected": "true",
+        "pressed": "true"
+      }
+    },
+    "narrow": {
+      "calendar": {
+        "agenda": true,
+        "grid": false,
+        "agendaDays": 24
+      },
+      "cards": {
+        "first": {
+          "x": 20,
+          "width": 350
+        },
+        "second": {
+          "x": 20,
+          "width": 350
+        }
+      },
+      "map": {
+        "x": 20,
+        "y": 275,
+        "width": 350,
+        "height": 320
+      }
+    }
+  },
+  "gif": {
+    "path": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4/m3b-demo.gif",
+    "videoPath": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4/demo.mp4",
+    "source": "cdp-screencast",
+    "summary": {
+      "bytes": 3683930,
+      "durationSeconds": 23.3,
+      "encodedFrames": 233,
+      "endSeconds": 32,
+      "finalHoldSeconds": 2,
+      "fps": 10,
+      "height": 750,
+      "output": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4/m3b-demo.gif",
+      "sourceDurationSeconds": 32,
+      "sourceVideo": "/Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4/demo.mp4",
+      "speed": 1.5,
+      "startSeconds": 0,
+      "width": 1200
+    },
+    "screenshots": [
+      "00-list.png",
+      "01-progress.png",
+      "02-calendar.png",
+      "03-calendar-overflow.png",
+      "04-card.png",
+      "05-map.png",
+      "06-calendar-narrow.png",
+      "07-card-narrow.png",
+      "08-map-narrow.png"
+    ]
+  },
+  "checks": {
+    "dumpConfigExitZero": true,
+    "dumpConfigControllerAndClientMounted": true,
+    "dumpConfigStderrClean": true,
+    "hostStartup": true,
+    "hostLogHasNoImportErrors": true,
+    "connectExchangesCookie": true,
+    "capabilitiesIncludeNewThree": true,
+    "geoDescriptorTransportsBounds": true,
+    "seedCreatedAllItems": true,
+    "rpcListSeesAllSeededItems": true,
+    "browserAuthenticated": true,
+    "listViewShowsSeededItems": true,
+    "sevenViewTabsVisibleInOrder": true,
+    "tableViewShowsSeededItems": true,
+    "boardViewShowsSeededItems": true,
+    "progressDatedRowsShown": true,
+    "progressChildrenIndentedByParent": true,
+    "progressBarsShowAllStatuses": true,
+    "progressBarsColoredByStatus": true,
+    "progressDependencyEdgesMatchBlockedBy": true,
+    "progressCyclesDashedAndArrowsPresent": true,
+    "progressWarningsVisible": true,
+    "progressRowBadgesVisible": true,
+    "progressMilestoneMarkerRendered": true,
+    "progressUnscheduledRailShowsUndated": true,
+    "progressTodayLineVisible": true,
+    "progressZoomFitTodayControls": true,
+    "calendarDefaultsToCurrentMonth": true,
+    "calendarWeekdayHeaderMondayFirst": true,
+    "calendarRendersSixWeekGrid": true,
+    "calendarTodayCellMarked": true,
+    "calendarCapsThreeChipsWithOverflow": true,
+    "calendarUndatedRailShowsUndatedItems": true,
+    "calendarOverflowPopoverShowsAllEntries": true,
+    "calendarOverflowEscapeClosesAndRestoresFocus": true,
+    "calendarMonthNavigationWorks": true,
+    "cardViewShowsSameItems": true,
+    "cardPropertiesPanelTogglesFields": true,
+    "cardShowsScheduleDependencyMilestoneSummaries": true,
+    "mapRendersOfflineOutlineAndSvg": true,
+    "mapShowsLocatedPointsAndCluster": true,
+    "mapPointColorsCarryStatus": true,
+    "mapUnlocatedRailAndMissingFieldWarning": true,
+    "mapZoomControlsAndFit": true,
+    "mapDragPansViewportCenter": true,
+    "mapWheelZoomsViewport": true,
+    "mapClusterClickZoomsTowardCluster": true,
+    "mapPointClickOpensDetail": true,
+    "mapBackRestoresViewWithSelectedPoint": true,
+    "narrowCalendarSwitchesToDayAgenda": true,
+    "narrowCardGridSingleColumn": true,
+    "narrowMapCanvasFixedHeight": true,
+    "viewSwitchAndInteractionsDoNotRefetch": true,
+    "noExternalNetworkRequests": true,
+    "browserHasNoPageErrors": true,
+    "browserHasNoConsoleErrors": true,
+    "gifEncoded": true
+  },
+  "fatal": null,
+  "finishedAt": "2027-01-01T00:43:59.771Z",
+  "failedChecks": [],
+  "output": [
+    "# M3b isolated host browser verification",
+    "dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)",
+    "node: v24.13.1",
+    "root: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m3b-host",
+    "",
+    "profile: /var/folders/6w/l4tvly9x0539jskvr31w_1mm0000gn/T/m3b-host/dsh-home/profiles/m3b",
+    "",
+    "PASS dumpConfigExitZero :: {\"status\":0}",
+    "PASS dumpConfigControllerAndClientMounted",
+    "PASS dumpConfigStderrClean :: {\"stderr\":\"\"}",
+    "",
+    "# host booted on http://127.0.0.1:63601 in 1326ms (launch token redacted)",
+    "PASS hostStartup :: {\"port\":63601,\"startupMs\":1326}",
+    "PASS hostLogHasNoImportErrors :: {\"log\":\"dsh web: http://127.0.0.1:63601/?token=<redacted>\\n\"}",
+    "PASS connectExchangesCookie :: {\"status\":302,\"setCookieCount\":1}",
+    "",
+    "PASS capabilitiesIncludeNewThree :: {\"capabilityIds\":[\"children\",\"cycle\",\"phase\",\"milestone\",\"acceptance\",\"progress\",\"decision\",\"document\",\"dependency\",\"geo\",\"schedule\"]}",
+    "PASS geoDescriptorTransportsBounds :: {\"latMin\":-90,\"latMax\":90,\"lngMin\":-180,\"lngMax\":180}",
+    "PASS seedCreatedAllItems :: {\"ids\":{\"parent\":\"ITM-1\",\"site\":\"ITM-2\",\"build\":\"ITM-3\",\"opening\":\"ITM-4\",\"depA\":\"ITM-5\",\"depB\":\"ITM-6\",\"depC\":\"ITM-7\",\"cycleA\":\"ITM-8\",\"cycleB\":\"ITM-9\",\"dangling\":\"ITM-10\",\"reversed\":\"ITM-11\",\"milestone\":\"ITM-12\",\"unscheduled\":\"ITM-13\",\"geoBeijing\":\"ITM-14\",\"geoBeijing2\":\"ITM-15\",\"geoShanghai\":\"ITM-16\",\"geoTokyo\":\"ITM-17\",\"geoNewYork\":\"ITM-18\",\"geoMissing\":\"ITM-19\"},\"count\":19}",
+    "PASS rpcListSeesAllSeededItems :: {\"count\":19}",
+    "# seeded 19 Items",
+    "",
+    "PASS browserAuthenticated :: {\"cookieCount\":1}",
+    "PASS listViewShowsSeededItems :: {\"listIds\":[\"ITM-1\",\"ITM-10\",\"ITM-11\",\"ITM-12\",\"ITM-13\",\"ITM-14\",\"ITM-15\",\"ITM-16\",\"ITM-17\",\"ITM-18\",\"ITM-19\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\",\"ITM-9\"]}",
+    "PASS sevenViewTabsVisibleInOrder :: {\"tabLabels\":[\"列表\",\"表格\",\"看板\",\"进度\",\"日历\",\"卡片\",\"地图\"]}",
+    "PASS tableViewShowsSeededItems :: {\"tableIds\":[\"ITM-1\",\"ITM-10\",\"ITM-11\",\"ITM-12\",\"ITM-13\",\"ITM-14\",\"ITM-15\",\"ITM-16\",\"ITM-17\",\"ITM-18\",\"ITM-19\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\",\"ITM-9\"]}",
+    "PASS boardViewShowsSeededItems :: {\"boardIds\":[\"ITM-1\",\"ITM-10\",\"ITM-11\",\"ITM-12\",\"ITM-13\",\"ITM-14\",\"ITM-15\",\"ITM-16\",\"ITM-17\",\"ITM-18\",\"ITM-19\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\",\"ITM-9\"]}",
+    "PASS progressDatedRowsShown :: {\"progressRowIds\":[\"ITM-1\",\"ITM-10\",\"ITM-11\",\"ITM-12\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\",\"ITM-9\"]}",
+    "PASS progressChildrenIndentedByParent :: {\"rootDepth\":0,\"childDepth\":1,\"rootPadding\":\"10px\",\"childPadding\":\"22px\"}",
+    "PASS progressBarsShowAllStatuses :: {\"barStatuses\":[\"canceled\",\"done\",\"in_progress\",\"open\"]}",
+    "PASS progressBarsColoredByStatus :: {\"barBackgrounds\":[\"rgb(255, 255, 255)\",\"rgb(65, 118, 230)\",\"rgb(34, 197, 94)\",\"rgba(0, 0, 0, 0)\"]}",
+    "PASS progressDependencyEdgesMatchBlockedBy :: {\"edgeIds\":[\"ITM-5->ITM-6\",\"ITM-6->ITM-7\",\"ITM-8->ITM-9\",\"ITM-9->ITM-8\"],\"expectedEdges\":[\"ITM-5->ITM-6\",\"ITM-6->ITM-7\",\"ITM-8->ITM-9\",\"ITM-9->ITM-8\"]}",
+    "PASS progressCyclesDashedAndArrowsPresent :: {\"cycle\":\"true\",\"normal\":\"false\",\"arrows\":4}",
+    "PASS progressWarningsVisible :: {\"cycle\":\"1 处依赖成环\",\"missing\":\"1 处依赖引用缺失\",\"invalidRange\":\"1 处日期区间倒置\"}",
+    "PASS progressRowBadgesVisible :: {\"cycleA\":1,\"cycleB\":1,\"reversed\":1}",
+    "PASS progressMilestoneMarkerRendered :: {\"count\":1,\"state\":\"done\",\"label\":\"里程碑 · M3 里程碑\"}",
+    "PASS progressUnscheduledRailShowsUndated :: {\"unscheduledIds\":[\"ITM-13\",\"ITM-14\",\"ITM-15\",\"ITM-16\",\"ITM-17\",\"ITM-18\",\"ITM-19\"],\"expectedUnscheduled\":[\"ITM-13\",\"ITM-14\",\"ITM-15\",\"ITM-16\",\"ITM-17\",\"ITM-18\",\"ITM-19\"]}",
+    "PASS progressTodayLineVisible :: {\"left\":209.609,\"frameWidth\":1067.21875}",
+    "PASS progressZoomFitTodayControls :: {\"canvasInitial\":{\"dayWidth\":24,\"startDay\":20810.77},\"canvasZoomedOut\":{\"dayWidth\":19.2,\"startDay\":20806.21},\"canvasZoomedBack\":{\"dayWidth\":24,\"startDay\":20810.77},\"canvasFitted\":{\"dayWidth\":24,\"startDay\":20810.77},\"canvasToday\":{\"dayWidth\":24,\"startDay\":20801.27}}",
+    "PASS calendarDefaultsToCurrentMonth :: {\"calendarMonth\":\"2027-01\",\"expectedMonth\":\"2027-01\"}",
+    "PASS calendarWeekdayHeaderMondayFirst :: {\"weekdayHeaders\":[\"周一\",\"周二\",\"周三\",\"周四\",\"周五\",\"周六\",\"周日\"]}",
+    "PASS calendarRendersSixWeekGrid :: {\"dayCellCount\":42}",
+    "PASS calendarTodayCellMarked :: {\"dataToday\":\"true\",\"ariaCurrent\":\"date\"}",
+    "PASS calendarCapsThreeChipsWithOverflow :: {\"entries\":3,\"overflowText\":\"+3\",\"ariaLabel\":\"2027-01-15 还有 3 项\"}",
+    "PASS calendarUndatedRailShowsUndatedItems :: {\"undatedIds\":[\"ITM-13\",\"ITM-14\",\"ITM-15\",\"ITM-16\",\"ITM-17\",\"ITM-18\",\"ITM-19\"]}",
+    "PASS calendarOverflowPopoverShowsAllEntries :: {\"popoverEntries\":6,\"popoverMilestone\":1,\"overflowExpanded\":\"true\"}",
+    "PASS calendarOverflowEscapeClosesAndRestoresFocus :: {\"dialogGone\":true,\"focusTag\":\"2027-01-15\"}",
+    "PASS calendarMonthNavigationWorks :: {\"monthSeq\":[\"2027-02\",\"2027-01\",\"2026-12\",\"2027-01\"],\"nextMonth\":\"2027-02\",\"prevMonth\":\"2026-12\"}",
+    "PASS cardViewShowsSameItems :: {\"cardIds\":[\"ITM-1\",\"ITM-10\",\"ITM-11\",\"ITM-12\",\"ITM-13\",\"ITM-14\",\"ITM-15\",\"ITM-16\",\"ITM-17\",\"ITM-18\",\"ITM-19\",\"ITM-2\",\"ITM-3\",\"ITM-4\",\"ITM-5\",\"ITM-6\",\"ITM-7\",\"ITM-8\",\"ITM-9\"]}",
+    "PASS cardPropertiesPanelTogglesFields :: {\"pressedProps\":[\"标题\",\"状态\",\"编号\",\"更新时间\",\"里程碑日期\",\"被阻塞\",\"排期开始\"]}",
+    "PASS cardShowsScheduleDependencyMilestoneSummaries :: {\"parentStart\":\"排期开始 · 2026-12-28 → 2027-01-20\",\"parentUpdated\":\"更新时间 · 01-01\",\"depABlockedBy\":\"被阻塞 · 被 0 项 · 阻塞 1 项\",\"depBBlockedBy\":\"被阻塞 · 被 1 项 · 阻塞 1 项\",\"milestoneDate\":\"里程碑日期 · M3 里程碑 · 2027-01-15\",\"depAFields\":[\"id\",\"updatedAt\",\"schedule.start\",\"dependency.blockedBy\",\"milestone.targetDate\"],\"depBFields\":[\"id\",\"updatedAt\",\"schedule.start\",\"dependency.blockedBy\",\"milestone.targetDate\"]}",
+    "PASS mapRendersOfflineOutlineAndSvg :: {\"outlineCount\":14,\"mapCanvasSize\":{\"x\":326.390625,\"y\":239,\"width\":1067.21875,\"height\":504}}",
+    "PASS mapShowsLocatedPointsAndCluster :: {\"mapPointIds\":[\"ITM-16\",\"ITM-17\",\"ITM-18\"],\"clusterInfo\":[{\"id\":\"cluster-0\",\"count\":\"2\",\"label\":\"2 个条目聚合\"}]}",
+    "PASS mapPointColorsCarryStatus :: {\"pointStatuses\":{\"ITM-18\":\"open\",\"ITM-17\":\"done\",\"ITM-16\":\"in_progress\"}}",
+    "PASS mapUnlocatedRailAndMissingFieldWarning :: {\"unlocatedCount\":14,\"unlocatedWarning\":\"1 个条目只有单个坐标分量\",\"missingTag\":\"ITM-19\\n缺经度示例\\n缺经度\"}",
+    "PASS mapZoomControlsAndFit :: {\"mapInitial\":{\"zoom\":1.38,\"center\":\"35.97,32.82\"},\"mapZoomedIn\":{\"zoom\":2.06,\"center\":\"35.97,32.82\"},\"mapZoomedOut\":1.38,\"mapFitted\":1.38}",
+    "PASS mapDragPansViewportCenter :: {\"before\":\"35.97,32.82\",\"after\":\"47.71,9.35\"}",
+    "PASS mapWheelZoomsViewport :: {\"wheelBefore\":1.38,\"wheelAfter\":1.72}",
+    "PASS mapClusterClickZoomsTowardCluster :: {\"clusterBefore\":{\"zoom\":1.38,\"center\":\"35.97,32.82\"},\"clusterAfter\":{\"zoom\":2.06,\"center\":\"39.91,116.41\"}}",
+    "PASS mapPointClickOpensDetail :: {\"header\":\"上海站点\\n进行中\\n\\nITM-16 · 更新于 01-01 00:43\\n\\n编号\\nITM-16\\n验收 0/0\\n决策 待回答 0\"}",
+    "PASS mapBackRestoresViewWithSelectedPoint :: {\"selected\":\"true\",\"pressed\":\"true\"}",
+    "PASS narrowCalendarSwitchesToDayAgenda :: {\"agenda\":true,\"grid\":false,\"agendaDays\":24}",
+    "PASS narrowCardGridSingleColumn :: {\"first\":{\"x\":20,\"width\":350},\"second\":{\"x\":20,\"width\":350}}",
+    "PASS narrowMapCanvasFixedHeight :: {\"narrowMap\":{\"x\":20,\"y\":275,\"width\":350,\"height\":320}}",
+    "PASS viewSwitchAndInteractionsDoNotRefetch :: {\"beforeViews\":1,\"afterViewInteractions\":1,\"onDetailDecisionQueue\":2,\"final\":2}",
+    "PASS noExternalNetworkRequests :: {\"externalRequests\":[]}",
+    "PASS browserHasNoPageErrors :: {\"pageErrors\":[]}",
+    "PASS browserHasNoConsoleErrors :: {\"consoleErrors\":[]}",
+    "PASS gifEncoded :: {\"bytes\":3683930,\"durationSeconds\":23.3,\"encodedFrames\":233,\"endSeconds\":32,\"finalHoldSeconds\":2,\"fps\":10,\"height\":750,\"output\":\"/Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4/m3b-demo.gif\",\"sourceDurationSeconds\":32,\"sourceVideo\":\"/Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4/demo.mp4\",\"speed\":1.5,\"startSeconds\":0,\"width\":1200}",
+    "# gif encoded: /Users/dylan/projects/matter-v4/.playwright-mcp/m3b-wp4/m3b-demo.gif",
+    ""
+  ]
+}

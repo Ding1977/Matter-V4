@@ -7,12 +7,12 @@
  * @module @matter/ui-matter/client/apply/views/MapView
  */
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
 } from 'react'
 import {
   IconWarningOutlineRegular,
@@ -140,6 +140,7 @@ export function MapView({
   const [localSelectedId, setLocalSelectedId] = useState<string | undefined>(undefined)
   const wrapRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<DragState | null>(null)
+  const wheelStateRef = useRef<{ readonly viewport: MapViewport; readonly baseScale: number } | null>(null)
   const size = useElementSize(wrapRef, FALLBACK_WIDTH, FALLBACK_HEIGHT)
   const width = Math.max(160, size.width)
   const height = Math.max(160, size.height)
@@ -166,6 +167,37 @@ export function MapView({
     () => outlinePaths ?? worldOutlinePaths(),
     [outlinePaths],
   )
+  const hasCanvas = status === 'ready' && items.length > 0 && model.points.length > 0
+  wheelStateRef.current = hasCanvas
+    ? { viewport: model.viewport, baseScale: Math.min(model.viewport.width / 360, model.viewport.height / 180) }
+    : null
+  useEffect(() => {
+    if (!hasCanvas) return
+    const wrap = wrapRef.current
+    if (wrap === null) return
+    const onWheel = (event: WheelEvent): void => {
+      event.preventDefault()
+      const state = wheelStateRef.current
+      if (state === null) return
+      const rect = wrap.getBoundingClientRect()
+      const px = event.clientX - rect.left
+      const py = event.clientY - rect.top
+      const factor = event.deltaY < 0 ? 1.25 : 0.8
+      const anchor = unprojectGeo({ x: px, y: py }, state.viewport)
+      const nextZoom = clampMapZoom(state.viewport.zoom * factor)
+      const scale = state.baseScale * nextZoom
+      if (scale === 0) return
+      const center = clampGeoPoint({
+        lat: anchor.lat + (py - state.viewport.height / 2) / scale,
+        lng: anchor.lng - (px - state.viewport.width / 2) / scale,
+      })
+      const next: MapViewportState = { center, zoom: nextZoom }
+      if (onViewportChange !== undefined) onViewportChange(next)
+      else setLocalViewport(next)
+    }
+    wrap.addEventListener('wheel', onWheel, { passive: false })
+    return () => { wrap.removeEventListener('wheel', onWheel) }
+  }, [hasCanvas, onViewportChange])
 
   if (status === 'loading') {
     return (
@@ -272,24 +304,6 @@ export function MapView({
     const center = unprojectGeo({ x: cluster.x, y: cluster.y }, viewport)
     setViewport({ center, zoom: clampMapZoom(viewport.zoom * ZOOM_STEP) })
   }
-  const applyZoomAt = (px: number, py: number, factor: number): void => {
-    const anchor = unprojectGeo({ x: px, y: py }, viewport)
-    const nextZoom = clampMapZoom(viewport.zoom * factor)
-    const scale = baseScale * nextZoom
-    if (scale === 0) return
-    const center = clampGeoPoint({
-      lat: anchor.lat + (py - viewport.height / 2) / scale,
-      lng: anchor.lng - (px - viewport.width / 2) / scale,
-    })
-    setViewport({ center, zoom: nextZoom })
-  }
-  const handleWheel = (event: ReactWheelEvent<HTMLDivElement>): void => {
-    event.preventDefault()
-    const rect = event.currentTarget.getBoundingClientRect()
-    const px = event.clientX - rect.left
-    const py = event.clientY - rect.top
-    applyZoomAt(px, py, event.deltaY < 0 ? 1.25 : 0.8)
-  }
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
     const target = event.target
     if (target instanceof Element && target.closest('button') !== null) return
@@ -336,7 +350,6 @@ export function MapView({
         data-map-canvas=""
         data-map-zoom={viewport.zoom.toFixed(2)}
         data-map-center={`${viewport.center.lat.toFixed(2)},${viewport.center.lng.toFixed(2)}`}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

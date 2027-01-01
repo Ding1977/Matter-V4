@@ -499,9 +499,6 @@ export function ProgressView({
                 </span>
               ))}
             </div>
-            {todayX >= 0 && todayX <= activeCanvas.width
-              ? <span className={css.todayPill} style={{ left: todayX }}>{t('progress.today')}</span>
-              : null}
           </div>
         </div>
         <div className={css.body}>
