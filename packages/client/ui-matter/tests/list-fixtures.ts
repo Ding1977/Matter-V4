@@ -34,6 +34,15 @@ export const LIST_CAPABILITIES: readonly CapabilityDescriptor[] = [
     fields: { start: { type: 'date' }, end: { type: 'date' } },
     version: 1,
   },
+  {
+    id: 'priority',
+    label: '优先级',
+    description: '事项的优先级',
+    fields: {
+      level: { type: 'enum', enum: ['none', 'low', 'medium', 'high', 'urgent'], default: 'none' },
+    },
+    version: 1,
+  },
 ]
 
 function item(seed: {
@@ -67,10 +76,11 @@ export const LIST_ITEMS: readonly Item[] = [
     status: 'in_progress',
     createdAt: LIST_BASE + 7 * DAY,
     updatedAt: LIST_BASE + 8 * DAY,
-    capabilities: ['children', 'progress', 'assignment', 'schedule'],
+    capabilities: ['children', 'progress', 'assignment', 'schedule', 'priority'],
     fields: {
       assignment: { assignee: 'BOT-1' },
       schedule: { start: '2027-01-02', end: '2027-01-08' },
+      priority: { level: 'urgent' },
     },
   }),
   item({
@@ -88,10 +98,11 @@ export const LIST_ITEMS: readonly Item[] = [
     parentId: 'ITM-1',
     createdAt: LIST_BASE + 2 * DAY,
     updatedAt: LIST_BASE + 3 * DAY,
-    capabilities: ['assignment', 'schedule'],
+    capabilities: ['assignment', 'schedule', 'priority'],
     fields: {
       assignment: { assignee: 'BOT-2' },
       schedule: { start: '2027-01-05' },
+      priority: { level: 'high' },
     },
   }),
   item({
@@ -109,8 +120,8 @@ export const LIST_ITEMS: readonly Item[] = [
     status: 'in_review',
     createdAt: LIST_BASE + 4 * DAY,
     updatedAt: LIST_BASE + 5 * DAY,
-    capabilities: ['assignment'],
-    fields: { assignment: { assignee: 'BOT-3' } },
+    capabilities: ['assignment', 'priority'],
+    fields: { assignment: { assignee: 'BOT-3' }, priority: { level: 'medium' } },
   }),
   item({
     id: 'ITM-6',
@@ -132,5 +143,7 @@ export const LIST_ITEMS: readonly Item[] = [
     status: 'todo',
     createdAt: LIST_BASE,
     updatedAt: LIST_BASE + 9 * DAY,
+    capabilities: ['priority'],
+    fields: { priority: { level: 'low' } },
   }),
 ]

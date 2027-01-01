@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { CapabilityDescriptor, Item } from '../src/client/contract/index.ts'
 import {
+  PRIORITY_GLYPH_COLOR,
   STATUS_GLYPH_COLOR,
   readListProperty,
+  readPriority,
   toBoardViewModel,
   toListViewModel,
   toTableViewModel,
@@ -80,9 +82,9 @@ describe('toListViewModel', () => {
   it('maps Items to list rows with default trailing metadata', () => {
     const rows = toListViewModel(items).rows
     expect(rows).toEqual([
-      { id: 'ITM-1', title: 'Parent', status: 'in_progress', updatedAt: 1 },
-      { id: 'ITM-2', title: 'Done child', status: 'done', updatedAt: 2 },
-      { id: 'ITM-3', title: 'Open child', status: 'todo', updatedAt: 3 },
+      { id: 'ITM-1', title: 'Parent', status: 'in_progress', priority: 'none', updatedAt: 1 },
+      { id: 'ITM-2', title: 'Done child', status: 'done', priority: 'none', updatedAt: 2 },
+      { id: 'ITM-3', title: 'Open child', status: 'todo', priority: 'none', updatedAt: 3 },
     ])
     expect(rows[0]?.assignee).toBeUndefined()
     expect(rows[0]?.schedule).toBeUndefined()
@@ -109,6 +111,7 @@ describe('toListViewModel', () => {
       id: 'ITM-1',
       title: 'Rich',
       status: 'in_progress',
+      priority: 'none',
       assignee: 'BOT-7',
       schedule: '01-02 – 01-08',
       progress: '2/5',
@@ -120,12 +123,14 @@ describe('toListViewModel', () => {
       id: 'ITM-1',
       title: 'Rich',
       status: 'in_progress',
+      priority: 'none',
       createdAt: Date.UTC(2026, 0, 2, 0, 30),
     })
     expect(toListViewModel([rich], { listProperties: [] }).rows[0]).toEqual({
       id: 'ITM-1',
       title: 'Rich',
       status: 'in_progress',
+      priority: 'none',
     })
   })
 
@@ -171,7 +176,7 @@ describe('toListViewModel', () => {
     expect(readListProperty(withProgress, 'progress')).toBe('1/3')
   })
 
-  it('exposes the seven status glyph colors', () => {
+  it('exposes the seven status glyph colors and five priority glyph colors', () => {
     expect(STATUS_GLYPH_COLOR).toEqual({
       backlog: 'var(--dsw-alias-label-secondary)',
       todo: 'var(--dsw-alias-state-done-primary)',
@@ -181,6 +186,24 @@ describe('toListViewModel', () => {
       canceled: 'var(--dsw-alias-state-error-primary)',
       duplicate: 'var(--dsw-alias-label-tertiary)',
     })
+    expect(PRIORITY_GLYPH_COLOR).toEqual({
+      none: 'var(--dsw-alias-label-tertiary)',
+      low: 'var(--dsw-alias-label-secondary)',
+      medium: 'var(--dsw-alias-state-business-primary)',
+      high: 'var(--dsw-alias-state-warn-primary)',
+      urgent: 'var(--dsw-alias-state-error-primary)',
+    })
+  })
+
+  it('reads priority levels with a none fallback and includes them in list rows', () => {
+    expect(readPriority(items[0] as Item)).toBe('none')
+    for (const level of ['none', 'low', 'medium', 'high', 'urgent']) {
+      expect(readPriority({ ...(items[0] as Item), fields: { priority: { level } } })).toBe(level)
+    }
+    expect(readPriority({ ...(items[0] as Item), fields: { priority: { level: 'critical' } } })).toBe('none')
+    const urgent: Item = { ...(items[0] as Item), fields: { priority: { level: 'urgent' } } }
+    expect(toListViewModel([urgent]).rows[0]?.priority).toBe('urgent')
+    expect(readListProperty(urgent, 'assignee')).toBeUndefined()
   })
 
   it('groups rows by status or capability field and can include empty groups', () => {
@@ -195,6 +218,7 @@ describe('toListViewModel', () => {
       id: 'ITM-3',
       title: 'Open child',
       status: 'todo',
+      priority: 'none',
       updatedAt: 3,
     })
 

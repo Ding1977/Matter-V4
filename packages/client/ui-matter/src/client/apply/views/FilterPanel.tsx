@@ -1,15 +1,21 @@
 /**
- * Filter panel aligned to Linear: an Add filter input row, AND / OR logic,
- * either an attribute list with icons for quick field add or the editable
+ * Filter panel aligned to Linear: a searchable ghost field picker, a value
+ * submenu for enum/status/priority fields, AND / OR logic, editable ghost
  * condition rows (field, operator, value, remove), and a clear action footer.
  *
  * @module @matter/ui-matter/client/apply/views/FilterPanel
  */
-import type { ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react'
 import {
   Button,
   IconCloseOutlineRegular,
-  IconPlusOutlineRegular,
+  IconSearchOutlineRegular,
   IconTrashOutlineRegular,
   Input,
   Tooltip,
@@ -24,13 +30,17 @@ import {
   User,
 } from 'lucide-react'
 import type { FieldPredicate, PredicateOp, ViewFilter } from '../../contract/index.ts'
+import { PRIORITY_FIELD_PATH } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
+import { PriorityGlyph } from './PriorityGlyph.tsx'
 import { SelectMenu } from './SelectMenu.tsx'
 import { StatusGlyph } from './StatusGlyph.tsx'
 import {
   conditionValueDisplay,
   isItemStatus,
+  isPriorityLevel,
   opLabel,
+  priorityLabel,
   toPredicateValue,
   type FilterFieldSpec,
 } from './view-helpers.tsx'
@@ -48,14 +58,30 @@ export interface FilterPanelProps {
   readonly t: Translate
 }
 
+type PickerStage =
+  | { readonly kind: 'fields' }
+  | { readonly kind: 'value'; readonly path: string }
+
 function fieldIcon(path: string): ReactNode {
   if (path === 'status') return <StatusGlyph status="todo" />
+  if (path === PRIORITY_FIELD_PATH) return <PriorityGlyph priority="medium" />
   if (path === 'title') return <Type size={14} strokeWidth={1.5} aria-hidden="true" />
   if (path === 'id') return <Hash size={14} strokeWidth={1.5} aria-hidden="true" />
   if (path.endsWith('.assignee')) return <User size={14} strokeWidth={1.5} aria-hidden="true" />
   if (path.startsWith('schedule.')) return <Calendar size={14} strokeWidth={1.5} aria-hidden="true" />
   if (path === 'progress' || path.endsWith('.progress')) return <Gauge size={14} strokeWidth={1.5} aria-hidden="true" />
   return <Boxes size={14} strokeWidth={1.5} aria-hidden="true" />
+}
+
+function optionIcon(spec: FilterFieldSpec, value: string): ReactNode {
+  if (spec.path === 'status' && isItemStatus(value)) return <StatusGlyph status={value} />
+  if (spec.path === PRIORITY_FIELD_PATH && isPriorityLevel(value)) return <PriorityGlyph priority={value} />
+  return undefined
+}
+
+function optionLabel(t: Translate, spec: FilterFieldSpec, option: { readonly value: string; readonly label: string }): string {
+  if (spec.path === PRIORITY_FIELD_PATH && isPriorityLevel(option.value)) return priorityLabel(t, option.value)
+  return option.label
 }
 
 /**
@@ -65,6 +91,29 @@ function fieldIcon(path: string): ReactNode {
  */
 export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): ReactNode {
   const first = fields[0]
+  const [stage, setStage] = useState<PickerStage | null>(null)
+  const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [pendingFocusIndex, setPendingFocusIndex] = useState<number | undefined>(undefined)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const suppressOpenRef = useRef(false)
+  const valueInputRefs = useRef(new Map<number, HTMLInputElement>())
+
+  useEffect(() => {
+    if (pendingFocusIndex === undefined) return
+    valueInputRefs.current.get(pendingFocusIndex)?.focus()
+    setPendingFocusIndex(undefined)
+  }, [pendingFocusIndex, filter.conditions.length])
+
+  const needle = query.trim().toLowerCase()
+  const filteredFields = needle === ''
+    ? fields
+    : fields.filter(field => field.label.toLowerCase().includes(needle))
+  const valueSpec = stage?.kind === 'value' ? fields.find(field => field.path === stage.path) : undefined
+  const valueOptions = valueSpec?.options ?? []
+  const activeFields = stage?.kind === 'value' ? valueOptions : filteredFields
+  const boundedIndex = activeFields.length === 0 ? 0 : Math.min(activeIndex, activeFields.length - 1)
+
   const patchCondition = (index: number, patch: Partial<FieldPredicate>): void => {
     onChange({
       ...filter,
@@ -72,15 +121,40 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
         position === index ? { ...condition, ...patch } : condition),
     })
   }
-  const addConditionFor = (spec: FilterFieldSpec): void => {
-    const initialValue = spec.kind === 'select' ? (spec.options[0]?.value ?? '') : ''
+  const addConditionFor = (spec: FilterFieldSpec, value: unknown): void => {
     onChange({
       ...filter,
-      conditions: [...filter.conditions, { path: spec.path, op: spec.defaultOp, value: initialValue }],
+      conditions: [...filter.conditions, { path: spec.path, op: spec.defaultOp, value }],
     })
   }
-  const addCondition = (): void => {
-    if (first !== undefined) addConditionFor(first)
+  const chooseField = (spec: FilterFieldSpec): void => {
+    setQuery('')
+    setActiveIndex(0)
+    if (spec.kind === 'select') {
+      setStage({ kind: 'value', path: spec.path })
+      return
+    }
+    addConditionFor(spec, '')
+    setPendingFocusIndex(filter.conditions.length)
+    setStage(null)
+  }
+  const focusAddInput = (): void => {
+    suppressOpenRef.current = true
+    inputRef.current?.focus()
+    suppressOpenRef.current = false
+  }
+  const chooseValue = (spec: FilterFieldSpec, value: string): void => {
+    addConditionFor(spec, toPredicateValue(spec, value))
+    setStage(null)
+    setQuery('')
+    setActiveIndex(0)
+    focusAddInput()
+  }
+  const closePicker = (): void => {
+    setStage(null)
+    setQuery('')
+    setActiveIndex(0)
+    focusAddInput()
   }
   const removeCondition = (index: number): void => {
     onChange({ ...filter, conditions: filter.conditions.filter((_condition, position) => position !== index) })
@@ -89,18 +163,132 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
     onChange({ ...filter, conditions: [] })
   }
 
+  const handlePickerKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'Escape') {
+      if (stage !== null) {
+        event.preventDefault()
+        event.stopPropagation()
+        closePicker()
+      }
+      return
+    }
+    if (activeFields.length === 0) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setStage(current => current ?? { kind: 'fields' })
+      setActiveIndex(current => (boundedIndex + 1) % activeFields.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setStage(current => current ?? { kind: 'fields' })
+      setActiveIndex(current => (boundedIndex - 1 + activeFields.length) % activeFields.length)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      setActiveIndex(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      setActiveIndex(activeFields.length - 1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      if (stage?.kind === 'value' && valueSpec !== undefined) {
+        const option = valueOptions[boundedIndex]
+        if (option !== undefined) chooseValue(valueSpec, option.value)
+        return
+      }
+      const field = filteredFields[boundedIndex]
+      if (field !== undefined) chooseField(field)
+    }
+  }
+
+  const renderValuePicker = (spec: FilterFieldSpec): ReactNode => (
+    <ul
+      className={css.fieldList}
+      role="listbox"
+      aria-label={t('filter.value')}
+      data-filter-value-list=""
+    >
+      {spec.options.map((option, index) => (
+        <li key={option.value}>
+          <button
+            type="button"
+            role="option"
+            aria-selected={index === boundedIndex}
+            className={css.fieldRow}
+            data-filter-value={option.value}
+            onMouseEnter={() => { setActiveIndex(index) }}
+            onClick={() => { chooseValue(spec, option.value) }}
+          >
+            <span className={css.fieldIcon} aria-hidden="true">
+              {optionIcon(spec, option.value) ?? <span />}
+            </span>
+            <span className={css.fieldLabel}>{option.label}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
+  const renderFieldPicker = (): ReactNode => (
+    <ul
+      className={css.fieldList}
+      role="listbox"
+      aria-label={t('filter.field')}
+      data-filter-field-list=""
+    >
+      {filteredFields.map((field, index) => (
+        <li key={field.path}>
+          <button
+            type="button"
+            role="option"
+            aria-selected={index === boundedIndex}
+            className={css.fieldRow}
+            data-filter-field={field.path}
+            onMouseEnter={() => { setActiveIndex(index) }}
+            onClick={() => { chooseField(field) }}
+          >
+            <span className={css.fieldIcon} data-filter-field-icon="">{fieldIcon(field.path)}</span>
+            <span className={css.fieldLabel} data-filter-field-label="">{field.label}</span>
+            <span className={css.fieldChevron} aria-hidden="true">
+              <ChevronRight size={14} strokeWidth={1.5} />
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     <div className={css.panel} data-matter-panel="filter">
       <div className={css.section}>
-        <button
-          type="button"
-          className={css.addFilter}
-          data-filter-add=""
-          onClick={addCondition}
-        >
-          <IconPlusOutlineRegular size={14} />
-          <span className={css.addFilterText}>{t('filter.add')}</span>
-        </button>
+        <div className={css.filterSearch}>
+          <span className={css.filterSearchIcon} aria-hidden="true">
+            <IconSearchOutlineRegular size={14} />
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            className={css.filterSearchInput}
+            data-filter-add=""
+            aria-label={t('filter.add')}
+            placeholder={t('filter.add')}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value)
+              setStage({ kind: 'fields' })
+              setActiveIndex(0)
+            }}
+            onFocus={() => {
+              if (suppressOpenRef.current) return
+              setStage({ kind: 'fields' })
+              setActiveIndex(0)
+            }}
+            onClick={() => {
+              if (stage === null) setStage({ kind: 'fields' })
+            }}
+            onKeyDown={handlePickerKeyDown}
+          />
+        </div>
+        {stage?.kind === 'fields' && fields.length > 0 ? renderFieldPicker() : null}
+        {stage?.kind === 'value' && valueSpec !== undefined ? renderValuePicker(valueSpec) : null}
         <div className={css.logicRow}>
           <span className={css.logicLabel}>{t('filter.logic_label')}</span>
           <SelectMenu
@@ -116,40 +304,14 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
           <span className={css.conditionCount}>{t('filter.condition_count', { count: filter.conditions.length })}</span>
         </div>
         {filter.conditions.length === 0
-          ? (
-            <>
-              <p className={css.hint}>{t('filter.empty')}</p>
-              {fields.length === 0
-                ? null
-                : (
-                  <ul className={css.fieldList} aria-label={t('filter.field')}>
-                    {fields.map(field => (
-                      <li key={field.path}>
-                        <button
-                          type="button"
-                          className={css.fieldRow}
-                          data-filter-field={field.path}
-                          onClick={() => { addConditionFor(field) }}
-                        >
-                          <span className={css.fieldIcon} data-filter-field-icon="">{fieldIcon(field.path)}</span>
-                          <span className={css.fieldLabel} data-filter-field-label="">{field.label}</span>
-                          <span className={css.fieldChevron} aria-hidden="true">
-                            <ChevronRight size={14} strokeWidth={1.5} />
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-            </>
-          )
+          ? <p className={css.hint}>{t('filter.empty')}</p>
           : (
             <div className={css.conditions}>
               {filter.conditions.map((condition, index) => {
                 const spec = fields.find(field => field.path === condition.path) ?? first
                 if (spec === undefined) return null
                 return (
-                  <div className={css.filterRow} key={condition.path + '-' + String(index)} data-filter-condition="">
+                  <div className={css.filterRow} key={condition.path + '-' + String(index)} data-filter-condition={index}>
                     <SelectMenu
                       label={t('filter.field')}
                       value={spec.path}
@@ -181,9 +343,10 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
                             { value: '', label: t('filter.choose_value') },
                             ...spec.options.map(option => ({
                               ...option,
-                              ...(spec.path === 'status' && isItemStatus(option.value)
-                                ? { icon: <StatusGlyph status={option.value} /> }
-                                : {}),
+                              label: optionLabel(t, spec, option),
+                              ...(optionIcon(spec, option.value) === undefined
+                                ? {}
+                                : { icon: optionIcon(spec, option.value) }),
                             })),
                           ]}
                           onChange={(value) => { patchCondition(index, { value: toPredicateValue(spec, value) }) }}
@@ -192,6 +355,10 @@ export function FilterPanel({ filter, fields, onChange, t }: FilterPanelProps): 
                       )
                       : (
                         <Input
+                          ref={(element) => {
+                            if (element === null) valueInputRefs.current.delete(index)
+                            else valueInputRefs.current.set(index, element)
+                          }}
                           type="text"
                           className={css.filterInput}
                           aria-label={t('filter.value')}

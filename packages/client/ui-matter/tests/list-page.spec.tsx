@@ -53,8 +53,15 @@ function trackedStorage(initial: Record<string, string> = {}): TrackedStorage {
 }
 
 function storedView(storage: TrackedStorage): Record<string, unknown> {
-  const raw = storage.values.get('matter.view.v2')
-  return raw === undefined ? {} : JSON.parse(raw) as Record<string, unknown>
+  const raw = storage.values.get('matter.views.v1')
+  if (raw === undefined) return {}
+  const store = JSON.parse(raw) as { views: Record<string, unknown>[]; activeId: string }
+  return store.views.find(view => view.id === store.activeId) ?? {}
+}
+
+function storedStore(storage: TrackedStorage): { views: Record<string, unknown>[]; activeId: string; defaultViewId?: string } {
+  const raw = storage.values.get('matter.views.v1')
+  return raw === undefined ? { views: [], activeId: 'all' } : JSON.parse(raw) as { views: Record<string, unknown>[]; activeId: string; defaultViewId?: string }
 }
 
 function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void } {
@@ -254,11 +261,13 @@ describe('list page grouping and persistence', () => {
     expect(storedView(storage).showEmptyGroups).toBe(false)
     await mounted.unmount()
 
+    const persisted = storedStore(storage)
     const storageReload = trackedStorage({
-      'matter.view.v2': JSON.stringify({
-        ...storedView(storage),
-        showEmptyGroups: true,
-        collapsedGroups: ['status:in_progress'],
+      'matter.views.v1': JSON.stringify({
+        ...persisted,
+        views: persisted.views.map(view => (view.id === persisted.activeId
+          ? { ...view, showEmptyGroups: true, collapsedGroups: ['status:in_progress'] }
+          : view)),
       }),
     })
     const second = await mountPage({
@@ -613,7 +622,8 @@ describe('toolbar search, filter, sort, properties, density, and refresh', () =>
     const { client, container, mounted } = await mountPage()
     const listSpy = vi.spyOn(client, 'list')
     const dialog = await openFilter(container)
-    await click(byText(dialog, 'button', en['filter.add']))
+    await click(dialog.querySelector('input[data-filter-add]'))
+    await click(dialog.querySelector('[data-filter-field="title"]'))
     const valueInput = dialog.querySelector<HTMLInputElement>('input[aria-label="Value"]')
     await type(valueInput, 'SSE')
     await flush()
@@ -636,17 +646,14 @@ describe('toolbar search, filter, sort, properties, density, and refresh', () =>
     await click(dialog.querySelector('button[aria-label="Logic"]'))
     await click(byText(document.body, '[role="menuitem"]', en['filter.logic_or']))
 
-    await click(byText(dialog, 'button', en['filter.add']))
     const panel = document.body.querySelector<HTMLElement>('[data-matter-panel="filter"]') as HTMLElement
-    const rows = panel.querySelectorAll('button[aria-label="Field"]')
-    await chooseFromMenu(rows[0], en['field.status'])
-    const valueSelects = panel.querySelectorAll('button[aria-label="Value"]')
-    await chooseFromMenu(valueSelects[0], en['status.done'])
-    await click(byText(panel, 'button', en['filter.add']))
-    const rows2 = panel.querySelectorAll('button[aria-label="Field"]')
-    await chooseFromMenu(rows2[1], en['field.status'])
-    const valueSelects2 = panel.querySelectorAll('button[aria-label="Value"]')
-    await chooseFromMenu(valueSelects2[1], en['status.todo'])
+    const addCondition = async (fieldPath: string, value: string): Promise<void> => {
+      await click(panel.querySelector('input[data-filter-add]'))
+      await click(panel.querySelector('[data-filter-field="' + fieldPath + '"]'))
+      await click(panel.querySelector('[data-filter-value="' + value + '"]'))
+    }
+    await addCondition('status', 'done')
+    await addCondition('status', 'todo')
     await flush()
     const lastCall = listSpy.mock.calls[listSpy.mock.calls.length - 1]?.[0]
     expect(lastCall?.where).toBeUndefined()
@@ -750,7 +757,7 @@ describe('toolbar search, filter, sort, properties, density, and refresh', () =>
     expect(listSpy).toHaveBeenCalledTimes(1)
     await pressKey(document, 'Escape')
 
-    const reloaded = await mountPage({ storage: trackedStorage({ 'matter.view.v2': JSON.stringify(storedView(storage)) }) })
+    const reloaded = await mountPage({ storage: trackedStorage({ 'matter.views.v1': storage.values.get('matter.views.v1') ?? '{}' }) })
     expect(reloaded.container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('compact')
     expect(reloaded.container.querySelector('[data-matter-row="ITM-1"] [data-row-property="assignee"]')).toBeNull()
     expect(reloaded.container.querySelector('[data-matter-row="ITM-1"] [data-row-property="createdAt"]')).not.toBeNull()
@@ -792,6 +799,70 @@ describe('toolbar search, filter, sort, properties, density, and refresh', () =>
     await flush()
     expect(container.querySelector('[role="alert"]')).toBeNull()
     expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(8)
+    await mounted.unmount()
+  })
+})
+
+describe('priority capability in list view', () => {
+  it('shows the priority glyph before status and id and keeps it out of listProperties', async () => {
+    const { container, mounted } = await mountPage()
+    const rowEl = row(container, 'ITM-1')
+    const priority = rowEl?.querySelector<HTMLElement>('[data-row-priority="urgent"]')
+    expect(priority?.querySelector('svg[data-priority-glyph="urgent"]')).not.toBeNull()
+    expect(row(container, 'ITM-3')?.querySelector('[data-row-priority="high"] svg')).not.toBeNull()
+    expect(row(container, 'ITM-5')?.querySelector('[data-row-priority="medium"] svg')).not.toBeNull()
+    expect(row(container, 'ITM-8')?.querySelector('[data-row-priority="low"] svg')).not.toBeNull()
+    expect(row(container, 'ITM-2')?.querySelector('[data-row-priority="none"] svg')).not.toBeNull()
+    const status = rowEl?.querySelector('[data-status-button="ITM-1"]')
+    const hit = rowEl?.querySelector('[data-row-hit="ITM-1"]')
+    const id = rowEl?.querySelector('[data-row-id]')
+    expect(priority?.compareDocumentPosition(status as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(status?.compareDocumentPosition(hit as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(hit?.compareDocumentPosition(id as Node)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY,
+    )
+    expect(priority?.getAttribute('title')).toBe(en['priority.slot_label'].replace('{priority}', en['priority.urgent']))
+    const display = await openDisplay(container)
+    expect(Array.from(display.querySelectorAll('[data-list-property]')).map(node => node.getAttribute('data-list-property')))
+      .toEqual(['assignee', 'schedule', 'progress', 'updatedAt', 'createdAt'])
+    await mounted.unmount()
+  })
+
+  it('filters, groups, and sorts by priority with localized headers and client-side fallback', async () => {
+    const client = createMockItemClient({ items: LIST_ITEMS, capabilities: LIST_CAPABILITIES })
+    const listSpy = vi.spyOn(client, 'list')
+    const { container, mounted } = await mountPage({ client })
+    const dialog = await openFilter(container)
+    await click(dialog.querySelector('input[data-filter-add]'))
+    await click(dialog.querySelector('[data-filter-field="priority.level"]'))
+    await click(dialog.querySelector('[data-filter-value="urgent"]'))
+    await flush()
+    expect(Array.from(container.querySelectorAll('[data-matter-row]')).map(node => node.getAttribute('data-matter-row')))
+      .toEqual(['ITM-1'])
+    expect(listSpy.mock.calls[listSpy.mock.calls.length - 1]?.[0]?.where).toBeUndefined()
+    expect(container.querySelector('button[aria-label="Filter · 1"]')).not.toBeNull()
+    await click(byText(dialog, 'button', en['filter.clear']))
+    await flush()
+    expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(8)
+    await pressKey(document, 'Escape')
+
+    const display = await openDisplay(container)
+    await chooseFromMenu(display.querySelector('button[aria-label="Group by"]'), en['field.priority'])
+    expect(groupKeys(container)).toEqual(['none', 'low', 'medium', 'high', 'urgent'])
+    expect(container.querySelector('[data-matter-group="urgent"] [data-group-icon] svg[data-priority-glyph="urgent"]'))
+      .not.toBeNull()
+    expect(container.querySelector('[data-matter-group="urgent"] [data-group-label]')?.textContent).toBe(en['priority.urgent'])
+    expect(container.querySelector('[data-matter-group="none"] [data-group-icon] svg[data-priority-glyph="none"]'))
+      .not.toBeNull()
+    await chooseFromMenu(display.querySelector('button[aria-label="Group by"]'), en['display.group_none'])
+    await chooseFromMenu(display.querySelector('button[aria-label="Sort by"]'), en['field.priority'])
+    await flush()
+    expect(listSpy).toHaveBeenLastCalledWith(expect.objectContaining({
+      orderBy: [{ path: 'priority.level', dir: 'desc' }],
+      include: ['progress'],
+    }))
+    expect(Array.from(container.querySelectorAll('[data-matter-row]')).map(node => node.getAttribute('data-matter-row')).slice(0, 4))
+      .toEqual(['ITM-1', 'ITM-3', 'ITM-5', 'ITM-8'])
     await mounted.unmount()
   })
 })
@@ -909,7 +980,8 @@ describe('create dialog and states', () => {
     await click(container.querySelector('button[aria-label="Search items"]'))
     await type(container.querySelector('[data-search-field] input'), 'nomatch')
     const dialogFilter = await openFilter(container)
-    await click(byText(dialogFilter, 'button', en['filter.add']))
+    await click(dialogFilter.querySelector('input[data-filter-add]'))
+    await click(dialogFilter.querySelector('[data-filter-field="title"]'))
     await type(dialogFilter.querySelector('input[aria-label="Value"]'), 'zzz')
     await flush()
     await pressKey(document, 'Escape')

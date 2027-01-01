@@ -70,7 +70,7 @@ Matter V4 只有一个核心实体 **Item**。Item 的能力（children / cycle 
 |---|---|---|
 | `@matter/item`（`packages/item/item`） | 领域内核：类型、状态机、ItemService、CapabilityRegistry、存储端口与内存 provider、事件、错误、校验、内置 capability | ✅ |
 | `@matter/item-store`（`packages/item/store`） | 端口的 SQLite provider；端口接口与内存 provider 留在 `@matter/item` | ⏳ 后续 |
-| 内置 capability 定义（`src/capabilities.ts`） | 6 个内置 capability；并入 `@matter/item`，与内核的校验和派生同包，避免版本同步成本 | ✅ |
+| 内置 capability 定义（`src/capabilities.ts`） | 内置 capability；并入 `@matter/item`，与内核的校验和派生同包 | ✅ |
 | `@matter/item-controller`（`packages/api/item-controller`） | HTTP/Remote/Typert 契约 | ⏳ 后续 |
 
 ### 2.3 依赖方向
@@ -289,6 +289,7 @@ M3 的表格排序、看板分组、日历按日期都依赖按 capability 字�
 | `geo` | `lat: number(-90..90)`、`lng: number(-180..180)`、`label: string` | — | — | 经纬度坐标与可选展示名 |
 | `schedule` | `start: date`、`end: date` | — | — | Item 自身的计划起止 |
 | `assignment` | `assignee: string` | — | — | 该 Item 当前归哪个 Bot 负责（Bot id） |
+| `priority` | `level: enum(none / low / medium / high / urgent)`，缺省 `none` | — | — | 优先级（Linear / v3 五档） |
 
 **验收判据**：一个 Item 挂上 `children` + `milestone` 后，数据形态上「当项目形状看」成立（不要求 UI）。
 
@@ -407,6 +408,7 @@ register(def) ──► 可用（registry 里） ──► attach(item, id) ─�
 | Q21 | FieldDef 范围约束 | 可选 `min` / `max` 仅用于 `number` 闭区间，越界拒绝 `item/field-invalid`（[M3b 规格](m3b-presentation-spec.md) §13 Q2） |
 | Q22 | M3b 内置能力 | 追加 `dependency`、`geo`、`schedule`（第 9–11 个，§6；[M3b 规格](m3b-presentation-spec.md) §4.1） |
 | Q23 | M4 指派能力 | 追加 `assignment`（第 12 个，§6；[M4 规格](m4-bots-spec.md) §4.3） |
+| Q24 | M7 优先级能力 | 追加 `priority`（第 13 个，§6；[M7 规格](m7-list-view-spec.md)） |
 
 取舍理由见 Agent Notes；实施影响见 [M1 实施计划](m1-kernel-plan.md)。
 

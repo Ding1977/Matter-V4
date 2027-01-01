@@ -13,10 +13,13 @@ import type {
   ItemQuery,
   ItemStatus,
   ListPropertyId,
+  MatterSavedView,
   MatterViewKind,
+  MatterViewsState,
   MatterViewState,
   OrderKey,
   PredicateOp,
+  PriorityLevel,
   ViewFilter,
   ViewFilterLogic,
   ViewGroupBy,
@@ -62,8 +65,23 @@ export const DEFAULT_LIST_PROPERTIES: readonly ListPropertyId[] = [
   'updatedAt',
 ]
 
-/** localStorage key for the persisted client view state. */
-export const MATTER_VIEW_STATE_STORAGE_KEY = 'matter.view.v2'
+/** Priority levels in vocabulary order. */
+export const PRIORITY_LEVEL_ORDER: readonly PriorityLevel[] = [
+  'none',
+  'low',
+  'medium',
+  'high',
+  'urgent',
+]
+
+/** Capability field path carrying the priority level. */
+export const PRIORITY_FIELD_PATH = 'priority.level'
+
+/** Id of the built-in saved view, which is always present and cannot be deleted. */
+export const BUILTIN_VIEW_ID = 'all'
+
+/** localStorage key for saved views, the active view, and the personal default. */
+export const MATTER_VIEWS_STORAGE_KEY = 'matter.views.v1'
 
 /** Default visible properties before any local state is loaded. */
 export const DEFAULT_VIEW_PROPERTIES: readonly string[] = [...BUILTIN_FIELD_PATHS]
@@ -175,20 +193,7 @@ export function createDefaultViewState(): MatterViewState {
 /** Default view state shared as the fallback value; never mutated. */
 export const DEFAULT_VIEW_STATE: MatterViewState = createDefaultViewState()
 
-/**
- * Parse a persisted view-state JSON string, falling back per field to defaults
- * when the value is missing or malformed.
- */
-export function parseViewState(raw: string | null): MatterViewState {
-  const fallback = createDefaultViewState()
-  if (raw === null) return fallback
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(raw)
-  } catch (_error) {
-    // Malformed persisted state falls back silently to defaults.
-    return fallback
-  }
+function parseViewStateValue(parsed: unknown, fallback: MatterViewState): MatterViewState {
   if (!isRecord(parsed)) return fallback
   const view = oneOf(ITEM_VIEW_KINDS, parsed.view) ?? fallback.view
   const groupBy = isGroupBy(parsed.groupBy) ? parsed.groupBy : fallback.groupBy
@@ -217,30 +222,278 @@ export function parseViewState(raw: string | null): MatterViewState {
 }
 
 /**
- * Load the persisted view state; storage read failures and malformed values
- * fall back silently to a default state.
+ * Parse a persisted view-state JSON string, falling back per field to defaults
+ * when the value is missing or malformed.
  */
-export function loadViewState(storage: ViewStateStorage = memoryStorage): MatterViewState {
-  let raw: string | null
+export function parseViewState(raw: string | null): MatterViewState {
+  const fallback = createDefaultViewState()
+  if (raw === null) return fallback
+  let parsed: unknown
   try {
-    raw = storage.getItem(MATTER_VIEW_STATE_STORAGE_KEY)
+    parsed = JSON.parse(raw)
   } catch (_error) {
-    // Storage access can throw under restricted embedding contexts.
-    return createDefaultViewState()
+    // Malformed persisted state falls back silently to defaults.
+    return fallback
   }
-  return parseViewState(raw)
+  return parseViewStateValue(parsed, fallback)
 }
 
 /**
- * Persist view state as JSON; write failures are swallowed so the in-memory
- * view state keeps working.
+ * Create the built-in saved view with default configuration.
+ * @param name - localized display name for the built-in view.
+ * @returns the built-in view.
  */
-export function saveViewState(state: MatterViewState, storage: ViewStateStorage = memoryStorage): void {
+export function createDefaultSavedView(name = 'All items'): MatterSavedView {
+  return { id: BUILTIN_VIEW_ID, name, builtin: true, ...createDefaultViewState() }
+}
+
+/**
+ * Create a fresh saved-view store containing only the built-in view.
+ * @param name - localized display name for the built-in view.
+ * @returns the default view store.
+ */
+export function createDefaultViewsState(name = 'All items'): MatterViewsState {
+  const view = createDefaultSavedView(name)
+  return { views: [view], activeId: view.id }
+}
+
+function cloneViewState(state: MatterViewState): MatterViewState {
+  return {
+    view: state.view,
+    groupBy: state.groupBy,
+    sort: { ...state.sort },
+    filter: { ...state.filter, conditions: state.filter.conditions.map(condition => ({ ...condition })) },
+    query: state.query,
+    properties: [...state.properties],
+    listProperties: [...state.listProperties],
+    showEmptyGroups: state.showEmptyGroups,
+    collapsedGroups: [...state.collapsedGroups],
+    compact: state.compact,
+  }
+}
+
+function parseSavedView(value: unknown): MatterSavedView | undefined {
+  if (!isRecord(value)) return undefined
+  const id = typeof value.id === 'string' && value.id.trim().length > 0 ? value.id : undefined
+  const name = typeof value.name === 'string' && value.name.trim().length > 0 ? value.name.trim() : undefined
+  if (id === undefined || name === undefined) return undefined
+  const builtin = value.builtin === true || id === BUILTIN_VIEW_ID
+  return {
+    id,
+    name,
+    ...(builtin ? { builtin: true } : {}),
+    ...parseViewStateValue(value, createDefaultViewState()),
+  }
+}
+
+/**
+ * Parse a persisted saved-view store, normalizing views and selecting the
+ * active tab from the personal default, the stored active id, or the built-in view.
+ * @param raw - persisted JSON text or null.
+ * @param defaultName - localized name used when the built-in view must be restored.
+ * @returns a validated view store.
+ */
+export function parseViewsState(raw: string | null, defaultName = 'All items'): MatterViewsState {
+  const fallback = createDefaultViewsState(defaultName)
+  if (raw === null) return fallback
+  let parsed: unknown
   try {
-    storage.setItem(MATTER_VIEW_STATE_STORAGE_KEY, JSON.stringify(state))
+    parsed = JSON.parse(raw)
+  } catch (_error) {
+    // Malformed persisted state falls back silently to defaults.
+    return fallback
+  }
+  if (!isRecord(parsed) || !Array.isArray(parsed.views)) return fallback
+  const views: MatterSavedView[] = []
+  const seen = new Set<string>()
+  for (const entry of parsed.views) {
+    const view = parseSavedView(entry)
+    if (view === undefined || seen.has(view.id)) continue
+    seen.add(view.id)
+    views.push(view)
+  }
+  if (views.length === 0) return fallback
+  let builtin = views.find(view => view.builtin === true)
+  if (builtin === undefined) {
+    builtin = createDefaultSavedView(defaultName)
+    views.unshift(builtin)
+  }
+  const builtinId = builtin.id
+  const requestedDefault = typeof parsed.defaultViewId === 'string' ? parsed.defaultViewId : undefined
+  const defaultViewId = requestedDefault !== undefined && views.some(view => view.id === requestedDefault)
+    ? requestedDefault
+    : undefined
+  const requestedActive = typeof parsed.activeId === 'string' ? parsed.activeId : undefined
+  const storedActive = requestedActive !== undefined && views.some(view => view.id === requestedActive)
+    ? requestedActive
+    : undefined
+  const activeId = defaultViewId ?? storedActive ?? builtinId
+  return { views, activeId, ...(defaultViewId === undefined ? {} : { defaultViewId }) }
+}
+
+/**
+ * Load the saved-view store; storage read failures and malformed values fall
+ * back silently to the built-in view.
+ * @param storage - storage surface; defaults to an in-memory fallback.
+ * @param defaultName - localized name used for the built-in view.
+ * @returns a validated view store.
+ */
+export function loadViewsState(
+  storage: ViewStateStorage = memoryStorage,
+  defaultName = 'All items',
+): MatterViewsState {
+  let raw: string | null
+  try {
+    raw = storage.getItem(MATTER_VIEWS_STORAGE_KEY)
+  } catch (_error) {
+    // Storage access can throw under restricted embedding contexts.
+    return createDefaultViewsState(defaultName)
+  }
+  return parseViewsState(raw, defaultName)
+}
+
+/**
+ * Persist the saved-view store; write failures are swallowed so the in-memory
+ * state keeps working.
+ * @param state - current view store.
+ * @param storage - storage surface; defaults to an in-memory fallback.
+ */
+export function saveViewsState(
+  state: MatterViewsState,
+  storage: ViewStateStorage = memoryStorage,
+): void {
+  try {
+    storage.setItem(MATTER_VIEWS_STORAGE_KEY, JSON.stringify(state))
   } catch (_error) {
     // Persistence is best-effort; callers keep the in-memory state.
   }
+}
+
+/**
+ * Replace the active view's configuration while keeping its id, name, and builtin flag.
+ * @param state - current view store.
+ * @param next - next configuration for the active view.
+ * @returns the updated store.
+ */
+export function replaceActiveView(state: MatterViewsState, next: MatterViewState): MatterViewsState {
+  return {
+    ...state,
+    views: state.views.map(view => (view.id === state.activeId
+      ? {
+          ...cloneViewState(next),
+          id: view.id,
+          name: view.name,
+          ...(view.builtin === true ? { builtin: true } : {}),
+        }
+      : view)),
+  }
+}
+
+/**
+ * Activate one saved view; unknown ids leave the store unchanged.
+ * @param state - current view store.
+ * @param id - view id to activate.
+ * @returns the updated store.
+ */
+export function selectSavedView(state: MatterViewsState, id: string): MatterViewsState {
+  return state.views.some(view => view.id === id) ? { ...state, activeId: id } : state
+}
+
+/**
+ * Compute the next unused saved-view id.
+ * @param views - existing saved views.
+ * @returns a unique `view-<n>` id.
+ */
+export function nextSavedViewId(views: readonly MatterSavedView[]): string {
+  const existing = new Set(views.map(view => view.id))
+  let index = 1
+  while (existing.has('view-' + String(index))) index += 1
+  return 'view-' + String(index)
+}
+
+/**
+ * Compute the next unused default view name.
+ * @param views - existing saved views.
+ * @param format - formatter for a 1-based candidate index.
+ * @returns a name not used by any existing view.
+ */
+export function nextViewName(
+  views: readonly MatterSavedView[],
+  format: (index: number) => string,
+): string {
+  let index = views.length + 1
+  let name = format(index)
+  while (views.some(view => view.name === name)) {
+    index += 1
+    name = format(index)
+  }
+  return name
+}
+
+/**
+ * Clone the active view into a new user view and activate it.
+ * @param state - current view store.
+ * @param name - display name for the new view.
+ * @returns the updated store and the created view.
+ */
+export function addSavedView(
+  state: MatterViewsState,
+  name: string,
+): { readonly state: MatterViewsState; readonly view: MatterSavedView } {
+  const active = state.views.find(view => view.id === state.activeId) ?? state.views[0] ?? createDefaultSavedView()
+  const view: MatterSavedView = {
+    ...cloneViewState(active),
+    id: nextSavedViewId(state.views),
+    name: name.trim(),
+  }
+  return { state: { ...state, views: [...state.views, view], activeId: view.id }, view }
+}
+
+/**
+ * Rename one saved view; blank names are rejected and unknown ids leave the store unchanged.
+ * @param state - current view store.
+ * @param id - view id to rename.
+ * @param name - new display name.
+ * @returns the updated store.
+ */
+export function renameSavedView(state: MatterViewsState, id: string, name: string): MatterViewsState {
+  const trimmed = name.trim()
+  if (trimmed === '' || !state.views.some(view => view.id === id)) return state
+  return {
+    ...state,
+    views: state.views.map(view => (view.id === id ? { ...view, name: trimmed } : view)),
+  }
+}
+
+/**
+ * Delete one user view; the built-in view and the last remaining view are kept.
+ * @param state - current view store.
+ * @param id - view id to delete.
+ * @returns the updated store.
+ */
+export function deleteSavedView(state: MatterViewsState, id: string): MatterViewsState {
+  if (state.views.length <= 1) return state
+  const target = state.views.find(view => view.id === id)
+  if (target === undefined || target.builtin === true) return state
+  const views = state.views.filter(view => view.id !== id)
+  const fallbackId = ((views.find(view => view.builtin === true) ?? views[0]) as MatterSavedView).id
+  const activeId = state.activeId === id ? fallbackId : state.activeId
+  const defaultViewId = state.defaultViewId === id ? fallbackId : state.defaultViewId
+  return {
+    views,
+    activeId,
+    ...(defaultViewId === undefined ? {} : { defaultViewId }),
+  }
+}
+
+/**
+ * Mark one existing view as the personal default opened on mount.
+ * @param state - current view store.
+ * @param id - view id to mark as default.
+ * @returns the updated store unchanged when the id is unknown.
+ */
+export function setDefaultSavedView(state: MatterViewsState, id: string): MatterViewsState {
+  return state.views.some(view => view.id === id) ? { ...state, defaultViewId: id } : state
 }
 
 /** Switch the active view; no other field changes and the same query result is reused. */
@@ -407,8 +660,9 @@ export interface ViewStateQueryOptions {
  * `where`, OR conditions stay client-side, and the sort key becomes `orderBy`.
  */
 export function toItemQuery(state: MatterViewState, options: ViewStateQueryOptions = {}): ItemQuery {
-  const where = state.filter.logic === 'and' && state.filter.conditions.length > 0
-    ? { where: [...state.filter.conditions] }
+  const pushdown = state.filter.conditions.filter(condition => condition.path !== PRIORITY_FIELD_PATH)
+  const where = state.filter.logic === 'and' && pushdown.length > 0
+    ? { where: [...pushdown] }
     : {}
   return {
     ...where,
@@ -439,6 +693,10 @@ export function readItemField(item: Item, path: string): unknown {
       default:
         return item.updatedAt
     }
+  }
+  if (path === PRIORITY_FIELD_PATH) {
+    const level = item.fields.priority?.level
+    return typeof level === 'string' ? level : 'none'
   }
   const dot = path.indexOf('.')
   if (dot === -1) return undefined
@@ -525,14 +783,21 @@ function compareSortValues(left: SortValue, right: SortValue, dir: 'asc' | 'desc
   return dir === 'desc' ? -order : order
 }
 
+function comparePriorityValues(left: unknown, right: unknown, dir: 'asc' | 'desc'): number {
+  const leftRank = PRIORITY_LEVEL_ORDER.indexOf(left as PriorityLevel)
+  const rightRank = PRIORITY_LEVEL_ORDER.indexOf(right as PriorityLevel)
+  const order = leftRank === rightRank ? 0 : leftRank < rightRank ? -1 : 1
+  return dir === 'desc' ? -order : order
+}
+
 /** Sort Items client-side by one OrderKey, mirroring kernel ordering (missing last, id tiebreak). */
 export function sortItems(items: readonly Item[], sort: OrderKey): Item[] {
   return [...items].sort((left, right) => {
-    const order = compareSortValues(
-      readItemField(left, sort.path) as SortValue,
-      readItemField(right, sort.path) as SortValue,
-      sort.dir,
-    )
+    const leftValue = readItemField(left, sort.path) as SortValue
+    const rightValue = readItemField(right, sort.path) as SortValue
+    const order = sort.path === PRIORITY_FIELD_PATH
+      ? comparePriorityValues(leftValue, rightValue, sort.dir)
+      : compareSortValues(leftValue, rightValue, sort.dir)
     if (order !== 0) return order
     if (left.id < right.id) return -1
     if (left.id > right.id) return 1
@@ -587,20 +852,26 @@ export function groupItems(
     }
     return groups
   }
+  const dot = groupBy.indexOf('.')
+  const capabilityId = groupBy.slice(0, dot)
+  const field = groupBy.slice(dot + 1)
+  let enumValues: readonly string[] | undefined
+  for (const descriptor of options.descriptors ?? []) {
+    if (descriptor.id !== capabilityId) continue
+    enumValues = descriptor.fields[field]?.enum
+    if (enumValues !== undefined) break
+  }
   const groups = new Map<string, Item[]>()
-  if (options.includeEmpty === true) {
-    const dot = groupBy.indexOf('.')
-    const capabilityId = groupBy.slice(0, dot)
-    const field = groupBy.slice(dot + 1)
-    for (const descriptor of options.descriptors ?? []) {
-      if (descriptor.id !== capabilityId) continue
-      const values = descriptor.fields[field]?.enum
-      if (values === undefined) continue
-      for (const value of values) groups.set(value, [])
+  if (enumValues !== undefined) {
+    for (const value of enumValues) {
+      const matching = items.filter(item => formatFieldValue(readItemField(item, groupBy)) === value)
+      if (matching.length === 0 && options.includeEmpty !== true) continue
+      groups.set(value, matching)
     }
   }
   for (const item of items) {
     const key = formatFieldValue(readItemField(item, groupBy))
+    if (enumValues !== undefined && enumValues.includes(key)) continue
     const existing = groups.get(key)
     if (existing === undefined) groups.set(key, [item])
     else existing.push(item)

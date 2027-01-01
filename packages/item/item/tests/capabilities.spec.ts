@@ -40,6 +40,7 @@ describe('builtin capabilities', () => {
       'geo',
       'schedule',
       'assignment',
+      'priority',
     ])
     expect(BUILTIN_CAPABILITIES.map(capability => capability.id)).toEqual([
       'children',
@@ -54,6 +55,7 @@ describe('builtin capabilities', () => {
       'geo',
       'schedule',
       'assignment',
+      'priority',
     ])
   })
 

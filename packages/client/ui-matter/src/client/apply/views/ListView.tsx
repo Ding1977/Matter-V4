@@ -30,17 +30,21 @@ import {
 } from '../../contract/index.ts'
 import {
   LIST_PROPERTY_ORDER,
+  PRIORITY_FIELD_PATH,
   STATUS_GROUP_ORDER,
   collapsedGroupKey,
   toListViewModel,
   type ListRowViewModel,
 } from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
+import { PriorityGlyph } from './PriorityGlyph.tsx'
 import { StateBox } from './StateBox.tsx'
 import { StatusGlyph } from './StatusGlyph.tsx'
 import {
   formatShortDate,
   isItemStatus,
+  isPriorityLevel,
+  priorityLabel,
   statusLabel,
 } from './view-helpers.tsx'
 import css from './list-view.module.css'
@@ -504,6 +508,14 @@ export function ListView({
           }}
         >
           <span className={css.rowIndent} data-row-indent="" aria-hidden="true" />
+          <span
+            className={css.prioritySlot}
+            data-row-priority={row.priority}
+            title={t('priority.slot_label', { priority: priorityLabel(t, row.priority) })}
+            aria-label={t('priority.slot_label', { priority: priorityLabel(t, row.priority) })}
+          >
+            <PriorityGlyph priority={row.priority} />
+          </span>
           {onUpdateStatus === undefined
             ? (
               <span className={css.statusSlot} data-status-slot={row.id}>
@@ -643,7 +655,14 @@ export function ListView({
           <div className={css.body}>
             {model.groups.map(group => {
               const statusGroupKey = isItemStatus(group.key) ? group.key : undefined
-              const label = statusGroupKey === undefined ? (group.label === '' ? t('field.empty') : group.label) : statusLabel(t, statusGroupKey)
+              const priorityGroupKey = viewState.groupBy === PRIORITY_FIELD_PATH && isPriorityLevel(group.key)
+                ? group.key
+                : undefined
+              const label = statusGroupKey !== undefined
+                ? statusLabel(t, statusGroupKey)
+                : priorityGroupKey !== undefined
+                  ? priorityLabel(t, priorityGroupKey)
+                  : group.label === '' ? t('field.empty') : group.label
               const collapsed = isCollapsed(group.key)
               const toggleLabel = t('list.group_toggle', { label })
               return (
@@ -664,9 +683,12 @@ export function ListView({
                           <path d="m2 3.5 3 3 3-3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </span>
-                      {statusGroupKey === undefined
-                        ? null
-                        : <span className={css.groupIcon} data-group-icon="" aria-hidden="true"><StatusGlyph status={statusGroupKey} /></span>}
+                      <span className={css.groupPrioritySpacer} data-group-priority-spacer="" aria-hidden="true" />
+                      {statusGroupKey !== undefined
+                        ? <span className={css.groupIcon} data-group-icon="" aria-hidden="true"><StatusGlyph status={statusGroupKey} /></span>
+                        : priorityGroupKey !== undefined
+                          ? <span className={css.groupIcon} data-group-icon="" aria-hidden="true"><PriorityGlyph priority={priorityGroupKey} /></span>
+                          : null}
                       <span className={css.groupLabel} data-group-label="">{label}</span>
                       <span className={css.groupCount} data-group-count="">{String(group.rows.length)}</span>
                     </button>

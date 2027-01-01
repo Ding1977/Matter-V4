@@ -140,7 +140,10 @@ export interface ViewFilter {
 /** Row metadata ids shown in the list view, in fixed display order. */
 export type ListPropertyId = 'assignee' | 'schedule' | 'progress' | 'updatedAt' | 'createdAt'
 
-/** Client view state persisted under `matter.view.v2`. */
+/** Priority levels in vocabulary order; mirrors the built-in `priority` capability enum. */
+export type PriorityLevel = 'none' | 'low' | 'medium' | 'high' | 'urgent'
+
+/** One view's configuration persisted inside a saved view. */
 export interface MatterViewState {
   /** Active view; switching does not refetch the same Items. */
   readonly view: MatterViewKind
@@ -162,6 +165,26 @@ export interface MatterViewState {
   readonly collapsedGroups: readonly string[]
   /** Compact row density. */
   readonly compact: boolean
+}
+
+/** One named saved view: its identity plus a complete view configuration. */
+export interface MatterSavedView extends MatterViewState {
+  /** Stable view id; `all` for the built-in view. */
+  readonly id: string
+  /** Display name shown on the view tab. */
+  readonly name: string
+  /** Present and true only on the built-in view, which cannot be deleted. */
+  readonly builtin?: boolean
+}
+
+/** Saved views, the active tab, and the optional personal default opened on mount. */
+export interface MatterViewsState {
+  /** Saved views in tab order; the built-in view is always present. */
+  readonly views: readonly MatterSavedView[]
+  /** Currently active view id. */
+  readonly activeId: string
+  /** View opened on mount; absent keeps the last active view. */
+  readonly defaultViewId?: string
 }
 
 /** Tabs available in the document detail aside. */

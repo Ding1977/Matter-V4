@@ -37,15 +37,16 @@ function makeClient(items = TEST_ITEMS) {
 }
 
 describe('MatterMainPage', () => {
-  it('renders the header, toolbar, and loading skeleton before data arrives', () => {
+  it('renders the header with intro, saved view tabs, toolbar, and loading skeleton', () => {
     const html = renderToStaticMarkup(createElement(MatterMainPage, { t: createTranslator() }))
     expect(html).toContain(en['panel.title'])
+    expect(html).toContain(en['panel.description'])
     expect(html).toContain(en['toolbar.create'])
     expect(html).toContain('data-matter-toolbar')
     expect(html).toContain('data-matter-state="loading"')
-    expect(html).toContain(en['view.list'])
-    expect(html).toContain(en['view.table'])
-    expect(html).toContain(en['view.board'])
+    expect(html).toContain(en['views.all'])
+    expect(html).toContain('data-view-tabs')
+    expect(html).not.toContain('data-display-tab="list"')
   })
 
   it('loads items and switches list, table, and board without refetching', async () => {
@@ -66,11 +67,12 @@ describe('MatterMainPage', () => {
     const listCount = listSpy.mock.calls.length
     expect(listCount).toBe(1)
 
-    await click(byText(container, '[role="tab"]', en['view.table']))
+    await click(container.querySelector('button[aria-label="Display"]'))
+    await click(document.body.querySelector('[data-display-tab="table"]'))
     expect(container.querySelector('[data-matter-view="table"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-matter-row]')).toHaveLength(4)
 
-    await click(byText(container, '[role="tab"]', en['view.board']))
+    await click(document.body.querySelector('[data-display-tab="board"]'))
     expect(container.querySelector('[data-matter-view="board"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-matter-card]')).toHaveLength(4)
 
@@ -88,7 +90,8 @@ describe('MatterMainPage', () => {
       onOpenItem,
     }))
     await flush()
-    await click(byText(mounted.container, '[role="tab"]', en['view.board']))
+    await click(mounted.container.querySelector('button[aria-label="Display"]'))
+    await click(document.body.querySelector('[data-display-tab="board"]'))
     const columns = Array.from(mounted.container.querySelectorAll('[data-matter-column]'))
     expect(columns.map(column => column.getAttribute('data-matter-column')))
       .toEqual(['backlog', 'todo', 'in_progress', 'in_review', 'done', 'canceled', 'duplicate'])
@@ -131,7 +134,9 @@ describe('MatterMainPage', () => {
       t: createTranslator(),
     }))
     await flush()
-    await click(byText(mounted.container, '[role="tab"]', en['view.table']))
+    await click(mounted.container.querySelector('button[aria-label="Display"]'))
+    await click(document.body.querySelector('[data-display-tab="table"]'))
+    await pressKey(document, 'Escape')
     const sortButton = mounted.container.querySelector('button[aria-label="Sort by Title"]')
     expect(sortButton).not.toBeNull()
     const callsBefore = listSpy.mock.calls.length
@@ -239,7 +244,9 @@ describe('MatterMainPage', () => {
     const dialog = document.body.querySelector('[role="dialog"]')
     expect(dialog).not.toBeNull()
     expect(dialog?.querySelector('[data-matter-panel="filter"]')).not.toBeNull()
-    await click(byText(dialog, 'button', en['filter.add']))
+    await click(dialog?.querySelector('[data-filter-add]'))
+    expect(dialog?.querySelectorAll('button[aria-label="Remove condition"]')).toHaveLength(0)
+    await click(dialog?.querySelector('[data-filter-field="title"]'))
     expect(dialog?.querySelectorAll('button[aria-label="Remove condition"]')).toHaveLength(1)
     expect(mounted.container.querySelector('button[aria-label="Filter · 1"]')).not.toBeNull()
     const valueInput = dialog?.querySelector('input[aria-label="Value"]') as HTMLInputElement | null
@@ -290,8 +297,8 @@ describe('MatterMainPage', () => {
       t: createTranslator(),
     }))
     await flush()
-    await click(byText(mounted.container, '[role="tab"]', en['view.table']))
     await click(mounted.container.querySelector('button[aria-label="Display"]'))
+    await click(document.body.querySelector('[data-display-tab="table"]'))
     const dialog = document.body.querySelector('[role="dialog"]')
     await click(byText(dialog, 'button', 'Acceptance · criteria'))
     await pressKey(document, 'Escape')
@@ -300,7 +307,7 @@ describe('MatterMainPage', () => {
     await mounted.unmount()
   })
 
-  it('switches across all seven views over the same items and keeps session view state', async () => {
+  it('switches across all seven views from the display panel over the same items', async () => {
     const client = createMockItemClient({ items: TEST_M3B_ITEMS, capabilities: TEST_M3B_CAPABILITIES })
     const listSpy = vi.spyOn(client, 'list')
     const onOpenItem = vi.fn()
@@ -312,19 +319,18 @@ describe('MatterMainPage', () => {
     }))
     await flush()
     const { container } = mounted
-    const tabs = Array.from(container.querySelectorAll('[role="tab"]'))
-    expect(tabs.map(tab => tab.textContent)).toEqual([
-      en['view.list'],
-      en['view.table'],
-      en['view.board'],
-      en['view.progress'],
-      en['view.calendar'],
-      en['view.card'],
-      en['view.map'],
-    ])
+    expect(container.querySelector('[data-view-tabs]')?.textContent).toContain(en['views.all'])
     expect(listSpy).toHaveBeenCalledTimes(1)
+    const switchTo = async (kind: string): Promise<void> => {
+      await click(container.querySelector('button[aria-label="Display"]'))
+      const tabs = Array.from(document.body.querySelectorAll('[data-display-tab]'))
+      expect(tabs.map(tab => tab.getAttribute('data-display-tab')))
+        .toEqual(['list', 'table', 'board', 'progress', 'calendar', 'card', 'map'])
+      await click(document.body.querySelector('[data-display-tab="' + kind + '"]'))
+      await pressKey(document, 'Escape')
+    }
 
-    await click(byText(container, '[role="tab"]', en['view.progress']))
+    await switchTo('progress')
     expect(container.querySelector('[data-matter-view="progress"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-progress-row]').length).toBeGreaterThan(0)
     const progressBefore = container.querySelector('[data-progress-canvas]')?.getAttribute('data-day-width')
@@ -334,18 +340,18 @@ describe('MatterMainPage', () => {
     await click(container.querySelector('[data-progress-row="ITM-10"] button'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-10')
 
-    await click(byText(container, '[role="tab"]', en['view.calendar']))
+    await switchTo('calendar')
     expect(container.querySelector('[data-matter-view="calendar"]')).not.toBeNull()
     const monthBefore = container.querySelector('[data-calendar-month]')?.getAttribute('data-calendar-month')
     await click(container.querySelector('[data-calendar-control="next"]'))
     const monthAfter = container.querySelector('[data-calendar-month]')?.getAttribute('data-calendar-month')
     expect(monthAfter).not.toBe(monthBefore)
 
-    await click(byText(container, '[role="tab"]', en['view.card']))
+    await switchTo('card')
     expect(container.querySelector('[data-matter-view="card"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-matter-card]')).toHaveLength(13)
 
-    await click(byText(container, '[role="tab"]', en['view.map']))
+    await switchTo('map')
     expect(container.querySelector('[data-matter-view="map"]')).not.toBeNull()
     expect(container.querySelector('[data-map-point="ITM-15"]')).not.toBeNull()
     const mapZoomBefore = container.querySelector('[data-map-canvas]')?.getAttribute('data-map-zoom')
@@ -353,20 +359,117 @@ describe('MatterMainPage', () => {
     const mapZoomAfter = container.querySelector('[data-map-canvas]')?.getAttribute('data-map-zoom')
     expect(mapZoomAfter).not.toBe(mapZoomBefore)
 
-    await click(byText(container, '[role="tab"]', en['view.list']))
+    await switchTo('list')
     expect(container.querySelector('[data-matter-view="list"]')).not.toBeNull()
-    await click(byText(container, '[role="tab"]', en['view.progress']))
+    await switchTo('progress')
     expect(container.querySelector('[data-progress-canvas]')?.getAttribute('data-day-width')).toBe(progressZoomed)
-    await click(byText(container, '[role="tab"]', en['view.calendar']))
+    await switchTo('calendar')
     expect(container.querySelector('[data-calendar-month]')?.getAttribute('data-calendar-month')).toBe(monthAfter)
-    await click(byText(container, '[role="tab"]', en['view.map']))
+    await switchTo('map')
     expect(container.querySelector('[data-map-canvas]')?.getAttribute('data-map-zoom')).toBe(mapZoomAfter)
 
     expect(listSpy).toHaveBeenCalledTimes(1)
     await mounted.unmount()
   })
 
-  it('moves across view tabs with arrow, Home, and End keys', async () => {
+  it('creates, renames, configures, sets default, switches, deletes, and persists saved views', async () => {
+    const storage = memoryStorage()
+    const client = makeClient()
+    const mounted = await mount(createElement(MatterMainPage, {
+      client,
+      storage,
+      t: createTranslator(),
+    }))
+    await flush()
+    const { container } = mounted
+    const tabs = (): HTMLButtonElement[] =>
+      Array.from(container.querySelectorAll<HTMLButtonElement>('[data-view-tab]'))
+    expect(tabs().map(tab => tab.textContent)).toEqual([en['views.all']])
+    expect(tabs()[0]?.getAttribute('aria-selected')).toBe('true')
+
+    await click(container.querySelector('[data-view-add]'))
+    const rename = container.querySelector<HTMLInputElement>('[data-view-rename-input="view-1"]')
+    expect(rename).not.toBeNull()
+    expect(container.querySelectorAll('[data-view-tab]')).toHaveLength(1)
+    expect(document.activeElement).toBe(rename)
+    expect(rename?.value).toBe('View 2')
+    await type(rename, 'My view')
+    await pressKey(rename as HTMLElement, 'Enter')
+    expect(tabs().map(tab => tab.textContent)).toEqual([en['views.all'], 'My view'])
+    expect(tabs()[1]?.getAttribute('aria-selected')).toBe('true')
+
+    // Saved views own independent display configuration.
+    await click(container.querySelector('button[aria-label="Display"]'))
+    await click(document.body.querySelector('button[aria-label="Compact mode"]'))
+    await pressKey(document, 'Escape')
+    expect(container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('compact')
+    await click(tabs()[0])
+    expect(container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('normal')
+    await click(tabs()[1])
+    expect(container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('compact')
+
+    // Context menu: rename (Escape cancels), set as default, delete protection.
+    const menu = async (): Promise<HTMLElement> => {
+      await click(container.querySelector('[data-view-more="view-1"]'))
+      const surface = document.body.querySelector<HTMLElement>('[role="menu"]')
+      if (surface === null) throw new Error('view menu missing')
+      return surface
+    }
+    let surface = await menu()
+    expect(Array.from(surface.querySelectorAll('[role="menuitem"]')).map(item => item.textContent))
+      .toEqual([en['views.rename'], en['views.set_default'], en['views.delete']])
+    await click(surface.querySelector('[data-view-action="rename"]'))
+    const editAgain = container.querySelector<HTMLInputElement>('[data-view-rename-input="view-1"]')
+    expect(document.activeElement).toBe(editAgain)
+    await type(editAgain, 'Should cancel')
+    await pressKey(editAgain as HTMLElement, 'Escape')
+    expect(tabs()[1]?.textContent).toBe('My view')
+    expect(document.activeElement).toBe(tabs()[1])
+
+    surface = await menu()
+    await click(surface.querySelector('[data-view-action="default"]'))
+    expect(tabs()[1]?.getAttribute('data-view-default')).toBe('true')
+    expect(document.body.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(container.querySelector('[data-view-more="view-1"]'))
+
+    surface = await menu()
+    expect(surface.querySelector('[data-view-action="default"]')?.getAttribute('aria-disabled')).toBe('true')
+    await click(surface.querySelector('[data-view-action="default"]'))
+    await pressKey(document, 'Escape')
+    expect(document.body.querySelector('[role="menu"]')).toBeNull()
+
+    // Builtin view cannot be deleted.
+    await click(tabs()[0])
+    await click(container.querySelector('[data-view-more="all"]'))
+    const builtinMenu = document.body.querySelector<HTMLElement>('[role="menu"]') as HTMLElement
+    const builtinDelete = builtinMenu.querySelector('[data-view-action="delete"]')
+    expect(builtinDelete?.getAttribute('aria-disabled')).toBe('true')
+    await click(builtinDelete)
+    expect(tabs()).toHaveLength(2)
+    await pressKey(document, 'Escape')
+
+    await mounted.unmount()
+    const reloaded = await mount(createElement(MatterMainPage, {
+      client: makeClient(),
+      storage,
+      t: createTranslator(),
+    }))
+    await flush()
+    const reloadedTabs = Array.from(reloaded.container.querySelectorAll<HTMLButtonElement>('[data-view-tab]'))
+    expect(reloadedTabs.map(tab => tab.textContent)).toEqual([en['views.all'], 'My view'])
+    expect(reloadedTabs[1]?.getAttribute('aria-selected')).toBe('true')
+    expect(reloaded.container.querySelector('[data-matter-view="list"]')?.getAttribute('data-density')).toBe('compact')
+
+    await click(reloaded.container.querySelector('[data-view-more="view-1"]'))
+    const deleteMenu = document.body.querySelector<HTMLElement>('[role="menu"]') as HTMLElement
+    await click(deleteMenu.querySelector('[data-view-action="delete"]'))
+    expect(Array.from(reloaded.container.querySelectorAll('[data-view-tab]')).map(tab => tab.textContent))
+      .toEqual([en['views.all']])
+    expect(reloaded.container.querySelector('[data-view-tab="all"]')?.getAttribute('aria-selected')).toBe('true')
+    await reloaded.unmount()
+  })
+
+  it('moves across saved view tabs with arrow, Home, and End keys', async () => {
     const client = makeClient()
     const mounted = await mount(createElement(MatterMainPage, {
       client,
@@ -375,18 +478,20 @@ describe('MatterMainPage', () => {
     }))
     await flush()
     const { container } = mounted
-    const listTab = container.querySelector('#matter-view-list') as HTMLElement
-    listTab.focus()
-    await pressKey(listTab, 'ArrowRight')
-    expect(container.querySelector('[data-matter-view="table"]')).not.toBeNull()
-    expect(container.querySelector('#matter-view-table')?.getAttribute('aria-selected')).toBe('true')
-    await pressKey(container.querySelector('#matter-view-table') as HTMLElement, 'End')
-    expect(container.querySelector('[data-matter-view="map"]')).not.toBeNull()
-    await pressKey(container.querySelector('#matter-view-map') as HTMLElement, 'Home')
-    expect(container.querySelector('[data-matter-view="list"]')).not.toBeNull()
-    await pressKey(container.querySelector('#matter-view-list') as HTMLElement, 'ArrowLeft')
-    expect(container.querySelector('[data-matter-view="map"]')).not.toBeNull()
+    await click(container.querySelector('[data-view-add]'))
+    const input = container.querySelector<HTMLInputElement>('[data-view-rename-input="view-1"]') as HTMLInputElement
+    await pressKey(input, 'Enter')
+    const allTab = container.querySelector('[data-view-tab="all"]') as HTMLElement
+    allTab.focus()
+    await pressKey(allTab, 'ArrowRight')
+    expect(container.querySelector('[data-view-tab="view-1"]')?.getAttribute('aria-selected')).toBe('true')
+    await pressKey(container.querySelector('[data-view-tab="view-1"]') as HTMLElement, 'Home')
+    expect(container.querySelector('[data-view-tab="all"]')?.getAttribute('aria-selected')).toBe('true')
+    await pressKey(container.querySelector('[data-view-tab="all"]') as HTMLElement, 'End')
+    expect(container.querySelector('[data-view-tab="view-1"]')?.getAttribute('aria-selected')).toBe('true')
+    await pressKey(container.querySelector('[data-view-tab="view-1"]') as HTMLElement, 'ArrowLeft')
+    expect(container.querySelector('[data-view-tab="all"]')?.getAttribute('aria-selected')).toBe('true')
+    await pressKey(container.querySelector('[data-view-tab="all"]') as HTMLElement, 'ArrowRight')
     await mounted.unmount()
   })
-
 })

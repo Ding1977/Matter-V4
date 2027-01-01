@@ -34,6 +34,15 @@ export const TEST_CAPABILITIES: readonly CapabilityDescriptor[] = [
     fields: { name: { type: 'string' } },
     version: 1,
   },
+  {
+    id: 'priority',
+    label: '优先级',
+    description: '事项的优先级',
+    fields: {
+      level: { type: 'enum', enum: ['none', 'low', 'medium', 'high', 'urgent'], default: 'none' },
+    },
+    version: 1,
+  },
 ]
 
 interface ItemSeed {
@@ -72,10 +81,11 @@ export const TEST_ITEMS: readonly Item[] = [
     status: 'in_progress',
     createdAt: BASE + 3 * DAY,
     updatedAt: BASE + 4 * DAY,
-    capabilities: ['acceptance', 'milestone'],
+    capabilities: ['acceptance', 'milestone', 'priority'],
     fields: {
       acceptance: { criteria: ['三条准则', '全链路可重放'] },
       milestone: { title: 'M3a', targetDate: '2027-01-15' },
+      priority: { level: 'urgent' },
     },
   }),
   seedItem({
@@ -84,9 +94,10 @@ export const TEST_ITEMS: readonly Item[] = [
     status: 'in_progress',
     createdAt: BASE + 2 * DAY,
     updatedAt: BASE + 3 * DAY,
-    capabilities: ['decision'],
+    capabilities: ['decision', 'priority'],
     fields: {
       decision: { kind: 'decision' },
+      priority: { level: 'high' },
     },
   }),
   seedItem({
@@ -95,6 +106,8 @@ export const TEST_ITEMS: readonly Item[] = [
     status: 'todo',
     createdAt: BASE + 1 * DAY,
     updatedAt: BASE + 2 * DAY,
+    capabilities: ['priority'],
+    fields: { priority: { level: 'low' } },
   }),
   seedItem({
     id: 'ITM-08',

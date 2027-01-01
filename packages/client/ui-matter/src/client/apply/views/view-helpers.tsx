@@ -14,8 +14,13 @@ import type {
   ListPropertyId,
   MatterViewKind,
   PredicateOp,
+  PriorityLevel,
 } from '../../contract/index.ts'
-import { STATUS_GROUP_ORDER } from '../../domain/index.ts'
+import {
+  PRIORITY_FIELD_PATH,
+  PRIORITY_LEVEL_ORDER,
+  STATUS_GROUP_ORDER,
+} from '../../domain/index.ts'
 import type { Translate } from '../locale.ts'
 
 /** Selectable value option for one filter field. */
@@ -80,6 +85,29 @@ export function statusLabel(t: Translate, status: ItemStatus): string {
 }
 
 /**
+ * Translate one priority level.
+ * @param t - Matter translator.
+ * @param level - priority level.
+ * @returns localized priority label.
+ */
+export function priorityLabel(t: Translate, level: PriorityLevel): string {
+  if (level === 'urgent') return t('priority.urgent')
+  if (level === 'high') return t('priority.high')
+  if (level === 'medium') return t('priority.medium')
+  if (level === 'low') return t('priority.low')
+  return t('priority.none')
+}
+
+/**
+ * Whether a raw value is one of the five priority levels.
+ * @param value - raw value.
+ * @returns true when the value is a priority level.
+ */
+export function isPriorityLevel(value: string): value is PriorityLevel {
+  return PRIORITY_LEVEL_ORDER.includes(value as PriorityLevel)
+}
+
+/**
  * Map one lifecycle status to the shared StateDot semantic state.
  * @param status - lifecycle status.
  * @returns StateDot state.
@@ -115,6 +143,7 @@ export function fieldLabel(t: Translate, path: string, fallbackLabel?: string): 
   if (path === 'geo.label') return t('field.geo.label')
   if (path === 'milestone.title') return t('field.milestone.title')
   if (path === 'milestone.targetDate') return t('field.milestone.targetDate')
+  if (path === PRIORITY_FIELD_PATH) return t('field.priority')
   return fallbackLabel ?? path
 }
 
@@ -215,12 +244,18 @@ export function buildFilterFields(
     for (const [fieldName, definition] of Object.entries(descriptor.fields)) {
       const ops = opsForType(definition.type)
       const kind: 'text' | 'select' = definition.type === 'enum' ? 'select' : 'text'
+      const path = `${descriptor.id}.${fieldName}`
       const options = kind === 'select'
-        ? (definition.enum ?? []).map(value => ({ value, label: value }))
+        ? (definition.enum ?? []).map(value => ({
+            value,
+            label: path === PRIORITY_FIELD_PATH && isPriorityLevel(value)
+              ? priorityLabel(t, value)
+              : value,
+          }))
         : []
       fields.push({
-        path: `${descriptor.id}.${fieldName}`,
-        label: `${descriptor.label} · ${fieldName}`,
+        path,
+        label: path === PRIORITY_FIELD_PATH ? t('field.priority') : `${descriptor.label} · ${fieldName}`,
         kind,
         ops,
         defaultOp: ops[0] ?? 'eq',
@@ -234,18 +269,21 @@ export function buildFilterFields(
 
 /**
  * List capability fields from descriptors for sort and group menus.
+ * @param t - Matter translator.
  * @param descriptors - capability descriptors.
  * @returns capability field options in descriptor order.
  */
 export function capabilityFieldOptions(
+  t: Translate,
   descriptors: readonly CapabilityDescriptor[],
 ): CapabilityFieldOption[] {
   const options: CapabilityFieldOption[] = []
   for (const descriptor of descriptors) {
     for (const [fieldName, definition] of Object.entries(descriptor.fields)) {
+      const path = `${descriptor.id}.${fieldName}`
       options.push({
-        value: `${descriptor.id}.${fieldName}`,
-        label: `${descriptor.label} · ${fieldName}`,
+        value: path,
+        label: path === PRIORITY_FIELD_PATH ? t('field.priority') : `${descriptor.label} · ${fieldName}`,
         type: definition.type,
       })
     }

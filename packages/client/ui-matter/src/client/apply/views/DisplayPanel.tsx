@@ -1,8 +1,8 @@
 /**
- * Display settings panel aligned to Linear: List / Board tabs in list view,
- * grouping and ordering rows, empty groups and compact switches, a List
- * options section, a grid of display property chips, and reset. Dropdowns,
- * switches, and pills use the official DSH primitives.
+ * Display settings panel aligned to Linear: a row of seven view-type tabs at
+ * the top, grouping and ordering rows, empty groups and compact switches, a
+ * List options section, a grid of display property chips, and reset.
+ * Dropdowns, switches, and pills use the official DSH primitives.
  *
  * @module @matter/ui-matter/client/apply/views/DisplayPanel
  */
@@ -17,12 +17,15 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { CapabilityDescriptor, MatterViewState, ViewGroupBy } from '../../contract/index.ts'
 import {
+  ITEM_VIEW_KINDS,
   LIST_PROPERTY_ORDER,
+  PRIORITY_FIELD_PATH,
   resetDisplay,
   setCompact,
   setGroupBy,
   setShowEmptyGroups,
   setSort,
+  switchView,
   toggleListProperty,
   toggleProperty,
   toggleSortDir,
@@ -34,6 +37,7 @@ import {
   capabilityFieldOptions,
   fieldLabel,
   listPropertyLabel,
+  viewKindLabel,
 } from './view-helpers.tsx'
 import css from './panels.module.css'
 
@@ -63,17 +67,21 @@ export function DisplayPanel({
   onChange,
   t,
 }: DisplayPanelProps): ReactNode {
-  const fieldOptions = capabilityFieldOptions(capabilities)
+  const priorityOption = { value: PRIORITY_FIELD_PATH, label: t('field.priority') }
+  const fieldOptions = capabilityFieldOptions(t, capabilities)
+    .filter(option => option.value !== PRIORITY_FIELD_PATH)
   const sortOptions = [
     { value: 'createdAt', label: t('field.createdAt') },
     { value: 'updatedAt', label: t('field.updatedAt') },
     { value: 'title', label: t('field.title') },
     { value: 'status', label: t('field.status') },
+    priorityOption,
     ...fieldOptions.map(option => ({ value: option.value, label: option.label })),
   ]
   const groupOptions = [
     { value: 'none', label: t('display.group_none') },
     { value: 'status', label: t('field.status') },
+    priorityOption,
     ...fieldOptions
       .filter(option => option.type !== 'string[]' && option.type !== 'object')
       .map(option => ({ value: option.value, label: option.label })),
@@ -83,33 +91,22 @@ export function DisplayPanel({
 
   return (
     <div className={css.panel} data-matter-panel="display">
-      {listMode
-        ? (
-          <div className={css.panelTabs} role="tablist" aria-label={t('display.title')}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              className={css.panelTab}
-              data-display-tab="list"
-            >
-              {t('view.list')}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="false"
-              aria-disabled="true"
-              tabIndex={-1}
-              className={css.panelTab}
-              data-display-tab="board"
-              title={t('display.board_unavailable')}
-            >
-              {t('view.board')}
-            </button>
-          </div>
-        )
-        : null}
+      <div className={css.panelTabs} role="tablist" aria-label={t('view.switch_label')}>
+        {ITEM_VIEW_KINDS.map(kind => (
+          <button
+            key={kind}
+            type="button"
+            role="tab"
+            aria-selected={state.view === kind}
+            tabIndex={state.view === kind ? 0 : -1}
+            className={css.panelTab}
+            data-display-tab={kind}
+            onClick={() => { onChange(switchView(state, kind)) }}
+          >
+            {viewKindLabel(t, kind)}
+          </button>
+        ))}
+      </div>
       <div className={css.section}>
         <div className={css.row}>
           <span className={css.rowLabel}>{t('display.group_by')}</span>

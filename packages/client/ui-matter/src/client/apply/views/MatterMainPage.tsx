@@ -1,10 +1,10 @@
 /**
- * Main Matter panel: header with title, subtitle, and a seven-segment view
- * switcher; toolbar with count, search, filter, display, refresh, and create
- * actions; list, table, board, progress, calendar, card, and map views over
- * the same fetched items; persisted view state (localStorage v2); create-item
- * dialog, inline status/title writes, refresh with silent error bar; and
- * loading, empty, filtered-empty, and error states.
+ * Main Matter panel: header with title, intro, and saved-view tabs; toolbar
+ * with search, filter, display, refresh, and create actions; list, table,
+ * board, progress, calendar, card, and map views over the same fetched items;
+ * persisted saved-view store (localStorage v1); create-item dialog, inline
+ * status/title writes, refresh with silent error bar; and loading, empty,
+ * filtered-empty, and error states.
  *
  * @module @matter/ui-matter/client/apply/views/MatterMainPage
  */
@@ -13,7 +13,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
 import { IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -23,20 +22,26 @@ import type {
   ItemClient,
   ItemStatus,
   ItemView,
-  MatterViewKind,
+  MatterViewsState,
   MatterViewState,
 } from '../../contract/index.ts'
 import {
-  ITEM_VIEW_KINDS,
+  addSavedView,
   clearFilter,
+  createDefaultViewState,
   createRemoteItemClient,
+  deleteSavedView,
   filterViewItems,
-  loadViewState,
-  saveViewState,
+  loadViewsState,
+  nextViewName,
+  renameSavedView,
+  replaceActiveView,
+  saveViewsState,
+  selectSavedView,
+  setDefaultSavedView,
   setSearchQuery,
   setSort,
   sortItems,
-  switchView,
   toAvailableTableColumns,
   toItemQuery,
   toggleCollapsedGroup,
@@ -52,10 +57,11 @@ import { DocumentDetailPage } from './DocumentDetailPage.tsx'
 import { ListView } from './ListView.tsx'
 import { MapView, type MapViewportState } from './MapView.tsx'
 import { ProgressView, type ProgressCanvasState } from './ProgressView.tsx'
+import { SavedViewTabs } from './SavedViewTabs.tsx'
 import { StateBox } from './StateBox.tsx'
 import { TableView } from './TableView.tsx'
 import { ViewToolbar } from './ViewToolbar.tsx'
-import { makeRequestId, viewKindLabel } from './view-helpers.tsx'
+import { makeRequestId } from './view-helpers.tsx'
 import css from './matter-main-page.module.css'
 
 const defaultTranslator = createTranslator()
@@ -151,9 +157,11 @@ export function MatterMainPage({
   const [fallbackClient, setFallbackClient] = useState<ItemClient | undefined>(
     () => providedClient ?? createDefaultClient(),
   )
-  const [viewState, setViewState] = useState<MatterViewState>(
-    () => loadViewState(resolveStorage(storage)),
+  const [viewsState, setViewsState] = useState<MatterViewsState>(
+    () => loadViewsState(resolveStorage(storage), t('views.all')),
   )
+  const activeSavedView = viewsState.views.find(view => view.id === viewsState.activeId) ?? viewsState.views[0]
+  const viewState: MatterViewState = activeSavedView ?? createDefaultViewState()
   const [openedItemId, setOpenedItemId] = useState<string | undefined>(
     () => (onOpenItem === undefined ? readOpenedItemIdFromLocation() : undefined),
   )
@@ -182,8 +190,19 @@ export function MatterMainPage({
   }, [providedClient])
 
   useEffect(() => {
-    saveViewState(viewState, resolveStorage(storage))
-  }, [viewState, storage])
+    saveViewsState(viewsState, resolveStorage(storage))
+  }, [viewsState, storage])
+
+  const changeViewState = (next: MatterViewState): void => {
+    setViewsState(current => replaceActiveView(current, next))
+  }
+
+  const updateViewState = (updater: (current: MatterViewState) => MatterViewState): void => {
+    setViewsState(current => {
+      const active = current.views.find(view => view.id === current.activeId) ?? current.views[0]
+      return replaceActiveView(current, updater(active ?? createDefaultViewState()))
+    })
+  }
 
   const queryKey = useMemo(() => JSON.stringify(toItemQuery(viewState)), [viewState])
 
@@ -236,26 +255,6 @@ export function MatterMainPage({
     () => toAvailableTableColumns(items, capabilities),
     [items, capabilities],
   )
-
-  const viewTabs = useMemo<readonly { readonly kind: MatterViewKind; readonly label: string }[]>(
-    () => ITEM_VIEW_KINDS.map(kind => ({ kind, label: viewKindLabel(t, kind) })),
-    [t],
-  )
-
-  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number): void => {
-    let next: number | undefined
-    if (event.key === 'ArrowLeft') next = (index + ITEM_VIEW_KINDS.length - 1) % ITEM_VIEW_KINDS.length
-    else if (event.key === 'ArrowRight') next = (index + 1) % ITEM_VIEW_KINDS.length
-    else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = ITEM_VIEW_KINDS.length - 1
-    if (next === undefined) return
-    event.preventDefault()
-    const nextKind = ITEM_VIEW_KINDS[next]
-    if (nextKind === undefined) return
-    setViewState(current => switchView(current, nextKind))
-    const tablist = event.currentTarget.parentElement
-    tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]').item(next)?.focus()
-  }
 
   const hasActiveFilter = viewState.query.trim() !== '' || viewState.filter.conditions.length > 0
 
@@ -415,7 +414,7 @@ export function MatterMainPage({
       if (hidden && nextKey !== currentKey) skipFetchKeyRef.current = nextKey
       const result = await client.list(toItemQuery(nextState))
       setItems(result.items)
-      if (hidden) setViewState(nextState)
+      if (hidden) changeViewState(nextState)
       setSelectedId(created.id)
       pendingScrollIdRef.current = created.id
       setCreateDialog(null)
@@ -445,14 +444,21 @@ export function MatterMainPage({
   }
 
   const handleSortChange = (path: string): void => {
-    setViewState(current =>
+    updateViewState(current =>
       current.sort.path === path
         ? toggleSortDir(current)
         : setSort(current, { path, dir: 'asc' }))
   }
 
   const clearAllFilters = (): void => {
-    setViewState(current => setSearchQuery(clearFilter(current), ''))
+    updateViewState(current => setSearchQuery(clearFilter(current), ''))
+  }
+
+  const handleAddView = (): { readonly id: string; readonly name: string } => {
+    const name = nextViewName(viewsState.views, index => t('views.name_pattern', { n: index }))
+    const result = addSavedView(viewsState, name)
+    setViewsState(result.state)
+    return { id: result.view.id, name: result.view.name }
   }
 
   const renderBody = (): ReactNode => {
@@ -585,7 +591,7 @@ export function MatterMainPage({
         onUpdateStatus={handleUpdateStatus}
         onUpdateTitle={handleUpdateTitle}
         onToggleGroup={(key) => {
-          setViewState(current => toggleCollapsedGroup(current, key))
+          updateViewState(current => toggleCollapsedGroup(current, key))
         }}
         onCreateInGroup={(presetStatus) => {
           handleOpenCreate(presetStatus)
@@ -611,7 +617,10 @@ export function MatterMainPage({
       <div className={css.frame}>
         <header className={css.header}>
           <div className={css.titleRow}>
-            <h1 className={css.title}>{t('panel.title')}</h1>
+            <div className={css.heading}>
+              <h1 className={css.title}>{t('panel.title')}</h1>
+              <p className={css.intro}>{t('panel.description')}</p>
+            </div>
             <button
               type="button"
               className={css.createBtn}
@@ -623,36 +632,22 @@ export function MatterMainPage({
             </button>
           </div>
           <div className={css.viewBar}>
-            <div className={css.tabsWrap} data-view-tabs="">
-              <div
-                className={css.tabs}
-                role="tablist"
-                aria-label={t('view.switch_label')}
-              >
-                {viewTabs.map((tab, index) => (
-                  <button
-                    key={tab.kind}
-                    type="button"
-                    role="tab"
-                    id={'matter-view-' + tab.kind}
-                    className={css.tab}
-                    data-view-tab={tab.kind}
-                    aria-controls="matter-view-panel"
-                    aria-selected={viewState.view === tab.kind}
-                    tabIndex={viewState.view === tab.kind ? 0 : -1}
-                    onClick={() => { setViewState(current => switchView(current, tab.kind)) }}
-                    onKeyDown={(event) => { handleTabKeyDown(event, index) }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <SavedViewTabs
+              views={viewsState.views}
+              activeId={viewsState.activeId}
+              defaultViewId={viewsState.defaultViewId}
+              onSelect={(id) => { setViewsState(current => selectSavedView(current, id)) }}
+              onAdd={handleAddView}
+              onRename={(id, name) => { setViewsState(current => renameSavedView(current, id, name)) }}
+              onDelete={(id) => { setViewsState(current => deleteSavedView(current, id)) }}
+              onSetDefault={(id) => { setViewsState(current => setDefaultSavedView(current, id)) }}
+              t={t}
+            />
             <ViewToolbar
               viewState={viewState}
               availableColumns={availableColumns}
               capabilities={capabilities}
-              onViewStateChange={setViewState}
+              onViewStateChange={changeViewState}
               onRefresh={handleRefresh}
               refreshing={refreshing}
               t={t}
@@ -673,7 +668,7 @@ export function MatterMainPage({
           className={css.body}
           id="matter-view-panel"
           role="tabpanel"
-          aria-labelledby={'matter-view-' + viewState.view}
+          aria-labelledby={activeSavedView === undefined ? undefined : 'matter-saved-view-' + activeSavedView.id}
         >
           {renderBody()}
         </section>

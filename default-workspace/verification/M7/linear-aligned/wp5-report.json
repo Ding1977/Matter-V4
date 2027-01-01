@@ -1,0 +1,494 @@
+{
+  "startedAt": "2027-01-01T22:51:50.551Z",
+  "url": "http://127.0.0.1:62288/?token=<redacted>",
+  "checks": [
+    {
+      "name": "saved view tabs present",
+      "ok": true,
+      "detail": [
+        {
+          "id": "all",
+          "text": "全部条目",
+          "selected": "true"
+        }
+      ]
+    },
+    {
+      "name": "no seven shape tabs in header",
+      "ok": true,
+      "detail": {
+        "viewTabs": [
+          {
+            "id": "all",
+            "text": "全部条目",
+            "selected": "true"
+          }
+        ],
+        "shapeTabsInHeader": 0,
+        "displayTabsInHeader": 0,
+        "priorityValues": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "urgent"
+        ],
+        "priorityOrderBeforeId": true,
+        "intro": true,
+        "rowCount": 14,
+        "firstRowOrder": [
+          "ORlmRd_rowIndent",
+          "ORlmRd_prioritySlot",
+          "ORlmRd_statusBtn",
+          "ORlmRd_hit"
+        ]
+      }
+    },
+    {
+      "name": "priority glyphs show all five levels",
+      "ok": true,
+      "detail": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "urgent"
+      ]
+    },
+    {
+      "name": "priority glyph before status button",
+      "ok": true
+    },
+    {
+      "name": "intro line present",
+      "ok": true
+    },
+    {
+      "name": "display panel has seven shape tabs",
+      "ok": true,
+      "detail": [
+        {
+          "key": "list",
+          "text": "列表",
+          "selected": "true"
+        },
+        {
+          "key": "table",
+          "text": "表格",
+          "selected": "false"
+        },
+        {
+          "key": "board",
+          "text": "看板",
+          "selected": "false"
+        },
+        {
+          "key": "progress",
+          "text": "进度",
+          "selected": "false"
+        },
+        {
+          "key": "calendar",
+          "text": "日历",
+          "selected": "false"
+        },
+        {
+          "key": "card",
+          "text": "卡片",
+          "selected": "false"
+        },
+        {
+          "key": "map",
+          "text": "地图",
+          "selected": "false"
+        }
+      ]
+    },
+    {
+      "name": "list shape active by default",
+      "ok": true
+    },
+    {
+      "name": "ghost filter picker opens on focus/click",
+      "ok": true,
+      "detail": {
+        "placeholder": "添加筛选…",
+        "fieldCount": 27,
+        "fields": [
+          "title",
+          "status",
+          "id",
+          "cycle.start",
+          "cycle.end",
+          "phase.name"
+        ],
+        "conditions": 0
+      }
+    },
+    {
+      "name": "picker does not auto-add a condition",
+      "ok": true
+    },
+    {
+      "name": "typing filters the field list",
+      "ok": true,
+      "detail": [
+        "priority.level"
+      ]
+    },
+    {
+      "name": "status=todo condition row created",
+      "ok": true,
+      "detail": {
+        "conditions": 1,
+        "valueText": "状态|等于|待办",
+        "rows": [
+          "ITM-11",
+          "ITM-10",
+          "ITM-7",
+          "ITM-6",
+          "ITM-4"
+        ],
+        "badge": "筛选 · 1",
+        "pickerClosed": true
+      }
+    },
+    {
+      "name": "filter picker closes after choosing a value",
+      "ok": true,
+      "detail": {
+        "conditions": 1,
+        "valueText": "状态|等于|待办",
+        "rows": [
+          "ITM-11",
+          "ITM-10",
+          "ITM-7",
+          "ITM-6",
+          "ITM-4"
+        ],
+        "badge": "筛选 · 1",
+        "pickerClosed": true
+      }
+    },
+    {
+      "name": "filter narrows rows to todo",
+      "ok": true,
+      "detail": {
+        "conditions": 1,
+        "valueText": "状态|等于|待办",
+        "rows": [
+          "ITM-11",
+          "ITM-10",
+          "ITM-7",
+          "ITM-6",
+          "ITM-4"
+        ],
+        "badge": "筛选 · 1",
+        "pickerClosed": true
+      }
+    },
+    {
+      "name": "clear filter restores rows",
+      "ok": true
+    },
+    {
+      "name": "new saved view tab created and active",
+      "ok": true,
+      "detail": [
+        {
+          "id": "all",
+          "text": "全部条目",
+          "selected": "false"
+        },
+        {
+          "id": "view-1",
+          "text": "待办清单",
+          "selected": "true"
+        }
+      ]
+    },
+    {
+      "name": "saved views persisted under matter.views.v1",
+      "ok": true,
+      "detail": {
+        "views": [
+          {
+            "view": "list",
+            "groupBy": "status",
+            "sort": {
+              "path": "createdAt",
+              "dir": "desc"
+            },
+            "filter": {
+              "logic": "and",
+              "conditions": []
+            },
+            "query": "",
+            "properties": [
+              "title",
+              "status",
+              "id",
+              "updatedAt"
+            ],
+            "listProperties": [
+              "assignee",
+              "schedule",
+              "progress",
+              "updatedAt"
+            ],
+            "showEmptyGroups": false,
+            "collapsedGroups": [],
+            "compact": false,
+            "id": "all",
+            "name": "全部条目",
+            "builtin": true
+          },
+          {
+            "view": "list",
+            "groupBy": "status",
+            "sort": {
+              "path": "createdAt",
+              "dir": "desc"
+            },
+            "filter": {
+              "logic": "and",
+              "conditions": []
+            },
+            "query": "",
+            "properties": [
+              "title",
+              "status",
+              "id",
+              "updatedAt"
+            ],
+            "listProperties": [
+              "assignee",
+              "schedule",
+              "progress",
+              "updatedAt"
+            ],
+            "showEmptyGroups": false,
+            "collapsedGroups": [],
+            "compact": false,
+            "id": "view-1",
+            "name": "待办清单"
+          }
+        ],
+        "activeId": "view-1"
+      }
+    },
+    {
+      "name": "board view active from display panel",
+      "ok": true
+    },
+    {
+      "name": "back to list view",
+      "ok": true
+    },
+    {
+      "name": "set as default persists",
+      "ok": true,
+      "detail": {
+        "defaultAttr": "true",
+        "stored": "view-1"
+      }
+    },
+    {
+      "name": "390px has no page horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "name": "console errors zero",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "page errors zero",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    "01-list-light.png",
+    "02-display-panel.png",
+    "03-filter-picker.png",
+    "04-filter-typed.png",
+    "05-filter-status-values.png",
+    "06-filter-condition.png",
+    "07-view-created.png",
+    "08-board-switched.png",
+    "09-list-returned.png",
+    "10-view-menu.png",
+    "11-390px.png",
+    "12-dark.png",
+    "13-dark-display.png"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "externalRequests": [],
+  "observations": {
+    "initial": {
+      "viewTabs": [
+        {
+          "id": "all",
+          "text": "全部条目",
+          "selected": "true"
+        }
+      ],
+      "shapeTabsInHeader": 0,
+      "displayTabsInHeader": 0,
+      "priorityValues": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "urgent"
+      ],
+      "priorityOrderBeforeId": true,
+      "intro": true,
+      "rowCount": 14,
+      "firstRowOrder": [
+        "ORlmRd_rowIndent",
+        "ORlmRd_prioritySlot",
+        "ORlmRd_statusBtn",
+        "ORlmRd_hit"
+      ]
+    },
+    "displayTabs": [
+      {
+        "key": "list",
+        "text": "列表",
+        "selected": "true"
+      },
+      {
+        "key": "table",
+        "text": "表格",
+        "selected": "false"
+      },
+      {
+        "key": "board",
+        "text": "看板",
+        "selected": "false"
+      },
+      {
+        "key": "progress",
+        "text": "进度",
+        "selected": "false"
+      },
+      {
+        "key": "calendar",
+        "text": "日历",
+        "selected": "false"
+      },
+      {
+        "key": "card",
+        "text": "卡片",
+        "selected": "false"
+      },
+      {
+        "key": "map",
+        "text": "地图",
+        "selected": "false"
+      }
+    ],
+    "picker": {
+      "placeholder": "添加筛选…",
+      "fieldCount": 27,
+      "fields": [
+        "title",
+        "status",
+        "id",
+        "cycle.start",
+        "cycle.end",
+        "phase.name"
+      ],
+      "conditions": 0
+    },
+    "conditionState": {
+      "conditions": 1,
+      "valueText": "状态|等于|待办",
+      "rows": [
+        "ITM-11",
+        "ITM-10",
+        "ITM-7",
+        "ITM-6",
+        "ITM-4"
+      ],
+      "badge": "筛选 · 1",
+      "pickerClosed": true
+    },
+    "savedViews": {
+      "views": [
+        {
+          "view": "list",
+          "groupBy": "status",
+          "sort": {
+            "path": "createdAt",
+            "dir": "desc"
+          },
+          "filter": {
+            "logic": "and",
+            "conditions": []
+          },
+          "query": "",
+          "properties": [
+            "title",
+            "status",
+            "id",
+            "updatedAt"
+          ],
+          "listProperties": [
+            "assignee",
+            "schedule",
+            "progress",
+            "updatedAt"
+          ],
+          "showEmptyGroups": false,
+          "collapsedGroups": [],
+          "compact": false,
+          "id": "all",
+          "name": "全部条目",
+          "builtin": true
+        },
+        {
+          "view": "list",
+          "groupBy": "status",
+          "sort": {
+            "path": "createdAt",
+            "dir": "desc"
+          },
+          "filter": {
+            "logic": "and",
+            "conditions": []
+          },
+          "query": "",
+          "properties": [
+            "title",
+            "status",
+            "id",
+            "updatedAt"
+          ],
+          "listProperties": [
+            "assignee",
+            "schedule",
+            "progress",
+            "updatedAt"
+          ],
+          "showEmptyGroups": false,
+          "collapsedGroups": [],
+          "compact": false,
+          "id": "view-1",
+          "name": "待办清单"
+        }
+      ],
+      "activeId": "view-1"
+    }
+  },
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0
+}

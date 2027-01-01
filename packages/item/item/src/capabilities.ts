@@ -152,6 +152,17 @@ export const assignmentCapability: Capability = {
   version: 1,
 }
 
+/** Priority level of an Item. */
+export const priorityCapability: Capability = {
+  id: 'priority',
+  label: '优先级',
+  description: '事项的优先级',
+  fields: {
+    level: { type: 'enum', enum: ['none', 'low', 'medium', 'high', 'urgent'], default: 'none' },
+  },
+  version: 1,
+}
+
 /** All built-in capabilities in registration order. */
 export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   childrenCapability,
@@ -166,6 +177,7 @@ export const BUILTIN_CAPABILITIES: readonly Capability[] = [
   geoCapability,
   scheduleCapability,
   assignmentCapability,
+  priorityCapability,
 ]
 
 /** Register every built-in capability into the given registry. */
