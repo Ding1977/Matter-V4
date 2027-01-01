@@ -1,6 +1,6 @@
 # M6 · 插件化（团队、权限、评论、通知、集成）· 技术规格
 
-- 状态：设计稿（M6 规格；WP1 已实现插件接入与团队插件 `@matter/plugin-team`，WP2 已实现权限插件 `@matter/plugin-access`，WP3–WP6 尚未实现）
+- 状态：设计稿（M6 规格；WP1 已实现插件接入与团队插件 `@matter/plugin-team`，WP2 已实现权限插件 `@matter/plugin-access`，WP3 已实现评论插件 `@matter/plugin-comments`，WP4–WP6 尚未实现）
 - 日期：2027-01-01
 - 基线：matter-v4 `main`（2027-01-01，M5 合并后）；DSH 宿主 `0.4.0-rc.1`（`/tmp/dsh-bots-rc1-cli/node_modules/@deepseek-ai`，cordis 4.3.0）
 - 依据：[产品规划](product-plan.md) §3、§4、§5、§6（M6 行）、§7、§8、§9；[Matter V4 定位](agent-first.md) §9、§10；[Item 内核规格](item-kernel-spec.md) §3、§4、§6、§12；[M2a 远程契约层](remote-contract.md)；[M2b 决策与时间线](m2b-decision-spec.md)；[M3a 呈现层](m3a-presentation-spec.md)；[M3b 呈现层](m3b-presentation-spec.md)；[M4 bots](m4-bots-spec.md)；[M5 外部执行体](m5-external-spec.md)；[前端规划](frontend-plan.md) §10；[阶段真机验证](../cookbook/stage-verification.md) M6 小节；DSH 0.4.0-rc.1 包只读核查（`dsh-typert-protocol`、`dsh-client-connection`、`dsh-api-remote-access`、`dsh-api-gateway`、`dsh-plugin-manager`、`dsh-app-boot`、`dsh-package-manifest`、`dsh-host-authentication-token`、`dsh-experimental-liveshare`、`dsh-client-ui-account-notifications`、`dsh-schedule`、`dsh-mcp-client`、`dsh-experimental-forge`）
@@ -10,7 +10,7 @@
 
 | 项 | 值 |
 |---|---|
-| 状态 | 设计稿（M6 规格；WP1 已实现插件接入与团队插件，WP2 已实现权限插件，WP3–WP6 待落地） |
+| 状态 | 设计稿（M6 规格；WP1 已实现插件接入与团队插件，WP2 已实现权限插件，WP3 已实现评论插件，WP4–WP6 待落地） |
 | 日期 | 2027-01-01 |
 | 代码基线 | `main`（2027-01-01，M5 合并后）；`@matter/item` 有 12 个内置 capability（含 `assignment`）；`@matter/item-controller` 有 `matterItems` 11 个方法、SSE `GET /api/v1/events` 与 `resolveCaller`（已预留 `member` / `bot` 分支但只认 owner）；`@matter/bot` / `@matter/bot-controller` 与 `@matter/external` / `@matter/external-controller` 已交付；`@matter/ui-matter` 有七视图、文档详情四页签、三/四源 Timeline 与 Bots 面板，客户端 bundle 约 7.7MB |
 | DSH 调研基线 | `dsh 0.4.0-rc.1`；插件 profile/bundle/patch、`dsh plugin` 本地离线 add/remove、`PrincipalMap` 声明合并、`ctx.connection.createPeer`、`ctx.connection.authentication.register`、`ctx.remoteAccess.registerPolicy` 与 Gateway 非 owner `remoteAccess.decide` 均已按源码/类型/本机探针实际核对（§4、§5、§12） |

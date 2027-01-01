@@ -1,0 +1,50 @@
+# M6 WP3 isolated host comments smoke
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+plugins: @matter/plugin-access, @matter/plugin-comments
+
+## Bundle rows (--dump-config excerpt)
+```yaml
+- id: matter-plugin-access
+  name: '@matter/plugin-access/host'
+  config: {}
+# == @matter/plugin-comments
+- id: matter-plugin-comments
+  name: '@matter/plugin-comments/host'
+  config: {}
+# == <isolated-root>/dsh-home/profiles/m2a/cordis.patch.yml
+```
+PASS dumpConfigShowsPluginRow :: {"status":0,"stderr":""}
+PASS hostBootAndCookie :: {"startupMs":1377,"connectStatus":302,"setCookieCount":1}
+
+## Owner creates an Item and comments
+created Item: id=ITM-1 title=Comment Target
+PASS ownerCreatesTargetItem :: {"id":"ITM-1","title":"Comment Target"}
+owner comment: {"id":"CMT-1","itemId":"ITM-1","author":"user:owner","body":"Owner comment","createdAt":1798799313575}
+PASS ownerCommentAuthorIsUserOwner :: {"id":"CMT-1","itemId":"ITM-1","author":"user:owner","body":"Owner comment","createdAt":1798799313575}
+PASS ownerAddMissingItemMapsCommentItemNotFound :: {"httpStatus":200,"error":{"code":"comment/item-not-found","message":"comment/item-not-found","details":{"itemId":"ITM-404"}}}
+PASS ownerAddInvalidBodyMapsCommentInvalid :: {"httpStatus":200,"error":{"code":"comment/invalid","message":"comment/invalid","details":{"field":"body","reason":"body must be a non-empty string"}}}
+
+## Owner creates a member and member comments
+createMember: memberId=MEM-1 tokenLength=47
+PASS ownerCreateMemberReturnsTokenOnce :: {"memberId":"MEM-1","tokenLength":47,"tokenReturnedOnce":true}
+PASS memberWhoamiMapsToUserActor :: {"actor":"user:MEM-1","kind":"member","id":"MEM-1"}
+member comment: {"id":"CMT-3","itemId":"ITM-1","author":"user:MEM-1","body":"Member comment","createdAt":1798799313598}
+PASS memberCommentAuthorIsUserId :: {"id":"CMT-3","itemId":"ITM-1","author":"user:MEM-1","body":"Member comment","createdAt":1798799313598}
+
+## List and event pagination with derived actors
+list page1: {"page1Ids":["CMT-1","CMT-2"],"page1Next":"WzE3OTg3OTkzMTM1NzcsIkNNVC0yIl0","page2Ids":["CMT-3"]}
+PASS memberListPaginatesInOrderWithActors :: {"page1Ids":["CMT-1","CMT-2"],"page1Next":"WzE3OTg3OTkzMTM1NzcsIkNNVC0yIl0","page2Ids":["CMT-3"]}
+events page1: {"page1Seqs":[1,2],"page1Actors":["user:owner","user:owner"],"page1Next":2,"page2Seqs":[3]}
+PASS memberEventsPaginateWithSeqAndActors :: {"page1Seqs":[1,2],"page1Actors":["user:owner","user:owner"],"page1Next":2,"page2Seqs":[3]}
+
+## Member kernel writes remain denied
+PASS memberMatterItemsUpdateDenied :: {"httpStatus":200,"error":{"code":"remote-access/denied","message":"remote access: matterItems/update: access denied (no-allow)","details":{"action":"matterItems/update","reason":"no-allow"}}}
+PASS commentsDoNotMutateTargetItem :: {"id":"ITM-1","title":"Comment Target","rev":1}
+
+PASS hostStopped :: {"code":0,"signal":null}
+
+PASS isolatedRootCleaned :: {"roots":["<isolated-root>"],"cleaned":[true]}
+
+M6 WP3 smoke summary: 15/15 checks passed, ok=true
+redaction scan: {"memberToken":false,"bearer":false,"cookie":false} leakFree=true
