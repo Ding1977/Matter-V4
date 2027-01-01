@@ -4,6 +4,14 @@
  * view-state and document-block shapes shared by the domain projections.
  */
 import type {
+  Bot,
+  Run,
+  RunEventPage,
+  RunEventQuery,
+  RunPage,
+  RunQuery,
+} from '@matter/bot'
+import type {
   AttachInput,
   CapabilityDescriptor,
   CreateInput,
@@ -20,6 +28,30 @@ import type {
   SetFieldsInput,
   UpdatePatch,
 } from '@matter/item'
+
+export type {
+  Bot,
+  CreateBotInput,
+  DispatchInput,
+  EvidenceKind,
+  EvidenceRef,
+  Run,
+  RunError,
+  RunEventKind,
+  RunEventPage,
+  RunEventPayloadMap,
+  RunEventQuery,
+  RunPage,
+  RunQuery,
+  RunStatus,
+  RunStoredEvent,
+  BotCreatedPayload,
+  RunQueuedPayload,
+  RunStartedPayload,
+  RunFailedPayload,
+  RunSucceededPayload,
+  RunEscalatedPayload,
+} from '@matter/bot'
 
 export type {
   Item,
@@ -93,7 +125,21 @@ export interface MatterViewState {
 }
 
 /** Tabs available in the document detail aside. */
-export type DocumentAsideTab = 'acceptance' | 'evidence' | 'decision'
+export type DocumentAsideTab = 'acceptance' | 'evidence' | 'decision' | 'timeline'
+
+/** Request body for `matterBots/assign`; the caller actor is derived server-side. */
+export interface AssignRequest {
+  /** Bot id to store in `assignment.assignee`. */
+  readonly botId: string
+}
+
+/** Request body for `matterBots/dispatch`; the caller actor is derived server-side. */
+export interface DispatchRequest {
+  /** Optional caller instructions appended to the bot prompt. */
+  readonly instructions?: string
+  /** Optional maximum attempts, 1–5; defaults to the server value 2. */
+  readonly maxAttempts?: number
+}
 
 /** Properties of the built-in `matterItemView` embedded block. */
 export interface MatterItemViewProps {
@@ -140,6 +186,22 @@ export interface MatterItemViewBlock extends DocumentBlock {
 export interface AnswerRequest {
   /** Answer text: an `options` member for decision/approval, free text for question. */
   readonly answer: string
+}
+
+/** Client port for Bot and Run operations shared by remote and mock clients. */
+export interface MatterBotsClient {
+  /** List Bots ordered by creation time then id. */
+  listBots(): Promise<readonly Bot[]>
+  /** Assign an Item to one Bot through the `assignment` capability. */
+  assign(itemId: string, request: AssignRequest): Promise<Item>
+  /** Queue a Run for the Item's current assignee. */
+  dispatch(itemId: string, request?: DispatchRequest): Promise<Run>
+  /** Read one Run; `null` when it does not exist. */
+  getRun(runId: string): Promise<Run | null>
+  /** List Runs filtered by the query, newest first. */
+  listRuns(request?: RunQuery): Promise<RunPage>
+  /** Read the shared Bot event stream via `matterBots/events`. */
+  events(request?: RunEventQuery): Promise<RunEventPage>
 }
 
 /** Document detail client surface: the Item client plus optional M2b decision methods. */

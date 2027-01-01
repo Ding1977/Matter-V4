@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { CapabilityDescriptor, Item, ItemView } from '../src/client/contract/index.ts'
-import { createMockItemClient } from '../src/client/domain/index.ts'
+import type { Bot, CapabilityDescriptor, Item, ItemView, Run } from '../src/client/contract/index.ts'
+import { createMockBotsClient, createMockItemClient } from '../src/client/domain/index.ts'
 
 describe('createMockItemClient', () => {
   it('seeds three sample Items with a parent and two children', async () => {
@@ -388,5 +388,174 @@ describe('createMockItemClient update, attach, detach, setFields, derive errors'
     await expect(client.derive('missing', 'progress')).rejects.toThrow('Item missing not found')
     await expect(client.derive('ITM-3', 'progress')).rejects.toThrow('capability progress not attached')
     await expect(client.derive('ITM-1', 'milestone')).rejects.toThrow('capability milestone has no derive')
+  })
+})
+
+describe('createMockBotsClient', () => {
+  const bot = (overrides: Partial<Bot>): Bot => ({
+    id: 'BOT-1',
+    name: '店员 Bot',
+    owner: 'user:owner',
+    folder: 'clerk',
+    preset: 'default',
+    createdAt: 1,
+    updatedAt: 1,
+    ...overrides,
+  })
+  const run = (overrides: Partial<Run>): Run => ({
+    id: 'RUN-1',
+    itemId: 'ITM-3',
+    botId: 'BOT-1',
+    status: 'queued',
+    attempts: 0,
+    maxAttempts: 2,
+    evidence: [],
+    createdAt: 10,
+    updatedAt: 10,
+    ...overrides,
+  })
+
+  it('seeds two bots matching the default assignment seed and sorts by createdAt then id', async () => {
+    const client = createMockBotsClient()
+    const bots = await client.listBots()
+    expect(bots.map(entry => entry.id)).toEqual(['BOT-1', 'BOT-2'])
+    expect(bots[0]?.name).toBe('店员 Bot')
+    expect(bots[0]?.folder).toBe('clerk')
+    const sorted = await createMockBotsClient({
+      bots: [
+        bot({ id: 'BOT-9', createdAt: 5 }),
+        bot({ id: 'BOT-3', createdAt: 5 }),
+        bot({ id: 'BOT-1', createdAt: 1 }),
+      ],
+    }).listBots()
+    expect(sorted.map(entry => entry.id)).toEqual(['BOT-1', 'BOT-3', 'BOT-9'])
+  })
+
+  it('assigns existing and unassigned items and reports missing bots or items', async () => {
+    const items = createMockItemClient()
+    const client = createMockBotsClient({ items, now: () => 100 })
+    const assignedExisting = await client.assign('ITM-3', { botId: 'BOT-2' })
+    expect(assignedExisting.fields.assignment).toEqual({ assignee: 'BOT-2' })
+    const assignedFresh = await client.assign('ITM-1', { botId: 'BOT-1' })
+    expect(assignedFresh.capabilities).toContain('assignment')
+    expect(assignedFresh.fields.assignment).toEqual({ assignee: 'BOT-1' })
+    await expect(client.assign('ITM-1', { botId: 'BOT-404' })).rejects.toMatchObject({ code: 'bot/not-found' })
+    await expect(client.assign('ITM-404', { botId: 'BOT-1' })).rejects.toMatchObject({ code: 'item/not-found' })
+  })
+
+  it('dispatches, rejects invalid dispatch states, lists runs, and advances to succeeded', async () => {
+    const items = createMockItemClient()
+    const client = createMockBotsClient({ items, now: () => 50 })
+    await expect(client.dispatch('ITM-404')).rejects.toMatchObject({ code: 'item/not-found' })
+    await expect(client.dispatch('ITM-1')).rejects.toMatchObject({ code: 'bot/not-assigned' })
+    await items.setFields('ITM-3', 'assignment', { values: { assignee: '' }, actor: 'user:local' })
+    await expect(client.dispatch('ITM-3')).rejects.toMatchObject({ code: 'bot/not-assigned' })
+    await items.setFields('ITM-3', 'assignment', { values: { assignee: 5 }, actor: 'user:local' })
+    await expect(client.dispatch('ITM-3')).rejects.toMatchObject({ code: 'bot/not-assigned' })
+    await items.setFields('ITM-3', 'assignment', { values: { assignee: 'BOT-404' }, actor: 'user:local' })
+    await expect(client.dispatch('ITM-3')).rejects.toMatchObject({ code: 'bot/not-found' })
+    await items.setFields('ITM-3', 'assignment', { values: { assignee: 'BOT-1' }, actor: 'user:local' })
+
+    const dispatched = await client.dispatch('ITM-3', { instructions: 'go', maxAttempts: 3 })
+    expect(dispatched).toMatchObject({
+      id: 'RUN-1',
+      itemId: 'ITM-3',
+      botId: 'BOT-1',
+      status: 'queued',
+      attempts: 0,
+      maxAttempts: 3,
+      instructions: 'go',
+      createdAt: 50,
+    })
+    await expect(client.dispatch('ITM-3')).rejects.toMatchObject({
+      code: 'bot/run-active',
+      details: { itemId: 'ITM-3', runId: 'RUN-1' },
+    })
+    expect(await client.getRun('RUN-1')).toMatchObject({ id: 'RUN-1', status: 'queued' })
+    expect(await client.getRun('RUN-404')).toBeNull()
+
+    const running = await client.advanceRun('RUN-1')
+    expect(running).toMatchObject({ status: 'running', attempts: 1, sessionId: 'matter-RUN-1-1' })
+    expect((await items.get('ITM-3'))?.status).toBe('in_progress')
+    await expect(client.dispatch('ITM-3')).rejects.toMatchObject({ code: 'bot/run-active' })
+    const succeeded = await client.advanceRun('RUN-1')
+    expect(succeeded).toMatchObject({
+      status: 'succeeded',
+      attempts: 1,
+      sessionId: 'matter-RUN-1-1',
+      summary: 'Mock run completed',
+    })
+    expect(succeeded.evidence).toEqual([{ kind: 'session', label: '会话记录', value: 'matter-RUN-1-1' }])
+    expect((await items.get('ITM-3'))?.status).toBe('done')
+    expect(await client.advanceRun('RUN-1')).toMatchObject({ status: 'succeeded' })
+    await expect(client.advanceRun('RUN-404')).rejects.toMatchObject({ code: 'bot/run-not-found' })
+
+    const events = await client.events({ itemId: 'ITM-3' })
+    expect(events.events.map(event => event.kind)).toEqual(['run/queued', 'run/started', 'run/succeeded'])
+    expect(events.events[0]?.payload).toMatchObject({ actor: 'user:local', attempt: 1 })
+    expect(events.events[1]?.payload).toMatchObject({ actor: 'bot:BOT-1', sessionId: 'matter-RUN-1-1' })
+    expect(events.events[2]?.payload).toMatchObject({ actor: 'bot:BOT-1', attempt: 1 })
+
+    const page = await client.listRuns({ itemId: 'ITM-3', botId: 'BOT-1', status: 'succeeded' })
+    expect(page.runs.map(entry => entry.id)).toEqual(['RUN-1'])
+  })
+
+  it('filters and paginates runs and events', async () => {
+    const client = createMockBotsClient({
+      bots: [bot({}), bot({ id: 'BOT-2', createdAt: 2 })],
+      runs: [
+        run({ id: 'RUN-1', itemId: 'ITM-1', botId: 'BOT-1', status: 'queued', createdAt: 10 }),
+        run({ id: 'BOT-2-RUN', itemId: 'ITM-2', botId: 'BOT-2', status: 'succeeded', createdAt: 10 }),
+        run({ id: 'RUN-3', itemId: 'ITM-2', botId: 'BOT-1', status: 'running', createdAt: 20 }),
+        run({ id: 'RUN-x', itemId: 'ITM-3', botId: 'BOT-1', status: 'failed', createdAt: 5 }),
+      ],
+      now: () => 7,
+    })
+    const all = await client.listRuns()
+    expect(all.runs.map(entry => entry.id)).toEqual(['RUN-3', 'RUN-1', 'BOT-2-RUN', 'RUN-x'])
+    expect((await client.listRuns({ itemId: 'ITM-2' })).runs.map(entry => entry.id))
+      .toEqual(['RUN-3', 'BOT-2-RUN'])
+    expect((await client.listRuns({ botId: 'BOT-2' })).runs.map(entry => entry.id))
+      .toEqual(['BOT-2-RUN'])
+    expect((await client.listRuns({ status: 'failed' })).runs.map(entry => entry.id)).toEqual(['RUN-x'])
+    expect((await client.listRuns({ limit: 1 })).runs.map(entry => entry.id)).toEqual(['RUN-3'])
+
+    await client.assign('ITM-3', { botId: 'BOT-1' })
+    await client.dispatch('ITM-3')
+    await client.advanceRun('RUN-4')
+    const firstPage = await client.events({ limit: 1 })
+    expect(firstPage.events).toHaveLength(1)
+    expect(firstPage.next).toBe(1)
+    const secondPage = await client.events({ since: 1, limit: 10 })
+    expect(secondPage.events.map(event => event.kind)).toEqual(['run/started'])
+    const dispatchedEvents = await client.events({ runId: 'RUN-4' })
+    expect(dispatchedEvents.events.map(event => event.kind)).toEqual(['run/queued', 'run/started'])
+    expect((await client.events({ botId: 'BOT-99' })).events).toEqual([])
+    expect((await client.events({ itemId: 'ITM-99' })).events).toEqual([])
+    const empty = await client.events({ since: 99 })
+    expect(empty).toEqual({ events: [] })
+    const paged = await client.events()
+    expect(paged.events).toHaveLength(2)
+    expect(paged.next).toBeUndefined()
+  })
+
+  it('advances seeded runs without items and omits missing session ids', async () => {
+    const client = createMockBotsClient({
+      runs: [
+        run({ id: 'RUN-1', itemId: 'ITM-404', status: 'queued' }),
+        run({ id: 'RUN-2', itemId: 'ITM-404', status: 'running', attempts: 1 }),
+        run({ id: 'RUN-3', itemId: 'ITM-3', status: 'running', attempts: 1, sessionId: 'matter-RUN-3-1' }),
+      ],
+    })
+    const started = await client.advanceRun('RUN-1')
+    expect(started.status).toBe('running')
+    const succeeded = await client.advanceRun('RUN-2')
+    expect(succeeded).toMatchObject({
+      status: 'succeeded',
+      sessionId: 'matter-RUN-2-1',
+      summary: 'Mock run completed',
+    })
+    const done = await client.advanceRun('RUN-3')
+    expect(done.status).toBe('succeeded')
   })
 })

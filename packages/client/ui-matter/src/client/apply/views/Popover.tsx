@@ -32,6 +32,8 @@ export interface PopoverProps {
   readonly trigger: (toggle: () => void) => ReactNode
   /** Panel content. */
   readonly children: ReactNode
+  /** Focus the first focusable control in the panel on open instead of the panel itself. */
+  readonly autoFocusFirst?: boolean
 }
 
 /** Computed fixed position of the open panel. */
@@ -56,6 +58,7 @@ export function Popover({
   align = 'end',
   trigger,
   children,
+  autoFocusFirst = false,
 }: PopoverProps): ReactNode {
   const anchorRef = useRef<HTMLSpanElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -121,8 +124,9 @@ export function Popover({
     if (!open || position === null) return
     const panel = panelRef.current
     if (panel === null || panel.contains(document.activeElement)) return
-    panel.focus({ preventScroll: true })
-  }, [open, position])
+    const first = autoFocusFirst ? panel.querySelector<HTMLElement>('button:not([disabled]), [href], input, select, textarea') : null
+    ;(first ?? panel).focus({ preventScroll: true })
+  }, [open, position, autoFocusFirst])
 
   const style: CSSProperties = position === null
     ? {}

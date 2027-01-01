@@ -1,29 +1,42 @@
 /**
- * Document detail aside: three underline tabs (acceptance, evidence, decision)
- * in a 280px sticky column. Acceptance reads `fields.acceptance.criteria`
- * through `toAcceptanceViewModel` with local completion state; evidence and
- * decisions render the projected panels. Below a 900px detail container the
- * aside stops sticking.
+ * Document detail aside: four underline tabs (acceptance, evidence, decision,
+ * timeline) in a 280px sticky column. Acceptance reads
+ * `fields.acceptance.criteria` through `toAcceptanceViewModel` with local
+ * completion state; evidence and decisions render the projected panels; the
+ * timeline tab renders the execution controls and merged activity timeline.
+ * Below a 900px detail container the aside stops sticking.
  *
  * @module @matter/ui-matter/client/apply/views/DetailAside
  */
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Checkbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { DocumentAsideTab, DocumentDetailClient, Item } from '../../contract/index.ts'
+import type {
+  Bot,
+  DocumentAsideTab,
+  DocumentDetailClient,
+  Item,
+  MatterBotsClient,
+  Run,
+  RunStoredEvent,
+  StoredEvent,
+} from '../../contract/index.ts'
 import {
   toAcceptanceViewModel,
   type DecisionCard as DecisionCardModel,
+  type DshSessionEventLike,
   type EvidenceViewModel,
 } from '../../domain/index.ts'
 import { createTranslator, type Translate } from '../locale.ts'
 import { DecisionPanel } from './DecisionPanel.tsx'
 import { EvidencePanel } from './EvidencePanel.tsx'
+import { ExecutionPanel } from './ExecutionPanel.tsx'
+import { TimelinePanel } from './TimelinePanel.tsx'
 import type { DecisionRememberStorage } from './decision-storage.ts'
 import css from './detail-aside.module.css'
 
 const defaultTranslator = createTranslator()
 
-const TAB_VALUES: readonly DocumentAsideTab[] = ['acceptance', 'evidence', 'decision']
+const TAB_VALUES: readonly DocumentAsideTab[] = ['acceptance', 'evidence', 'decision', 'timeline']
 const EMPTY_EVIDENCE: EvidenceViewModel = { presented: [], changes: [] }
 
 /** Props of the document detail aside. */
@@ -50,17 +63,40 @@ export interface DetailAsideProps {
   readonly onDecisionAnswered?: (itemId: string, answer: string) => void
   /** Initially active tab; defaults to acceptance. */
   readonly initialTab?: DocumentAsideTab
+  /** Bots available for the execution assignee picker. */
+  readonly bots?: readonly Bot[]
+  /** Runs attached to the Item for execution status and activity. */
+  readonly runs?: readonly Run[]
+  /** Item event log for the activity timeline. */
+  readonly itemEvents?: readonly StoredEvent[]
+  /** Run event log for the activity timeline. */
+  readonly runEvents?: readonly RunStoredEvent[]
+  /** Optional DSH session events merged into the activity timeline. */
+  readonly timelineSessionEvents?: readonly DshSessionEventLike[]
+  /** Bots client for assign, dispatch, and active-Run polling. */
+  readonly botsClient?: MatterBotsClient
+  /** Localized bot-list load error shown under the assignee picker. */
+  readonly botsError?: string
+  /** Called with the updated Item after a successful assign. */
+  readonly onItemChange?: (item: Item) => void
+  /** Called with the next Runs array after dispatch or each poll. */
+  readonly onRunsChange?: (runs: readonly Run[]) => void
+  /** Called with merged Run events after each poll. */
+  readonly onRunEventsChange?: (events: readonly RunStoredEvent[]) => void
+  /** Called after each poll tick so the page can refresh Item and decisions. */
+  readonly onPoll?: () => void | Promise<void>
 }
 
 function tabLabel(t: Translate, tab: DocumentAsideTab): string {
   if (tab === 'evidence') return t('detail.tab_evidence')
   if (tab === 'decision') return t('detail.tab_decision')
+  if (tab === 'timeline') return t('detail.tab_timeline')
   return t('detail.tab_acceptance')
 }
 
 /**
- * Render the three-tab document detail aside.
- * @param props - translator, document Item, projections, client, and storage.
+ * Render the four-tab document detail aside.
+ * @param props - translator, document Item, projections, executors, and storage.
  * @returns the aside element.
  */
 export function DetailAside({
@@ -75,6 +111,17 @@ export function DetailAside({
   sessionId,
   onDecisionAnswered,
   initialTab = 'acceptance',
+  bots = [],
+  runs = [],
+  itemEvents = [],
+  runEvents = [],
+  timelineSessionEvents,
+  botsClient,
+  botsError,
+  onItemChange,
+  onRunsChange,
+  onRunEventsChange,
+  onPoll,
 }: DetailAsideProps): ReactNode {
   const [active, setActive] = useState<DocumentAsideTab>(initialTab)
   const [localCompleted, setLocalCompleted] = useState<readonly string[]>(completedCriteria ?? [])
@@ -106,6 +153,33 @@ export function DetailAside({
   }
 
   const renderPanel = (): ReactNode => {
+    if (active === 'timeline') {
+      return (
+        <div className={css.timelineTab} data-matter-tab="timeline">
+          <ExecutionPanel
+            t={t}
+            item={item}
+            bots={bots}
+            runs={runs}
+            {...(botsClient === undefined ? {} : { client: botsClient })}
+            {...(botsError === undefined ? {} : { botsError })}
+            runEvents={runEvents}
+            {...(onItemChange === undefined ? {} : { onItemChange })}
+            {...(onRunsChange === undefined ? {} : { onRunsChange })}
+            {...(onRunEventsChange === undefined ? {} : { onRunEventsChange })}
+            {...(onPoll === undefined ? {} : { onPoll })}
+          />
+          <TimelinePanel
+            t={t}
+            itemEvents={itemEvents}
+            runEvents={runEvents}
+            bots={bots}
+            runs={runs}
+            {...(timelineSessionEvents === undefined ? {} : { sessionEvents: timelineSessionEvents })}
+          />
+        </div>
+      )
+    }
     if (active === 'evidence') {
       return <EvidencePanel t={t} evidence={evidence ?? EMPTY_EVIDENCE} />
     }

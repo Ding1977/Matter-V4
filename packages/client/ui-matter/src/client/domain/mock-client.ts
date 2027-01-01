@@ -3,10 +3,13 @@
  * prototypes. Mirrors the remote client's Promise contract without transport.
  */
 import type {
+  AssignRequest,
   AttachInput,
+  Bot,
   CapabilityDescriptor,
   CreateInput,
   DetachInput,
+  DispatchRequest,
   FieldDef,
   GetOptions,
   Item,
@@ -14,10 +17,18 @@ import type {
   ItemQuery,
   ItemStatus,
   ItemView,
+  MatterBotsClient,
   QueryResult,
+  Run,
+  RunEventPage,
+  RunEventQuery,
+  RunPage,
+  RunQuery,
+  RunStoredEvent,
   SetFieldsInput,
   UpdatePatch,
 } from '../contract/index.ts'
+import { RemoteClientError } from './remote-client.ts'
 
 /** Optional seed data for a mock client instance. */
 export interface MockItemClientSeed {
@@ -551,4 +562,246 @@ class MemoryItemClient implements ItemClient {
  */
 export function createMockItemClient(seed?: MockItemClientSeed): ItemClient {
   return new MemoryItemClient(seed)
+}
+/** Optional seed data for a mock bots client instance. */
+export interface MockBotsClientSeed {
+  /** Bots loaded into the in-memory store; defaults to two sample Bots. */
+  readonly bots?: readonly Bot[]
+  /** Runs loaded into the in-memory store; defaults to none. */
+  readonly runs?: readonly Run[]
+  /** Item client mutated by assignment and Run state advancement; defaults to a sample mock client. */
+  readonly items?: ItemClient
+  /** Clock used for Run timestamps; defaults to `Date.now`. */
+  readonly now?: () => number
+}
+
+/** In-memory bots client with deterministic Run advancement for component tests. */
+export interface MockBotsClient extends MatterBotsClient {
+  /**
+   * Advance one Run deterministically: `queued → running → succeeded`.
+   * Terminal Runs are returned unchanged.
+   */
+  advanceRun(runId: string): Promise<Run>
+}
+
+function defaultSeedBots(): Bot[] {
+  return [
+    {
+      id: 'BOT-1',
+      name: '店员 Bot',
+      description: '负责拆解与跟进',
+      owner: 'user:owner',
+      folder: 'clerk',
+      preset: 'default',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+    {
+      id: 'BOT-2',
+      name: '调研 Bot',
+      owner: 'user:owner',
+      folder: 'research',
+      preset: 'default',
+      createdAt: 2,
+      updatedAt: 2,
+    },
+  ]
+}
+
+function cloneBot(bot: Bot): Bot {
+  return { ...bot }
+}
+
+function cloneRun(run: Run): Run {
+  return { ...run, evidence: run.evidence.map(ref => ({ ...ref })) }
+}
+
+function compareRuns(left: Run, right: Run): number {
+  if (left.createdAt !== right.createdAt) return right.createdAt - left.createdAt
+  return right.id.localeCompare(left.id, undefined, { numeric: true })
+}
+
+function nextNumericId(prefix: string, ids: Iterable<string>): number {
+  let max = 0
+  const expression = new RegExp(`^${prefix}-(\\d+)$`)
+  for (const id of ids) {
+    const match = expression.exec(id)
+    if (match !== null) max = Math.max(max, Number(match[1]))
+  }
+  return max + 1
+}
+
+class MemoryBotsClient implements MockBotsClient {
+  private readonly bots = new Map<string, Bot>()
+  private readonly runs = new Map<string, Run>()
+  private readonly eventLog: RunStoredEvent[] = []
+  private readonly items: ItemClient
+  private readonly now: () => number
+  private nextRun: number
+  private nextEventSeq = 1
+
+  constructor(seed: MockBotsClientSeed = {}) {
+    this.now = seed.now ?? Date.now
+    this.items = seed.items ?? createMockItemClient()
+    for (const bot of seed.bots ?? defaultSeedBots()) this.bots.set(bot.id, cloneBot(bot))
+    for (const run of seed.runs ?? []) this.runs.set(run.id, cloneRun(run))
+    this.nextRun = nextNumericId('RUN', this.runs.keys())
+  }
+
+  async listBots(): Promise<readonly Bot[]> {
+    return [...this.bots.values()]
+      .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id))
+      .map(cloneBot)
+  }
+
+  async assign(itemId: string, request: AssignRequest): Promise<Item> {
+    if (!this.bots.has(request.botId)) {
+      throw new RemoteClientError('bot/not-found', `Bot ${request.botId} not found`, { details: { botId: request.botId } })
+    }
+    const item = await this.items.get(itemId)
+    if (item === undefined) {
+      throw new RemoteClientError('item/not-found', `Item ${itemId} not found`, { details: { itemId } })
+    }
+    if (item.capabilities.includes('assignment')) {
+      return this.items.setFields(itemId, 'assignment', { values: { assignee: request.botId }, actor: 'user:local' })
+    }
+    return this.items.attach(itemId, 'assignment', { values: { assignee: request.botId }, actor: 'user:local' })
+  }
+
+  async dispatch(itemId: string, request?: DispatchRequest): Promise<Run> {
+    const item = await this.items.get(itemId)
+    if (item === undefined) {
+      throw new RemoteClientError('item/not-found', `Item ${itemId} not found`, { details: { itemId } })
+    }
+    const rawAssignee = item.fields.assignment?.assignee
+    if (typeof rawAssignee !== 'string' || rawAssignee === '') {
+      throw new RemoteClientError('bot/not-assigned', `Item ${itemId} is not assigned`, { details: { itemId } })
+    }
+    if (!this.bots.has(rawAssignee)) {
+      throw new RemoteClientError('bot/not-found', `Bot ${rawAssignee} not found`, { details: { botId: rawAssignee } })
+    }
+    const active = [...this.runs.values()].find(run => run.itemId === itemId && (run.status === 'queued' || run.status === 'running'))
+    if (active !== undefined) {
+      throw new RemoteClientError('bot/run-active', `Item ${itemId} already has an active run`, {
+        details: { itemId, runId: active.id },
+      })
+    }
+    const at = this.now()
+    const run: Run = {
+      id: `RUN-${String(this.nextRun)}`,
+      itemId,
+      botId: rawAssignee,
+      status: 'queued',
+      attempts: 0,
+      maxAttempts: request?.maxAttempts ?? 2,
+      instructions: request?.instructions,
+      evidence: [],
+      createdAt: at,
+      updatedAt: at,
+    }
+    this.nextRun += 1
+    this.runs.set(run.id, run)
+    this.appendEvent({
+      kind: 'run/queued',
+      itemId,
+      runId: run.id,
+      botId: rawAssignee,
+      payload: { actor: 'user:local', at, attempt: 1 },
+    })
+    return cloneRun(run)
+  }
+
+  async getRun(runId: string): Promise<Run | null> {
+    const run = this.runs.get(runId)
+    return run === undefined ? null : cloneRun(run)
+  }
+
+  async listRuns(request: RunQuery = {}): Promise<RunPage> {
+    let rows = [...this.runs.values()]
+    if (request.itemId !== undefined) rows = rows.filter(run => run.itemId === request.itemId)
+    if (request.botId !== undefined) rows = rows.filter(run => run.botId === request.botId)
+    if (request.status !== undefined) rows = rows.filter(run => run.status === request.status)
+    rows.sort(compareRuns)
+    const limit = request.limit ?? 100
+    return { runs: rows.slice(0, limit).map(cloneRun) }
+  }
+
+  async events(request: RunEventQuery = {}): Promise<RunEventPage> {
+    const since = request.since ?? 0
+    const filtered = this.eventLog.filter(event =>
+      event.seq > since
+      && (request.itemId === undefined || event.itemId === request.itemId)
+      && (request.botId === undefined || event.botId === request.botId)
+      && (request.runId === undefined || event.runId === request.runId))
+    const limit = request.limit ?? 100
+    const page = filtered.slice(0, limit).map(event => ({ ...event, payload: { ...event.payload } }) as RunStoredEvent)
+    const next = page.length < filtered.length
+      ? (page[page.length - 1] as RunStoredEvent).seq
+      : undefined
+    return next === undefined ? { events: page } : { events: page, next }
+  }
+
+  async advanceRun(runId: string): Promise<Run> {
+    const run = this.runs.get(runId)
+    if (run === undefined) {
+      throw new RemoteClientError('bot/run-not-found', `Run ${runId} not found`, { details: { runId } })
+    }
+    if (run.status === 'queued') return this.startRun(run)
+    if (run.status === 'running') return this.succeedRun(run)
+    return cloneRun(run)
+  }
+
+  private async startRun(run: Run): Promise<Run> {
+    const at = this.now()
+    const attempts = run.attempts + 1
+    const sessionId = `matter-${run.id}-${String(attempts)}`
+    const next: Run = { ...run, status: 'running', attempts, sessionId, updatedAt: at }
+    this.runs.set(run.id, next)
+    this.appendEvent({
+      kind: 'run/started',
+      itemId: run.itemId,
+      runId: run.id,
+      botId: run.botId,
+      payload: { actor: `bot:${run.botId}`, at, attempt: attempts, sessionId },
+    })
+    const item = await this.items.get(run.itemId)
+    if (item !== undefined && item.status === 'open') {
+      await this.items.update(run.itemId, { status: 'in_progress', actor: `bot:${run.botId}` })
+    }
+    return cloneRun(next)
+  }
+
+  private async succeedRun(run: Run): Promise<Run> {
+    const at = this.now()
+    const sessionId = run.sessionId ?? `matter-${run.id}-${String(run.attempts)}`
+    const evidence = [{ kind: 'session' as const, label: '会话记录', value: sessionId }]
+    const summary = 'Mock run completed'
+    const next: Run = { ...run, status: 'succeeded', sessionId, summary, evidence, updatedAt: at }
+    this.runs.set(run.id, next)
+    this.appendEvent({
+      kind: 'run/succeeded',
+      itemId: run.itemId,
+      runId: run.id,
+      botId: run.botId,
+      payload: { actor: `bot:${run.botId}`, at, attempt: run.attempts, sessionId, summary, evidence },
+    })
+    const item = await this.items.get(run.itemId)
+    if (item !== undefined && item.status === 'in_progress') {
+      await this.items.update(run.itemId, { status: 'done', actor: `bot:${run.botId}` })
+    }
+    return cloneRun(next)
+  }
+
+  private appendEvent(event: Omit<RunStoredEvent, 'seq'>): void {
+    this.eventLog.push({ ...event, seq: this.nextEventSeq } as RunStoredEvent)
+    this.nextEventSeq += 1
+  }
+}
+
+/**
+ * Create an in-memory `MatterBotsClient` seeded with sample Bots and optional Runs.
+ * State is isolated to the returned client.
+ */
+export function createMockBotsClient(seed?: MockBotsClientSeed): MockBotsClient {
+  return new MemoryBotsClient(seed)
 }

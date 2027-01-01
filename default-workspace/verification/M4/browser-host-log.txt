@@ -1,0 +1,3 @@
+dsh web: http://127.0.0.1:65288/?token=<redacted>
+(node:87085) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

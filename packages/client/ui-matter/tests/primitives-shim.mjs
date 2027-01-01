@@ -24,6 +24,8 @@ export {
   IconChevronUpOutlineRegular,
   IconPlusOutlineRegular,
   IconCloseOutlineRegular,
+  IconRefreshOutlineRegular,
+  IconCopyOutlineRegular,
   IconCloseFillRegular,
   IconSearchOutlineRegular,
   IconTrashOutlineRegular,

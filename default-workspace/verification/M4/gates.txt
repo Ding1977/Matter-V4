@@ -1,7 +1,10 @@
-M4 WP3 门禁验证（2027-01-01）
+M4 WP3 + WP4 门禁验证（2027-01-01）
 
 pnpm run generate:typert → OK（generate-typert: wrote 2 artifact(s)）
 pnpm --filter @matter/item-controller build → OK（generate-typert: wrote 2 artifact(s)；tsc -b 通过）
 pnpm --filter @matter/bot-controller build → OK（generate-typert: wrote 2 artifact(s)；tsc -b 通过）
-node default-workspace/verification/M4/run-m4.mjs → OK（32/32 检查通过，退出码 0；隔离宿主启动、场景 A–D 与真实 DSH 会话事件验证通过）
+node default-workspace/verification/M4/run-m4.mjs → OK（32/32 检查通过，退出码 0；隔离宿主、场景 A–D 与真实 DSH 会话验证通过；含验证插件默认 1500ms 成功延迟后的重跑）
+pnpm run build:client → OK（@matter/ui-matter → lib/client.js，8013059 bytes，27 stylesheet(s)）
+node default-workspace/verification/M4/run-m4-browser.mjs → OK（42/42 检查通过，退出码 0；Bots 面板、活动页签指派 / 派活 / 轮询、重试、升级决策回答、390px、明暗主题、无 pageerror / console error / 外网请求；GIF 1200×750 / 219 帧 / 21.9s / 1859692 bytes）
+pnpm run typecheck:packages → OK（5 个包 tsconfig.test.json 通过）
 pnpm run check-all → OK（exit 0；76 个 gate ✓，46 个 lane skipped，0 失败；含 doc-quick、hygiene、packages、package-coverage、doc-sync、tests、governance、build、lint、unit、test；临时移开未跟踪 docs/plans/frontend-generation-lab.md 后运行，移回后 sha256 一致：1d60642a5985408585fbc099a2ca645e376859fbff35426da5a98d3eba5c9965）

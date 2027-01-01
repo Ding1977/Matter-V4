@@ -1,6 +1,6 @@
 # M4 · bots（Bot 实体、派单与 Timeline 回写）· 技术规格
 
-- 状态：设计稿（M4 规格；WP1–WP3 已实现 Bot 实体、`assignment` 能力、dispatch/run、契约与隔离宿主验证，最小 UI 与浏览器验证归 WP4）
+- 状态：设计稿（M4 规格；WP1–WP4 已实现 Bot 实体、`assignment` 能力、dispatch/run、契约、隔离宿主验证、最小 UI 与浏览器验证）
 - 日期：2027-01-01
 - 基线：matter-v4 `main`（2027-01-01，M3b 合并后）；DSH 宿主 `/tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh` `0.4.0-rc.1`（标称 `@deepseek-ai/*` 0.4.0-rc.1、cordis 4.3.0）
 - 依据：[产品规划](product-plan.md) §3、§4、§6（M4 行）、§7、§8、§9；[Matter V4 定位](agent-first.md) §9.2、§10.2、§12；[Item 内核规格](item-kernel-spec.md) §3、§5、§6、§12；[M2a 远程契约层](remote-contract.md)；[M2b 决策与时间线](m2b-decision-spec.md)；[M3b 呈现层](m3b-presentation-spec.md)；[阶段真机验证](../cookbook/stage-verification.md) M4 小节；v3 参照 `~/projects/matter-v3/plugins/dsh-bots`（只读，不移植）
@@ -10,7 +10,7 @@
 
 | 项 | 值 |
 |---|---|
-| 状态 | 设计稿（M4 规格；Bot / Run 实体、`assignment` 内置能力、`matterBots` Remote、DSH 会话驱动、Timeline 回写与最小 UI 归 M4 实现） |
+| 状态 | 设计稿（M4 规格；Bot / Run 实体、`assignment` 内置能力、`matterBots` Remote、DSH 会话驱动、Timeline 回写与最小 UI 均已实现） |
 | 日期 | 2027-01-01 |
 | 代码基线 | `main`（2027-01-01，M3b 合并后）；`@matter/item` 有 11 个内置 capability（children / cycle / phase / milestone / acceptance / progress / decision / document / dependency / geo / schedule）；`@matter/item-controller` 有 `matterItems` 11 个 Remote 方法与 SSE `GET /api/v1/events`；`@matter/ui-matter` 有 7 视图、文档详情三页签（acceptance / evidence / decision）与 Bots 相关域投影缺失 |
 | DSH 调研基线 | `dsh 0.4.0-rc.1`（`/tmp/dsh-bots-rc1-cli/node_modules/@deepseek-ai`，392 个包）；关键包 `dsh-agent`、`dsh-agent-loop`、`dsh-session`、`dsh-session-store`、`dsh-session-data-persisted`、`dsh-session-persistence-jsonl`、`dsh-session-query`、`dsh-subagent`、`dsh-agent-team`、`dsh-schedule`、`dsh-llm`、`dsh-api-session-controller`（只读核查类型与 README，未改 DSH） |
@@ -234,7 +234,7 @@ apply/index.ts
 │  ├─ BotList → BotRow                               ← 名称 / 描述 / folder；可选中
 │  ├─ BotRunList → RunRow                            ← 选中 bot 的最近 runs：状态点、itemId、attempt、摘要
 │  └─ StateBox                                       ← 加载 / 空 / 错误（复用）
-├─ sidebar.panellist[id=matter-bots] → BotsGlyph     ← 新增侧栏入口（order 16）
+├─ sidebar.panellist[id=matter-bots] → BotGlyph      ← 新增侧栏入口（order 16）
 └─ DocumentDetailPage
    ├─ DetailTopBar                                   ← 现有
    ├─ DocumentBody                                   ← 现有

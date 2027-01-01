@@ -201,10 +201,30 @@ function dshTimelineEntry(event: DshSessionEventLike): TimelineEntry {
 
 const TIMELINE_SOURCE_ORDER: Readonly<Record<TimelineSource, number>> = { matter: 0, dsh: 1 }
 
-function compareTimelineEntries(left: TimelineEntry, right: TimelineEntry): number {
-  if (left.time !== right.time) return left.time - right.time
-  if (left.source !== right.source) return TIMELINE_SOURCE_ORDER[left.source] - TIMELINE_SOURCE_ORDER[right.source]
-  return left.seq - right.seq
+/** One event shape accepted by {@link orderTimelineEntries}. */
+export interface OrderableTimelineEntry {
+  /** Source rank key looked up in the order map. */
+  readonly source: string
+  /** Event time, epoch milliseconds. */
+  readonly time: number
+  /** Monotonic sequence number within the source log. */
+  readonly seq: number
+}
+
+/**
+ * Sort entries by time ascending, then source rank, then ascending `seq`.
+ * Shared by the Matter/DSH merge and the Item/Run/Session timeline merge so
+ * tie ordering is defined once.
+ */
+export function orderTimelineEntries<T extends OrderableTimelineEntry>(
+  entries: readonly T[],
+  order: Readonly<Record<string, number>>,
+): T[] {
+  return [...entries].sort((left, right) => {
+    if (left.time !== right.time) return left.time - right.time
+    if (left.source !== right.source) return order[left.source] - order[right.source]
+    return left.seq - right.seq
+  })
 }
 
 /**
@@ -216,10 +236,10 @@ export function toTimelineViewModel(
   itemEvents: readonly StoredEvent[],
   sessionEvents: readonly DshSessionEventLike[],
 ): TimelineEntry[] {
-  return [
+  return orderTimelineEntries([
     ...itemEvents.map(matterTimelineEntry),
     ...sessionEvents.map(dshTimelineEntry),
-  ].sort(compareTimelineEntries)
+  ], TIMELINE_SOURCE_ORDER)
 }
 
 function presentedFilesOf(data: unknown): PresentedFile[] {

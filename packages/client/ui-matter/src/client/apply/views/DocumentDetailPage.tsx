@@ -1,25 +1,31 @@
 /**
  * Document detail route (`/items/:id`): loads one Item plus its open decision
- * queue and event page, renders the breadcrumb top bar, title header with
- * compact property chips, the BlockNote document body with autosave, and the
- * three-tab aside (acceptance / evidence / decisions). The Item client defaults
- * to the same-origin remote client and tests inject a mock client; the Item id
- * comes from route props, then from the URL path or `?item=` / `?doc=` query.
+ * queue, Item event page, bots, Runs, and Run events in parallel, renders the
+ * breadcrumb top bar, title header with compact property chips, the BlockNote
+ * document body with autosave, and the four-tab aside (acceptance / evidence /
+ * decisions / activity). The Item and Bots clients default to same-origin
+ * remote clients and tests inject mocks; the Item id comes from route props,
+ * then from the URL path or `?item=` / `?doc=` query.
  *
  * @module @matter/ui-matter/client/apply/views/DocumentDetailPage
  */
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { StateDot, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
+  Bot,
   DocumentDetailClient,
   Item,
+  MatterBotsClient,
+  Run,
+  RunStoredEvent,
   StoredEvent,
 } from '../../contract/index.ts'
 import {
   createRemoteItemClient,
+  createRemoteMatterBotsClient,
   toAcceptanceViewModel,
   toDocumentDecisionsViewModel,
-  toDocumentEvidenceViewModel,
+  toRunEvidenceViewModel,
   type DshSessionEventLike,
 } from '../../domain/index.ts'
 import { createTranslator, type Translate } from '../locale.ts'
@@ -48,6 +54,8 @@ export interface DocumentDetailPageProps {
   readonly t?: Translate
   /** Item client; omitted creates the same-origin remote client in browsers. */
   readonly client?: DocumentDetailClient
+  /** Bots client; omitted creates the same-origin remote client when no Item client override is supplied. */
+  readonly botsClient?: MatterBotsClient
   /** Item id to load; omitted resolves the route segment or query parameter. */
   readonly itemId?: string
   /** Route parameters from the host router (reads `id`). */
@@ -104,6 +112,20 @@ function createDefaultClient(): DocumentDetailClient | undefined {
   }
 }
 
+function createDefaultBotsClient(): MatterBotsClient | undefined {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return undefined
+  try {
+    return createRemoteMatterBotsClient({ baseUrl: window.location.origin })
+  } catch (_error) {
+    // A missing or invalid origin leaves the execution controls without a client.
+    return undefined
+  }
+}
+
+function isRemoteItemClient(client: DocumentDetailClient): boolean {
+  return typeof (client as { readonly subscribeEvents?: unknown }).subscribeEvents === 'function'
+}
+
 function formatDetailDate(timestamp: number): string {
   const date = new Date(timestamp)
   if (Number.isNaN(date.getTime())) return ''
@@ -138,16 +160,37 @@ async function loadDecisionItems(client: DocumentDetailClient): Promise<readonly
   }
 }
 
-async function loadEventLikes(client: DocumentDetailClient, itemId: string): Promise<readonly DshSessionEventLike[]> {
+async function loadItemEvents(client: DocumentDetailClient, itemId: string): Promise<readonly StoredEvent[]> {
   const readEvents = client.events
   if (readEvents === undefined) return []
   try {
     const page = await readEvents.call(client, { itemId, limit: 50 })
-    return page.events.map(toSessionEventLike)
+    return page.events
   } catch (_error) {
     // Evidence is optional; a failed event read keeps the evidence tab empty.
     return []
   }
+}
+
+interface BotsBundle {
+  readonly bots: readonly Bot[]
+  readonly runs: readonly Run[]
+  readonly runEvents: readonly RunStoredEvent[]
+  readonly botsFailed: boolean
+}
+
+async function loadBotsBundle(client: MatterBotsClient | undefined, itemId: string): Promise<BotsBundle> {
+  if (client === undefined) return { bots: [], runs: [], runEvents: [], botsFailed: false }
+  let botsFailed = false
+  const [bots, runs, runEvents] = await Promise.all([
+    client.listBots().catch(() => {
+      botsFailed = true
+      return [] as readonly Bot[]
+    }),
+    client.listRuns({ itemId }).then(page => page.runs).catch(() => [] as readonly Run[]),
+    client.events({ itemId }).then(page => page.events).catch(() => [] as readonly RunStoredEvent[]),
+  ])
+  return { bots, runs, runEvents, botsFailed }
 }
 
 /**
@@ -159,6 +202,7 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
   const {
     t = defaultTranslator,
     client: providedClient,
+    botsClient: providedBotsClient,
     width = 'wide',
     sessionEvents: providedSessionEvents,
     sessionId,
@@ -171,18 +215,31 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
   const [fallbackClient, setFallbackClient] = useState<DocumentDetailClient | undefined>(
     () => providedClient ?? createDefaultClient(),
   )
+  const [fallbackBotsClient, setFallbackBotsClient] = useState<MatterBotsClient | undefined>(
+    () => providedBotsClient
+      ?? (providedClient === undefined || isRemoteItemClient(providedClient) ? createDefaultBotsClient() : undefined),
+  )
   const [status, setStatus] = useState<DetailStatus>('loading')
   const [item, setItem] = useState<Item | undefined>(undefined)
   const [decisionItems, setDecisionItems] = useState<readonly Item[]>([])
-  const [fetchedEvents, setFetchedEvents] = useState<readonly DshSessionEventLike[]>([])
+  const [fetchedEvents, setFetchedEvents] = useState<readonly StoredEvent[]>([])
+  const [bots, setBots] = useState<readonly Bot[]>([])
+  const [runs, setRuns] = useState<readonly Run[]>([])
+  const [runEvents, setRunEvents] = useState<readonly RunStoredEvent[]>([])
+  const [botsFailed, setBotsFailed] = useState(false)
   const [completedCriteria, setCompletedCriteria] = useState<readonly string[]>([])
   const [reloadKey, setReloadKey] = useState(0)
   const [bodyKey, setBodyKey] = useState(0)
   const client = providedClient ?? fallbackClient
+  const botsClient = providedBotsClient ?? fallbackBotsClient
 
   useEffect(() => {
     if (providedClient !== undefined) setFallbackClient(providedClient)
   }, [providedClient])
+
+  useEffect(() => {
+    if (providedBotsClient !== undefined) setFallbackBotsClient(providedBotsClient)
+  }, [providedBotsClient])
 
   useEffect(() => {
     if (client === undefined || itemId === undefined) {
@@ -193,10 +250,11 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     setStatus('loading')
     const run = async (): Promise<void> => {
       try {
-        const [loaded, decisions, events] = await Promise.all([
+        const [loaded, decisions, events, botData] = await Promise.all([
           client.get(itemId),
           loadDecisionItems(client),
-          loadEventLikes(client, itemId),
+          loadItemEvents(client, itemId),
+          loadBotsBundle(botsClient, itemId),
         ])
         if (cancelled) return
         if (loaded === undefined) {
@@ -207,6 +265,10 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
         setItem(loaded)
         setDecisionItems(decisions)
         setFetchedEvents(events)
+        setBots(botData.bots)
+        setRuns(botData.runs)
+        setRunEvents(botData.runEvents)
+        setBotsFailed(botData.botsFailed)
         setStatus('ready')
       } catch (_error) {
         if (cancelled) return
@@ -215,12 +277,43 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
     }
     void run()
     return () => { cancelled = true }
-  }, [client, itemId, reloadKey])
+  }, [botsClient, client, itemId, reloadKey])
 
   const sessionEvents = useMemo<readonly DshSessionEventLike[]>(
-    () => [...(providedSessionEvents ?? EMPTY_SESSION_EVENTS), ...fetchedEvents],
+    () => [...(providedSessionEvents ?? EMPTY_SESSION_EVENTS), ...fetchedEvents.map(toSessionEventLike)],
     [providedSessionEvents, fetchedEvents],
   )
+
+  const refreshItemEvents = useCallback(async (): Promise<void> => {
+    if (client === undefined || itemId === undefined) return
+    const events = await loadItemEvents(client, itemId)
+    setFetchedEvents(events)
+  }, [client, itemId])
+
+  const handleItemChange = useCallback((updated: Item): void => {
+    setItem(updated)
+    void refreshItemEvents()
+  }, [refreshItemEvents])
+
+  const handleRunsChange = useCallback((next: readonly Run[]): void => {
+    setRuns(next)
+  }, [])
+
+  const handleRunEventsChange = useCallback((next: readonly RunStoredEvent[]): void => {
+    setRunEvents(next)
+  }, [])
+
+  const refreshAfterPoll = useCallback(async (): Promise<void> => {
+    if (client === undefined || itemId === undefined) return
+    const [loaded, decisions, events] = await Promise.all([
+      client.get(itemId).catch(() => undefined),
+      loadDecisionItems(client),
+      loadItemEvents(client, itemId),
+    ])
+    if (loaded !== undefined) setItem(loaded)
+    setDecisionItems(decisions)
+    setFetchedEvents(events)
+  }, [client, itemId])
 
   const handleRefresh = (): void => {
     if (onRefresh !== undefined) {
@@ -313,7 +406,7 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
   }
 
   const acceptance = toAcceptanceViewModel(item, completedCriteria)
-  const evidence = toDocumentEvidenceViewModel(sessionEvents)
+  const evidence = toRunEvidenceViewModel(runs, sessionEvents)
   const decisionCards = toDocumentDecisionsViewModel(decisionItems, {
     itemId: item.id,
     ...(sessionId === undefined ? {} : { sessionId }),
@@ -379,6 +472,17 @@ export function DocumentDetailPage(props: DocumentDetailPageProps): ReactNode {
                 {...(decisionStorage === undefined ? {} : { decisionStorage })}
                 {...(sessionId === undefined ? {} : { sessionId })}
                 onDecisionAnswered={handleDecisionAnswered}
+                bots={bots}
+                runs={runs}
+                itemEvents={fetchedEvents}
+                runEvents={runEvents}
+                {...(providedSessionEvents === undefined ? {} : { timelineSessionEvents: providedSessionEvents })}
+                {...(botsClient === undefined ? {} : { botsClient })}
+                {...(botsFailed ? { botsError: t('execution.bots_error') } : {})}
+                onItemChange={handleItemChange}
+                onRunsChange={handleRunsChange}
+                onRunEventsChange={handleRunEventsChange}
+                onPoll={refreshAfterPoll}
               />
             </div>
           </div>

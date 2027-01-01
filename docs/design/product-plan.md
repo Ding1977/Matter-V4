@@ -62,7 +62,7 @@ Matter V4 是 **agent 工作台 + 人的决策台**：Dylan 提出一个想法�
 | M2b · 决策与时间线 | Decision 队列（decision / question / approval）+ Timeline / Evidence 最小模型 | 人只看决策队列就能拍板；每个决策与状态变更可回溯到 actor 与证据 | 隔离宿主 Node 真机（`run-m2b.mjs`）：三条决策 → 队列 → 回答 → 历史 → Timeline / Evidence 投影；浏览器渲染归 M3a |
 | M3a · 呈现 | 列表 / 表格 / 看板 + 文档详情（文档嵌视图） | 同一批 Item 可切换三种视图；文档里嵌视图 | 录屏 GIF |
 | M3b · 呈现 | 进度 / 日历 / 卡片 / 地图 | 依赖关系与 geo 能力就位后，同一批 Item 可切换全部七种视图 | 录屏 GIF |
-| M4 · bots | Bot 实体 + dispatch/assign + 回写 Timeline | 一个 bot 能接活、推进、写回证据 | 会话记录 + Timeline |
+| M4 · bots | Bot 实体 + dispatch/assign + 回写 Timeline | 一个 bot 能接活、推进、写回证据 | 隔离宿主 Node 真机（`run-m4.mjs`）+ 浏览器录屏 GIF（`run-m4-browser.mjs`）：Bots 面板、活动页签、重试 / 升级决策、390px 与明暗主题 |
 | M5 · 外部 | 外部执行体接口 + 一次真实场景验证 | 一个 Item 能派给外部执行体并收回证据 | 派单与证据记录 |
 | M6 · 插件化 | 团队、权限、评论、通知、集成成为插件 | 可挂可摘而不影响内核 | 挂摘前后对比 |
 
