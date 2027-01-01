@@ -1,0 +1,6 @@
+# M5 WP3 isolated host log (launch token redacted)
+# generated: 2027-01-01T06:35:03.527Z
+# dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+# stopped: true
+
+dsh web: http://127.0.0.1:62728/?token=<redacted>

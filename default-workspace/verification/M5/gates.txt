@@ -1,0 +1,8 @@
+M5 WP3 门禁验证（2027-01-01）
+
+pnpm run generate:typert → OK（generate-typert: wrote 3 artifact(s)）
+pnpm --filter @matter/item-controller build → OK（generate-typert: wrote 3 artifact(s)；tsc -b 通过）
+pnpm --filter @matter/bot-controller build → OK（generate-typert: wrote 3 artifact(s)；tsc -b 通过）
+pnpm --filter @matter/external-controller build → OK（generate-typert: wrote 3 artifact(s)；tsc -b 通过）
+node default-workspace/verification/M5/run-m5.mjs → OK（43/43 检查通过，退出码 0；隔离宿主 + 独立 fake-external-system.mjs 进程 + 真实 HTTP 回调，场景 A–E、四源 Timeline、actor 审计与 token 脱敏通过）
+pnpm run check-all → OK（exit 0；76 个 gate ✓，46 个 lane skipped，0 失败；含 doc-budgets、doc-quick、hygiene、packages、package-coverage、doc-sync、tests、governance、build、lint、unit、test；临时移开未跟踪 docs/plans/frontend-generation-lab.md 后运行，移回后 sha256 一致：1d60642a5985408585fbc099a2ca645e376859fbff35426da5a98d3eba5c9965）
