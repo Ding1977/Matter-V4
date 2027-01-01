@@ -1,6 +1,6 @@
 {
-  "startedAt": "2027-01-01T21:54:29.292Z",
-  "url": "http://127.0.0.1:55481/?token=<redacted>",
+  "startedAt": "2027-01-01T22:10:53.545Z",
+  "url": "http://127.0.0.1:57458/?token=<redacted>",
   "checks": [
     {
       "name": "header title 14/500/20",
@@ -166,23 +166,23 @@
           "fontSize": "14px",
           "fontWeight": "400",
           "lineHeight": "normal",
-          "padding": "3px 8px",
+          "padding": "0px 8px",
           "minHeight": "30px"
         },
         "caretRect": {
           "x": 379.984375,
           "y": 89,
-          "w": 28,
+          "w": 16,
           "h": 16,
-          "right": 407.984375,
+          "right": 395.984375,
           "bottom": 105
         },
         "statusRect": {
-          "x": 379.984375,
+          "x": 395.984375,
           "y": 116,
           "w": 28,
           "h": 28,
-          "right": 407.984375,
+          "right": 423.984375,
           "bottom": 144
         },
         "plusRect": {
@@ -194,33 +194,63 @@
           "bottom": 109
         },
         "iconRect": {
-          "x": 415.984375,
-          "y": 89,
-          "w": 16,
-          "h": 16,
-          "right": 431.984375,
-          "bottom": 105
+          "x": 395.984375,
+          "y": 83,
+          "w": 28,
+          "h": 28,
+          "right": 423.984375,
+          "bottom": 111
+        },
+        "labelRect": {
+          "x": 431.984375,
+          "y": 87.90625,
+          "w": 39,
+          "h": 18.1875,
+          "right": 470.984375,
+          "bottom": 106.09375
         }
       }
     },
     {
-      "name": "group caret centered on row status glyph",
+      "name": "group chevron slot matches row leading indent slot",
       "ok": true,
       "detail": {
         "caret": {
           "x": 379.984375,
           "y": 89,
-          "w": 28,
+          "w": 16,
           "h": 16,
-          "right": 407.984375,
+          "right": 395.984375,
           "bottom": 105
         },
-        "status": {
+        "indent": {
           "x": 379.984375,
+          "y": 112,
+          "w": 16,
+          "h": 36,
+          "right": 395.984375,
+          "bottom": 148
+        }
+      }
+    },
+    {
+      "name": "group status glyph column matches row status column",
+      "ok": true,
+      "detail": {
+        "groupGlyphSlot": {
+          "x": 395.984375,
+          "y": 83,
+          "w": 28,
+          "h": 28,
+          "right": 423.984375,
+          "bottom": 111
+        },
+        "rowStatus": {
+          "x": 395.984375,
           "y": 116,
           "w": 28,
           "h": 28,
-          "right": 407.984375,
+          "right": 423.984375,
           "bottom": 144
         }
       }
@@ -275,20 +305,28 @@
           "minHeight": "36px"
         },
         "hit": {
-          "x": 415.984375,
+          "x": 431.984375,
           "y": 112,
-          "w": 924.015625,
+          "w": 908.015625,
           "h": 36,
           "right": 1340,
           "bottom": 148
         },
         "statusRect": {
-          "x": 379.984375,
+          "x": 395.984375,
           "y": 116,
           "w": 28,
           "h": 28,
-          "right": 407.984375,
+          "right": 423.984375,
           "bottom": 144
+        },
+        "indentRect": {
+          "x": 379.984375,
+          "y": 112,
+          "w": 16,
+          "h": 36,
+          "right": 395.984375,
+          "bottom": 148
         }
       }
     },
@@ -404,23 +442,31 @@
       }
     },
     {
-      "name": "row status slot aligns with header content left and group caret",
+      "name": "row leading slot aligns with header content left and group chevron",
       "ok": true,
       "detail": {
-        "status": {
+        "indent": {
           "x": 379.984375,
+          "y": 112,
+          "w": 16,
+          "h": 36,
+          "right": 395.984375,
+          "bottom": 148
+        },
+        "status": {
+          "x": 395.984375,
           "y": 116,
           "w": 28,
           "h": 28,
-          "right": 407.984375,
+          "right": 423.984375,
           "bottom": 144
         },
         "caret": {
           "x": 379.984375,
           "y": 89,
-          "w": 28,
+          "w": 16,
           "h": 16,
-          "right": 407.984375,
+          "right": 395.984375,
           "bottom": 105
         },
         "title": {
@@ -434,23 +480,23 @@
       }
     },
     {
-      "name": "group icon aligns with row id start",
+      "name": "group name aligns with row id column",
       "ok": true,
       "detail": {
-        "icon": {
-          "x": 415.984375,
-          "y": 89,
-          "w": 16,
-          "h": 16,
-          "right": 431.984375,
-          "bottom": 105
+        "groupName": {
+          "x": 431.984375,
+          "y": 87.90625,
+          "w": 39,
+          "h": 18.1875,
+          "right": 470.984375,
+          "bottom": 106.09375
         },
         "id": {
-          "x": 415.984375,
+          "x": 431.984375,
           "y": 121,
           "w": 56,
           "h": 18,
-          "right": 471.984375,
+          "right": 487.984375,
           "bottom": 139
         }
       }
@@ -462,6 +508,15 @@
         "createRight": 1340,
         "headerRight": 1340,
         "cellRight": 1340
+      }
+    },
+    {
+      "name": "group plus right edge aligns with row trailing right edge",
+      "ok": true,
+      "detail": {
+        "plusRight": 1340,
+        "cellRight": 1340,
+        "headerRight": 1340
       }
     },
     {
@@ -2093,23 +2148,23 @@
           "fontSize": "14px",
           "fontWeight": "400",
           "lineHeight": "normal",
-          "padding": "3px 8px",
+          "padding": "0px 8px",
           "minHeight": "30px"
         },
         "caretRect": {
           "x": 379.984375,
           "y": 89,
-          "w": 28,
+          "w": 16,
           "h": 16,
-          "right": 407.984375,
+          "right": 395.984375,
           "bottom": 105
         },
         "statusRect": {
-          "x": 379.984375,
+          "x": 395.984375,
           "y": 116,
           "w": 28,
           "h": 28,
-          "right": 407.984375,
+          "right": 423.984375,
           "bottom": 144
         },
         "plusRect": {
@@ -2121,12 +2176,20 @@
           "bottom": 109
         },
         "iconRect": {
-          "x": 415.984375,
-          "y": 89,
-          "w": 16,
-          "h": 16,
-          "right": 431.984375,
-          "bottom": 105
+          "x": 395.984375,
+          "y": 83,
+          "w": 28,
+          "h": 28,
+          "right": 423.984375,
+          "bottom": 111
+        },
+        "labelRect": {
+          "x": 431.984375,
+          "y": 87.90625,
+          "w": 39,
+          "h": 18.1875,
+          "right": 470.984375,
+          "bottom": 106.09375
         }
       },
       "row": {
@@ -2149,28 +2212,36 @@
           "minHeight": "36px"
         },
         "hit": {
-          "x": 415.984375,
+          "x": 431.984375,
           "y": 112,
-          "w": 924.015625,
+          "w": 908.015625,
           "h": 36,
           "right": 1340,
           "bottom": 148
         },
         "statusRect": {
-          "x": 379.984375,
+          "x": 395.984375,
           "y": 116,
           "w": 28,
           "h": 28,
-          "right": 407.984375,
+          "right": 423.984375,
           "bottom": 144
+        },
+        "indentRect": {
+          "x": 379.984375,
+          "y": 112,
+          "w": 16,
+          "h": 36,
+          "right": 395.984375,
+          "bottom": 148
         }
       },
       "rowIdRect": {
-        "x": 415.984375,
+        "x": 431.984375,
         "y": 121,
         "w": 56,
         "h": 18,
-        "right": 471.984375,
+        "right": 487.984375,
         "bottom": 139
       },
       "propWidths": {
@@ -2334,10 +2405,10 @@
   "pageErrors": [],
   "failedRequests": [],
   "externalRequests": [],
-  "finishedAt": "2027-01-01T21:54:59.828Z",
+  "finishedAt": "2027-01-01T22:11:24.276Z",
   "summary": {
-    "total": 58,
-    "passed": 58,
+    "total": 60,
+    "passed": 60,
     "failed": 0
   }
 }

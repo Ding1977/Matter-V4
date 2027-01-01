@@ -2,7 +2,7 @@
 
 验证日期：2027-01-02
 
-一句话结论：列表视图版面与显示 / 筛选面板已按 Linear 重做并修掉状态行图标错位与列表列对齐偏差；无头 Chrome 在隔离 Web 宿主上跑完 58 项断言全部通过（退出码 0），无 console error / pageerror / 失败请求 / 外部请求。
+一句话结论：列表视图版面与显示 / 筛选面板已按 Linear 重做并修掉状态行图标错位与列表列对齐偏差；无头 Chrome 在隔离 Web 宿主上跑完 60 项断言全部通过（退出码 0），无 console error / pageerror / 失败请求 / 外部请求。
 
 ## 环境
 
@@ -20,8 +20,8 @@
 | 标题行 | `Matter` 14px / 500 / 20px，无副标题；右上「+ 新建条目」28px 高，右边缘 1340 与工具栏右边缘对齐；标题行内容宽 960 居中 |
 | 视图条 | 7 个 pill tab 高 26px、圆角 999px，激活底 `--dsw-alias-interactive-bg-active`（实测 `rgba(38,49,72,0.1)`）；右侧 4 个图标按钮均 28×28，同排 y=46，无条目计数 |
 | 列表容器 | 根宽 1052.8px 与 header 同宽居中；列表 body 承载 `container: matter-list`，padding 按外层容器计算，行内容左 380、右 1340，与 header 内容完全对齐 |
-| 分组条 | 整行含「+」高 30px、圆角 6px、底 `rgba(38,49,72,0.06)`（`--dsw-alias-interactive-bg-hover`）；左右各超出 header 内容 8px（371.98–1348）；计数无括号 |
-| 列对齐 | 分组箭头槽 x=379.98 = 行状态按钮 x=379.98（中心均 393.98）；分组图标 x=415.98 = 行编号 x=415.98；右属性列右边缘均 1340 = header 内容右边缘 |
+| 分组条 | 整行含「+」高 30px、圆角 6px、padding 0 8px、底 `rgba(38,49,72,0.06)`（`--dsw-alias-interactive-bg-hover`）；左右各超出 header 内容 8px（371.98–1348）；chevron 槽 16×16 → 状态字形槽 28×28 → 组名 margin-left 8 → 计数 margin-left 6、无括号；「+」24×24 右缘 1340 |
+| 列对齐（分组头与行共用列网格） | chevron 槽与行首 16px 空槽同为 x=379.98；分组状态字形槽与行状态按钮同为 x=395.98（宽 28，中心均 409.98）；组名与行编号同为 x=431.98；分组「+」右缘、行最右日期列右缘、header 内容右缘均 1340 |
 | 行 | 高 36px（紧凑 30px）、圆角 6px、padding 0 8px；状态按钮 28×28 内含 14px `StatusGlyph`；编号 56px；标题 14/500 单行省略 |
 | 右属性列 | 固定列宽并右对齐：负责人 56px、排期 96px、进度 32px、更新时间 36px、创建时间 36px；`tabular-nums`；时间列只显示 `MM-DD`，`title`/`aria-label` 为「更新于 / 创建于 MM-DD」；缺值保留空列宽 |
 | 显示面板 | List / Board tabs（List 激活、Board 占位禁用）；分组 / 排序 / 显示空分组 / List options / 紧凑模式 / Display properties；属性 chips 两列网格、高 26px、圆角 6px |
@@ -58,7 +58,7 @@
 | 文件 | 内容 |
 |---|---|
 | `README.md` | 本文件 |
-| `verify.mjs` | 无头 Chrome 验收脚本（58 项断言、截图与实测记录） |
+| `verify.mjs` | 无头 Chrome 验收脚本（60 项断言、截图与实测记录） |
 | `report.json` | 断言结果、几何 / 筛选 ghost 控件实测、深色与 390px 记录 |
 | `gates.txt` | `pnpm run check-all` 完整输出（退出码 0） |
 | `screenshots/` | 明暗主题、筛选面板、状态菜单、紧凑与 390px 截图 |

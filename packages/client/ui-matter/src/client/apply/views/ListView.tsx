@@ -503,6 +503,7 @@ export function ListView({
             onOpenItem(row.id)
           }}
         >
+          <span className={css.rowIndent} data-row-indent="" aria-hidden="true" />
           {onUpdateStatus === undefined
             ? (
               <span className={css.statusSlot} data-status-slot={row.id}>
@@ -666,7 +667,7 @@ export function ListView({
                       {statusGroupKey === undefined
                         ? null
                         : <span className={css.groupIcon} data-group-icon="" aria-hidden="true"><StatusGlyph status={statusGroupKey} /></span>}
-                      <span className={css.groupLabel}>{label}</span>
+                      <span className={css.groupLabel} data-group-label="">{label}</span>
                       <span className={css.groupCount} data-group-count="">{String(group.rows.length)}</span>
                     </button>
                     {statusGroupKey !== undefined && onCreateInGroup !== undefined
