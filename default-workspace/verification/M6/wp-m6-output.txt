@@ -1,0 +1,780 @@
+# M6 WP6 isolated host plugin mount/unmount comparison
+dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+node: v24.13.1
+profile: m6
+
+PASS [phase0-baseline] baselineProfileHasNoPlugins :: {"dependencies":[],"bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"],"nodeModulesMatter":["bot-controller","external-controller","item-controller"]}
+
+## Phase 0: baseline kernel scenario A
+PASS [phase0-baseline] hostBootAndCookie :: {"startupMs":1376,"connectStatus":302,"setCookieCount":1}
+PASS [phase0-baseline] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase0-baseline] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase0-baseline] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase0-baseline] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase0-baseline] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase0-baseline] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase0-baseline] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase0-baseline] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase0-baseline] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase0-baseline] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase0-baseline] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase0-baseline] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase0-baseline] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase0-baseline] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase0-baseline] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase0-baseline] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase0-baseline] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase0-baseline] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase0-baseline] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase0-baseline] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase0-baseline] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase0-baseline] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase0-baseline] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase0-baseline] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase0-baseline] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase0-baseline] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase0-baseline] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase0-baseline] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase0-baseline] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase0-baseline] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase0-baseline] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase0-baseline] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase0-baseline] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase0-baseline] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase0-baseline] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase0-baseline] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase0-baseline] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase0-baseline] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase0-baseline] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase0-baseline] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase0-baseline] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase0-baseline] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase0-baseline] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase0-baseline] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase0-baseline] botGetMissingReturnsNull :: {"value":null}
+PASS [phase0-baseline] botNoRunsDispatched :: {"runs":[]}
+PASS [phase0-baseline] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase0-baseline] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase0-baseline] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase0-baseline] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890379894,"lastReceiptSeq":0,"evidence":[],"createdAt":1798803979894,"updatedAt":1798803979894},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase0-baseline] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase0-baseline] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase0-baseline] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase0-baseline] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase0-baseline] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase0-baseline] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase0-baseline] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase0-baseline] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase0-baseline] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase0-baseline] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase0-baseline] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase0-baseline] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase0-baseline] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase0-baseline] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase0-baseline] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase0-baseline] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase0-baseline] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase0-baseline] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase0-baseline] baselineFingerprintCaptured :: {"itemCount":5,"itemEvents":17,"botEvents":1,"externalEvents":2,"errorProbes":30,"surfaceMethods":27}
+PASS [phase0-baseline] noErrorLogs :: {"phase":"phase0-baseline","errorLines":[]}
+PASS [phase0-baseline] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 1: official dsh plugin add --offline for five plugins
+integration fixture listening: http://127.0.0.1:<port>/issue
+PASS [phase1-all-mounted] add_@matter/plugin-team_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team"]}
+PASS [phase1-all-mounted] add_@matter/plugin-access_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-access"]}
+PASS [phase1-all-mounted] add_@matter/plugin-comments_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments"]}
+PASS [phase1-all-mounted] add_@matter/plugin-notifications_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments","@matter/plugin-notifications"]}
+PASS [phase1-all-mounted] add_@matter/plugin-integration_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments","@matter/plugin-notifications","@matter/plugin-integration"]}
+PASS [phase1-all-mounted] dumpConfigShowsFivePluginRows :: {"status":0,"stderr":"","rows":["matter-plugin-team","matter-plugin-access","matter-plugin-comments","matter-plugin-notifications","matter-plugin-integration"]}
+PASS [phase1-all-mounted] integrationConfigOverrideVisibleInDumpConfig :: {"integrationRow":"- id: matter-plugin-integration\n  name: '@matter/plugin-integration/host'\n  config:\n    exampleEndpoint: http://127.0.0.1:<port>/issue"}
+PASS [phase1-all-mounted] profileBundlesOrderAndLinks :: {"bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments","@matter/plugin-notifications","@matter/plugin-integration"],"dependencies":["@matter/plugin-access","@matter/plugin-comments","@matter/plugin-integration","@matter/plugin-notifications","@matter/plugin-team"]}
+
+## Phase 1: full mount — kernel scenario A + plugin scenarios B–G
+PASS [phase1-all-mounted] hostBootAndCookie :: {"startupMs":1645,"connectStatus":302,"setCookieCount":1}
+PASS [phase1-all-mounted] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase1-all-mounted] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase1-all-mounted] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase1-all-mounted] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase1-all-mounted] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase1-all-mounted] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase1-all-mounted] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase1-all-mounted] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase1-all-mounted] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase1-all-mounted] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase1-all-mounted] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase1-all-mounted] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase1-all-mounted] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase1-all-mounted] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase1-all-mounted] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase1-all-mounted] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase1-all-mounted] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase1-all-mounted] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase1-all-mounted] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase1-all-mounted] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase1-all-mounted] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase1-all-mounted] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase1-all-mounted] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase1-all-mounted] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase1-all-mounted] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase1-all-mounted] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase1-all-mounted] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase1-all-mounted] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase1-all-mounted] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase1-all-mounted] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase1-all-mounted] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase1-all-mounted] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase1-all-mounted] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase1-all-mounted] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase1-all-mounted] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase1-all-mounted] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase1-all-mounted] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase1-all-mounted] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase1-all-mounted] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase1-all-mounted] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase1-all-mounted] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase1-all-mounted] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase1-all-mounted] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase1-all-mounted] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase1-all-mounted] botGetMissingReturnsNull :: {"value":null}
+PASS [phase1-all-mounted] botNoRunsDispatched :: {"runs":[]}
+PASS [phase1-all-mounted] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase1-all-mounted] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase1-all-mounted] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase1-all-mounted] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890383311,"lastReceiptSeq":0,"evidence":[],"createdAt":1798803983312,"updatedAt":1798803983312},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase1-all-mounted] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase1-all-mounted] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase1-all-mounted] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase1-all-mounted] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase1-all-mounted] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase1-all-mounted] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase1-all-mounted] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase1-all-mounted] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase1-all-mounted] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase1-all-mounted] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase1-all-mounted] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase1-all-mounted] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase1-all-mounted] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase1-all-mounted] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase1-all-mounted] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase1-all-mounted] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase1-all-mounted] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase1-all-mounted] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase1-all-mounted] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+
+## Scenario B: teams
+PASS [phase1-all-mounted] teamCreateGetList :: {"id":"TEAM-1","owner":"user:owner","members":[]}
+PASS [phase1-all-mounted] teamMemberAddRemoveIdempotent :: {"addedMembers":["user:alice"],"removedMembers":[]}
+PASS [phase1-all-mounted] teamErrorsMap :: {"conflict":"team/conflict","notFound":"team/not-found","invalid":"team/invalid"}
+
+## Scenario C: member access
+PASS [phase1-all-mounted] memberCreateReturnsTokenOnce :: {"memberId":"MEM-1","tokenLength":47,"tokenPrefixValid":true,"tokenPatternValid":true,"tokenReturnedOnce":true}
+PASS [phase1-all-mounted] memberDirectoryNeverLeaksToken :: {"count":1,"keys":["id","name","createdAt"]}
+PASS [phase1-all-mounted] memberWhoamiMapsToUserActor :: {"actor":"user:MEM-1","kind":"member","id":"MEM-1"}
+PASS [phase1-all-mounted] memberKernelReadsAllowed :: {"listItems":5,"get":"ITM-1","events":2,"capabilities":12}
+PASS [phase1-all-mounted] memberTeamReadAllowed :: {"ok":true,"error":null}
+PASS [phase1-all-mounted] memberKernelWriteAndBotDenied :: {"update":{"code":"remote-access/denied","action":"matterItems/update"},"createBot":{"code":"remote-access/denied","action":"matterBots/createBot"}}
+PASS [phase1-all-mounted] memberAdminAndPluginWriteDenied :: {"accessAdmin":"remote-access/denied","notifications":"remote-access/denied","integrations":"remote-access/denied"}
+PASS [phase1-all-mounted] memberSseAndNonMatterNamespaceRejected :: {"sse":401,"sessionList":401}
+
+## Scenario D: comments
+PASS [phase1-all-mounted] commentOwnerActorDerived :: {"id":"CMT-1","author":"user:owner","body":"Owner comment"}
+PASS [phase1-all-mounted] commentMemberActorDerived :: {"id":"CMT-2","author":"user:MEM-1","body":"Member comment"}
+PASS [phase1-all-mounted] commentThirdRecordCreated :: {"id":"CMT-3","author":"user:owner"}
+PASS [phase1-all-mounted] commentListPaginatesWithActors :: {"page1":[{"id":"CMT-1","author":"user:owner"},{"id":"CMT-2","author":"user:MEM-1"}],"page2":[{"id":"CMT-3","author":"user:owner"}]}
+PASS [phase1-all-mounted] commentEventsPaginateWithSeqAndActors :: {"page1":{"seqs":[1,2],"actors":["user:owner","user:MEM-1"],"next":2},"page2":{"seqs":[3],"actors":["user:owner"]}}
+PASS [phase1-all-mounted] commentErrorsMap :: {"missing":"comment/item-not-found","invalid":"comment/invalid"}
+PASS [phase1-all-mounted] commentDoesNotWriteKernelEvents :: {"eventsBefore":7,"eventsAfter":7,"itemsBefore":5,"itemsAfter":5}
+
+## Scenario E: notifications
+PASS [phase1-all-mounted] notificationOpenDecisionDeliveredOnce :: {"decisionId":"ITM-6","notifications":[{"id":"NTF-1","decisionItemId":"ITM-6","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798803983423}]}
+PASS [phase1-all-mounted] notificationDeduplicatedAcrossPollsAndUpdates :: {"afterWait":1,"afterUpdate":1}
+PASS [phase1-all-mounted] notificationAnsweredDoesNotDeliverAgain :: {"beforeAnswer":1,"afterAnswer":1}
+PASS [phase1-all-mounted] notificationAnsweredDecisionNeverDelivered :: {"decisionId":"ITM-8","notifications":0}
+PASS [phase1-all-mounted] notificationAckIdempotentAndPagination :: {"ackAt":1798803985626,"ackMissing":"notification/not-found","page1":["NTF-1"],"page2":["NTF-2"]}
+
+## Scenario F: integration example
+PASS [phase1-all-mounted] integrationLinkCreated :: {"id":"LNK-1","provider":"example","externalId":"M6-1"}
+PASS [phase1-all-mounted] integrationSyncUpdatesStateSummaryAndTimestamp :: {"state":"in-progress","summary":"Fake status for example/M6-1","lastSyncedAtPresent":true}
+PASS [phase1-all-mounted] integrationFailedSyncMapsProviderFailed :: {"fail-500-1":{"linkId":"LNK-2","ok":false,"code":"integration/provider-failed","reason":"unexpected-status"},"fail-json-1":{"linkId":"LNK-3","ok":false,"code":"integration/provider-failed","reason":"invalid-json"},"fail-state-1":{"linkId":"LNK-4","ok":false,"code":"integration/provider-failed","reason":"state-too-long"}}
+PASS [phase1-all-mounted] integrationListLinks :: {"ids":["LNK-1","LNK-2","LNK-3","LNK-4"],"states":["in-progress",null,null,null]}
+PASS [phase1-all-mounted] integrationUnlinkRemovesLink :: {"unlinkedState":"in-progress","remainingIds":["LNK-2","LNK-3","LNK-4"],"syncAfterUnlink":"integration/link-not-found"}
+PASS [phase1-all-mounted] integrationErrorsMap :: {"missingItem":"integration/item-not-found","unknownProvider":"integration/provider-not-found","duplicate":"integration/invalid"}
+PASS [phase1-all-mounted] integrationFixtureSawOnlyLoopbackGets :: {"count":4,"methods":["GET"],"externalIds":["M6-1","fail-500-1","fail-json-1","fail-state-1"]}
+
+## Scenario G: M5 callback compatibility
+PASS [phase1-all-mounted] m5ExecutorCreatedWhilePluginsMounted :: {"id":"EXT-2","owner":"user:owner"}
+PASS [phase1-all-mounted] m5ItemCreatedWhilePluginsMounted :: {"id":"ITM-9"}
+PASS [phase1-all-mounted] m5DispatchReturnsTask :: {"taskId":"TASK-2","status":"dispatched"}
+PASS [phase1-all-mounted] m5CallbackAnonymousRouteStillCompletesTask :: {"callbackStatus":200,"taskStatus":"completed","itemStatus":"done","statusActors":[{"status":"in_progress","actor":"user:owner"},{"status":"done","actor":"external:EXT-2"}]}
+PASS [phase1-all-mounted] m5CallbackRejectsMemberToken :: {"status":401,"code":"external/unauthorized","reason":"invalid-token"}
+PASS [phase1-all-mounted] m5ReceiptTokenRejectedByRpc :: {"items":401,"access":401}
+PASS [phase1-all-mounted] m5ResolveCallerAndSseUnchanged :: {"ownerWhoami":{"actor":"user:owner","kind":"owner"},"memberWhoami":{"actor":"user:MEM-1","kind":"member","id":"MEM-1"},"ownerSseStatus":200,"ownerSseType":"text/event-stream; charset=utf-8"}
+PASS [phase1-all-mounted] memberRevocationIsImmediate401 :: {"memberId":"MEM-1","whoamiStatus":401,"listStatus":401}
+PASS [phase1-all-mounted] noErrorLogs :: {"phase":"phase1-all-mounted","errorLines":[]}
+PASS [phase1-all-mounted] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 1 mount scan: notification watcher scans an existing open decision
+PASS [phase1-scan] seedBundleAddedBeforeNotifications :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter-verification/seed-open-decision"]}
+PASS [phase1-scan] add_@matter/plugin-team_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter-verification/seed-open-decision","@matter/plugin-team"]}
+PASS [phase1-scan] add_@matter/plugin-access_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter-verification/seed-open-decision","@matter/plugin-team","@matter/plugin-access"]}
+PASS [phase1-scan] add_@matter/plugin-comments_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter-verification/seed-open-decision","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments"]}
+PASS [phase1-scan] add_@matter/plugin-notifications_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter-verification/seed-open-decision","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments","@matter/plugin-notifications"]}
+PASS [phase1-scan] add_@matter/plugin-integration_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter-verification/seed-open-decision","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments","@matter/plugin-notifications","@matter/plugin-integration"]}
+PASS [phase1-scan] dumpConfigShowsSeedAndPluginRows :: {"rows":["matter-verification-seed-open-decision","matter-plugin-team","matter-plugin-access","matter-plugin-comments","matter-plugin-notifications","matter-plugin-integration"]}
+PASS [phase1-scan] hostBootAndCookie :: {"startupMs":1074,"connectStatus":302,"setCookieCount":1}
+PASS [phase1-scan] mountScanSeededOpenDecisionNotifiedOnce :: {"seededItem":{"id":"ITM-1","state":"open"},"notifications":[{"id":"NTF-1","decisionItemId":"ITM-1","kind":"decision-open","channel":"memory","status":"delivered","createdAt":1798803988387}]}
+PASS [phase1-scan] scanNewOpenDecisionAlsoDeliveredWithoutDuplicates :: {"seededAfterWait":1,"newDecisionId":"ITM-2","newRecords":["NTF-2"],"newAfterWait":1}
+PASS [phase1-scan] noErrorLogs :: {"phase":"phase1-scan","errorLines":[]}
+PASS [phase1-scan] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 2 step 1: remove @matter/plugin-notifications
+PASS [phase2-step-1-remove-notifications] remove_@matter/plugin-notifications_ClearsProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-access","@matter/plugin-comments","@matter/plugin-integration"]}
+PASS [phase2-step-1-remove-notifications] dumpConfigRemovedRowAbsent :: {"removedRow":"matter-plugin-notifications","presentRows":["matter-plugin-team","matter-plugin-access","matter-plugin-comments","matter-plugin-integration"]}
+PASS [phase2-step-1-remove-notifications] hostBootAndCookie :: {"startupMs":1017,"connectStatus":302,"setCookieCount":1}
+PASS [phase2-step-1-remove-notifications] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase2-step-1-remove-notifications] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase2-step-1-remove-notifications] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase2-step-1-remove-notifications] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase2-step-1-remove-notifications] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase2-step-1-remove-notifications] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase2-step-1-remove-notifications] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase2-step-1-remove-notifications] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase2-step-1-remove-notifications] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase2-step-1-remove-notifications] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase2-step-1-remove-notifications] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase2-step-1-remove-notifications] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase2-step-1-remove-notifications] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-1-remove-notifications] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-1-remove-notifications] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase2-step-1-remove-notifications] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-1-remove-notifications] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase2-step-1-remove-notifications] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase2-step-1-remove-notifications] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase2-step-1-remove-notifications] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase2-step-1-remove-notifications] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase2-step-1-remove-notifications] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] botGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-1-remove-notifications] botNoRunsDispatched :: {"runs":[]}
+PASS [phase2-step-1-remove-notifications] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase2-step-1-remove-notifications] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase2-step-1-remove-notifications] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase2-step-1-remove-notifications] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890391565,"lastReceiptSeq":0,"evidence":[],"createdAt":1798803991566,"updatedAt":1798803991566},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase2-step-1-remove-notifications] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase2-step-1-remove-notifications] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase2-step-1-remove-notifications] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase2-step-1-remove-notifications] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase2-step-1-remove-notifications] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase2-step-1-remove-notifications] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase2-step-1-remove-notifications] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-1-remove-notifications] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-1-remove-notifications] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase2-step-1-remove-notifications] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase2-step-1-remove-notifications] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase2-step-1-remove-notifications] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase2-step-1-remove-notifications] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase2-step-1-remove-notifications] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase2-step-1-remove-notifications] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase2-step-1-remove-notifications] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase2-step-1-remove-notifications] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase2-step-1-remove-notifications] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+PASS [phase2-step-1-remove-notifications] removedNamespaceUnavailable :: {"httpStatus":404,"error":{"parseError":"not found"}}
+PASS [phase2-step-1-remove-notifications] otherNamespacesStillWork :: {"access":true,"team":true,"comments":true,"integration":true}
+PASS [phase2-step-1-remove-notifications] memberTokenCapturedForAccessRemoval :: {"memberId":"MEM-1","tokenLength":47}
+PASS [phase2-step-1-remove-notifications] noErrorLogs :: {"phase":"phase2-step-1-remove-notifications","errorLines":[]}
+PASS [phase2-step-1-remove-notifications] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 2 step 2: remove @matter/plugin-comments
+PASS [phase2-step-2-remove-comments] remove_@matter/plugin-comments_ClearsProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-access","@matter/plugin-integration"]}
+PASS [phase2-step-2-remove-comments] dumpConfigRemovedRowAbsent :: {"removedRow":"matter-plugin-comments","presentRows":["matter-plugin-team","matter-plugin-access","matter-plugin-integration"]}
+PASS [phase2-step-2-remove-comments] hostBootAndCookie :: {"startupMs":1021,"connectStatus":302,"setCookieCount":1}
+PASS [phase2-step-2-remove-comments] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase2-step-2-remove-comments] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase2-step-2-remove-comments] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase2-step-2-remove-comments] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase2-step-2-remove-comments] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase2-step-2-remove-comments] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase2-step-2-remove-comments] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase2-step-2-remove-comments] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase2-step-2-remove-comments] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase2-step-2-remove-comments] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase2-step-2-remove-comments] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase2-step-2-remove-comments] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase2-step-2-remove-comments] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-2-remove-comments] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase2-step-2-remove-comments] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase2-step-2-remove-comments] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-2-remove-comments] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase2-step-2-remove-comments] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-2-remove-comments] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-2-remove-comments] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-2-remove-comments] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-2-remove-comments] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase2-step-2-remove-comments] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-2-remove-comments] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase2-step-2-remove-comments] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase2-step-2-remove-comments] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase2-step-2-remove-comments] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase2-step-2-remove-comments] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase2-step-2-remove-comments] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase2-step-2-remove-comments] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase2-step-2-remove-comments] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase2-step-2-remove-comments] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase2-step-2-remove-comments] botGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-2-remove-comments] botNoRunsDispatched :: {"runs":[]}
+PASS [phase2-step-2-remove-comments] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase2-step-2-remove-comments] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase2-step-2-remove-comments] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase2-step-2-remove-comments] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890393313,"lastReceiptSeq":0,"evidence":[],"createdAt":1798803993313,"updatedAt":1798803993313},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase2-step-2-remove-comments] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase2-step-2-remove-comments] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase2-step-2-remove-comments] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase2-step-2-remove-comments] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase2-step-2-remove-comments] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase2-step-2-remove-comments] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-2-remove-comments] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase2-step-2-remove-comments] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-2-remove-comments] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-2-remove-comments] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase2-step-2-remove-comments] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase2-step-2-remove-comments] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase2-step-2-remove-comments] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase2-step-2-remove-comments] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase2-step-2-remove-comments] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase2-step-2-remove-comments] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase2-step-2-remove-comments] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase2-step-2-remove-comments] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase2-step-2-remove-comments] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+PASS [phase2-step-2-remove-comments] removedNamespaceUnavailable :: {"httpStatus":404,"error":{"parseError":"not found"}}
+PASS [phase2-step-2-remove-comments] otherNamespacesStillWork :: {"access":true,"team":true,"integration":true}
+PASS [phase2-step-2-remove-comments] noErrorLogs :: {"phase":"phase2-step-2-remove-comments","errorLines":[]}
+PASS [phase2-step-2-remove-comments] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 2 step 3: remove @matter/plugin-access
+PASS [phase2-step-3-remove-access] remove_@matter/plugin-access_ClearsProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team","@matter/plugin-integration"]}
+PASS [phase2-step-3-remove-access] dumpConfigRemovedRowAbsent :: {"removedRow":"matter-plugin-access","presentRows":["matter-plugin-team","matter-plugin-integration"]}
+PASS [phase2-step-3-remove-access] hostBootAndCookie :: {"startupMs":1330,"connectStatus":302,"setCookieCount":1}
+PASS [phase2-step-3-remove-access] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase2-step-3-remove-access] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase2-step-3-remove-access] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase2-step-3-remove-access] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase2-step-3-remove-access] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase2-step-3-remove-access] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase2-step-3-remove-access] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase2-step-3-remove-access] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase2-step-3-remove-access] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase2-step-3-remove-access] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase2-step-3-remove-access] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase2-step-3-remove-access] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase2-step-3-remove-access] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-3-remove-access] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase2-step-3-remove-access] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase2-step-3-remove-access] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-3-remove-access] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase2-step-3-remove-access] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-3-remove-access] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-3-remove-access] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-3-remove-access] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-3-remove-access] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase2-step-3-remove-access] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-3-remove-access] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase2-step-3-remove-access] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase2-step-3-remove-access] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase2-step-3-remove-access] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase2-step-3-remove-access] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase2-step-3-remove-access] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase2-step-3-remove-access] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase2-step-3-remove-access] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase2-step-3-remove-access] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase2-step-3-remove-access] botGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-3-remove-access] botNoRunsDispatched :: {"runs":[]}
+PASS [phase2-step-3-remove-access] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase2-step-3-remove-access] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase2-step-3-remove-access] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase2-step-3-remove-access] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890395419,"lastReceiptSeq":0,"evidence":[],"createdAt":1798803995419,"updatedAt":1798803995419},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase2-step-3-remove-access] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase2-step-3-remove-access] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase2-step-3-remove-access] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase2-step-3-remove-access] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase2-step-3-remove-access] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase2-step-3-remove-access] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-3-remove-access] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase2-step-3-remove-access] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-3-remove-access] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-3-remove-access] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase2-step-3-remove-access] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase2-step-3-remove-access] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase2-step-3-remove-access] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase2-step-3-remove-access] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase2-step-3-remove-access] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase2-step-3-remove-access] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase2-step-3-remove-access] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase2-step-3-remove-access] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase2-step-3-remove-access] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+PASS [phase2-step-3-remove-access] removedNamespaceUnavailable :: {"httpStatus":404,"error":{"parseError":"not found"}}
+PASS [phase2-step-3-remove-access] otherNamespacesStillWork :: {"team":true,"integration":true}
+PASS [phase2-step-3-remove-access] memberRequest401AfterAccessRemoved :: {"status":401,"tokenPresent":true}
+PASS [phase2-step-3-remove-access] noErrorLogs :: {"phase":"phase2-step-3-remove-access","errorLines":[]}
+PASS [phase2-step-3-remove-access] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 2 step 4: remove @matter/plugin-team
+PASS [phase2-step-4-remove-team] remove_@matter/plugin-team_ClearsProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-integration"]}
+PASS [phase2-step-4-remove-team] dumpConfigRemovedRowAbsent :: {"removedRow":"matter-plugin-team","presentRows":["matter-plugin-integration"]}
+PASS [phase2-step-4-remove-team] hostBootAndCookie :: {"startupMs":1176,"connectStatus":302,"setCookieCount":1}
+PASS [phase2-step-4-remove-team] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase2-step-4-remove-team] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase2-step-4-remove-team] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase2-step-4-remove-team] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase2-step-4-remove-team] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase2-step-4-remove-team] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase2-step-4-remove-team] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase2-step-4-remove-team] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase2-step-4-remove-team] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase2-step-4-remove-team] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase2-step-4-remove-team] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase2-step-4-remove-team] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase2-step-4-remove-team] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-4-remove-team] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase2-step-4-remove-team] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase2-step-4-remove-team] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-4-remove-team] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase2-step-4-remove-team] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-4-remove-team] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-4-remove-team] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-4-remove-team] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-4-remove-team] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase2-step-4-remove-team] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-4-remove-team] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase2-step-4-remove-team] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase2-step-4-remove-team] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase2-step-4-remove-team] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase2-step-4-remove-team] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase2-step-4-remove-team] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase2-step-4-remove-team] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase2-step-4-remove-team] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase2-step-4-remove-team] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase2-step-4-remove-team] botGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-4-remove-team] botNoRunsDispatched :: {"runs":[]}
+PASS [phase2-step-4-remove-team] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase2-step-4-remove-team] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase2-step-4-remove-team] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase2-step-4-remove-team] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890397349,"lastReceiptSeq":0,"evidence":[],"createdAt":1798803997350,"updatedAt":1798803997350},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase2-step-4-remove-team] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase2-step-4-remove-team] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase2-step-4-remove-team] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase2-step-4-remove-team] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase2-step-4-remove-team] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase2-step-4-remove-team] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-4-remove-team] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase2-step-4-remove-team] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-4-remove-team] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-4-remove-team] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase2-step-4-remove-team] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase2-step-4-remove-team] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase2-step-4-remove-team] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase2-step-4-remove-team] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase2-step-4-remove-team] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase2-step-4-remove-team] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase2-step-4-remove-team] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase2-step-4-remove-team] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase2-step-4-remove-team] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+PASS [phase2-step-4-remove-team] removedNamespaceUnavailable :: {"httpStatus":404,"error":{"parseError":"not found"}}
+PASS [phase2-step-4-remove-team] otherNamespacesStillWork :: {"integration":true}
+PASS [phase2-step-4-remove-team] noErrorLogs :: {"phase":"phase2-step-4-remove-team","errorLines":[]}
+PASS [phase2-step-4-remove-team] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 2 step 5: remove @matter/plugin-integration
+PASS [phase2-step-5-remove-integration] remove_@matter/plugin-integration_ClearsProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"]}
+PASS [phase2-step-5-remove-integration] dumpConfigRemovedRowAbsent :: {"removedRow":"matter-plugin-integration","presentRows":[]}
+PASS [phase2-step-5-remove-integration] hostBootAndCookie :: {"startupMs":1019,"connectStatus":302,"setCookieCount":1}
+PASS [phase2-step-5-remove-integration] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase2-step-5-remove-integration] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase2-step-5-remove-integration] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase2-step-5-remove-integration] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase2-step-5-remove-integration] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase2-step-5-remove-integration] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase2-step-5-remove-integration] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase2-step-5-remove-integration] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase2-step-5-remove-integration] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase2-step-5-remove-integration] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase2-step-5-remove-integration] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase2-step-5-remove-integration] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase2-step-5-remove-integration] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-5-remove-integration] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase2-step-5-remove-integration] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase2-step-5-remove-integration] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-5-remove-integration] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase2-step-5-remove-integration] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase2-step-5-remove-integration] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase2-step-5-remove-integration] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-5-remove-integration] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase2-step-5-remove-integration] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase2-step-5-remove-integration] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase2-step-5-remove-integration] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase2-step-5-remove-integration] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase2-step-5-remove-integration] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase2-step-5-remove-integration] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase2-step-5-remove-integration] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase2-step-5-remove-integration] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase2-step-5-remove-integration] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase2-step-5-remove-integration] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase2-step-5-remove-integration] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase2-step-5-remove-integration] botGetMissingReturnsNull :: {"value":null}
+PASS [phase2-step-5-remove-integration] botNoRunsDispatched :: {"runs":[]}
+PASS [phase2-step-5-remove-integration] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase2-step-5-remove-integration] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase2-step-5-remove-integration] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase2-step-5-remove-integration] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890399090,"lastReceiptSeq":0,"evidence":[],"createdAt":1798803999090,"updatedAt":1798803999090},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase2-step-5-remove-integration] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase2-step-5-remove-integration] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase2-step-5-remove-integration] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase2-step-5-remove-integration] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase2-step-5-remove-integration] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase2-step-5-remove-integration] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase2-step-5-remove-integration] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase2-step-5-remove-integration] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-5-remove-integration] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase2-step-5-remove-integration] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase2-step-5-remove-integration] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase2-step-5-remove-integration] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase2-step-5-remove-integration] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase2-step-5-remove-integration] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase2-step-5-remove-integration] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase2-step-5-remove-integration] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase2-step-5-remove-integration] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase2-step-5-remove-integration] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase2-step-5-remove-integration] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+PASS [phase2-step-5-remove-integration] removedNamespaceUnavailable :: {"httpStatus":404,"error":{"parseError":"not found"}}
+PASS [phase2-step-5-remove-integration] allPluginNamespacesUnavailable :: {"notifications":false,"comments":false,"access":false,"team":false}
+PASS [phase2-step-5-remove-integration] noErrorLogs :: {"phase":"phase2-step-5-remove-integration","errorLines":[]}
+PASS [phase2-step-5-remove-integration] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Phase 3: all plugins removed — profile and kernel equal baseline
+PASS [phase3-all-removed] profileEquivalentToBaseline :: {"dependencies":[],"bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app"],"nodeModulesMatter":["bot-controller","external-controller","item-controller"],"patchEqual":true}
+PASS [phase3-all-removed] dumpConfigEquivalentToBaseline :: {"normalizedEqual":true,"rowsPresent":[]}
+PASS [phase3-all-removed] hostBootAndCookie :: {"startupMs":1019,"connectStatus":302,"setCookieCount":1}
+PASS [phase3-all-removed] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [phase3-all-removed] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [phase3-all-removed] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [phase3-all-removed] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [phase3-all-removed] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [phase3-all-removed] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [phase3-all-removed] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [phase3-all-removed] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [phase3-all-removed] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [phase3-all-removed] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [phase3-all-removed] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [phase3-all-removed] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [phase3-all-removed] itemGetMissingReturnsNull :: {"value":null}
+PASS [phase3-all-removed] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase3-all-removed] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [phase3-all-removed] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [phase3-all-removed] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [phase3-all-removed] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [phase3-all-removed] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase3-all-removed] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [phase3-all-removed] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase3-all-removed] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [phase3-all-removed] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [phase3-all-removed] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [phase3-all-removed] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase3-all-removed] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [phase3-all-removed] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [phase3-all-removed] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase3-all-removed] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [phase3-all-removed] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [phase3-all-removed] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [phase3-all-removed] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase3-all-removed] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [phase3-all-removed] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [phase3-all-removed] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [phase3-all-removed] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [phase3-all-removed] botGetAndList :: {"ids":["BOT-1"]}
+PASS [phase3-all-removed] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [phase3-all-removed] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [phase3-all-removed] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [phase3-all-removed] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [phase3-all-removed] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [phase3-all-removed] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [phase3-all-removed] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [phase3-all-removed] botGetMissingReturnsNull :: {"value":null}
+PASS [phase3-all-removed] botNoRunsDispatched :: {"runs":[]}
+PASS [phase3-all-removed] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [phase3-all-removed] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [phase3-all-removed] externalItemCreated :: {"id":"ITM-5"}
+PASS [phase3-all-removed] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890400530,"lastReceiptSeq":0,"evidence":[],"createdAt":1798804000531,"updatedAt":1798804000531},"tokenLength":43,"tokenShapeValid":true}
+PASS [phase3-all-removed] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [phase3-all-removed] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [phase3-all-removed] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [phase3-all-removed] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [phase3-all-removed] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [phase3-all-removed] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [phase3-all-removed] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [phase3-all-removed] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase3-all-removed] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [phase3-all-removed] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [phase3-all-removed] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [phase3-all-removed] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [phase3-all-removed] externalTaskList :: {"ids":["TASK-1"]}
+PASS [phase3-all-removed] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [phase3-all-removed] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [phase3-all-removed] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [phase3-all-removed] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [phase3-all-removed] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [phase3-all-removed] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+PASS [phase3-all-removed] allPluginNamespacesUnavailable :: {"statuses":{"teams":{"ok":false,"httpStatus":404},"access":{"ok":false,"httpStatus":404},"comments":{"ok":false,"httpStatus":404},"notifications":{"ok":false,"httpStatus":404},"integrations":{"ok":false,"httpStatus":404}}}
+PASS [phase3-all-removed] noErrorLogs :: {"phase":"phase3-all-removed","errorLines":[]}
+PASS [phase3-all-removed] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+
+## Disabled patch: real add + disabled: true does not activate the plugin
+PASS [disabled] add_@matter/plugin-team_RegistersProfile :: {"status":0,"stderrTail":"","bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","@matter/plugin-team"]}
+PASS [disabled] disabledPatchVisibleInDumpConfig :: {"status":0,"row":"- id: matter-plugin-team\n  name: '@matter/plugin-team/host'\n  config: {}\n  disabled: true"}
+PASS [disabled] hostBootAndCookie :: {"startupMs":1017,"connectStatus":302,"setCookieCount":1}
+PASS [disabled] disabledPluginDoesNotActivate :: {"httpStatus":404,"error":{"parseError":"not found"}}
+PASS [disabled] capabilities12AndOrder :: {"count":12,"ids":["children","cycle","phase","milestone","acceptance","progress","decision","document","dependency","geo","schedule","assignment"]}
+PASS [disabled] itemCreate :: {"id":"ITM-1","status":"open","rev":1}
+PASS [disabled] itemCreateChild :: {"id":"ITM-2","parentId":"ITM-1"}
+PASS [disabled] itemAttachCapabilities :: {"capabilities":["children","progress"]}
+PASS [disabled] itemAttachFieldsValidated :: {"geo":{"lat":31.23,"lng":121.47,"label":"M6 Shanghai"}}
+PASS [disabled] itemUpdateStatusLifecycle :: {"statuses":["in_progress","done"],"revs":[2,3]}
+PASS [disabled] itemDeriveProgress :: {"done":1,"total":1,"ratio":1}
+PASS [disabled] itemSetFieldsMergesValues :: {"lat":31.23,"lng":121.47,"label":"M6 Pudong"}
+PASS [disabled] itemDetachCapability :: {"capabilities":["children","progress","geo"]}
+PASS [disabled] itemGetWithDerived :: {"derived":{"progress":{"done":1,"total":1,"ratio":1}}}
+PASS [disabled] itemListQueryAndOrder :: {"byCapability":["ITM-1"],"all":["ITM-1","ITM-2"]}
+PASS [disabled] itemEventsPaginateWithoutGapsOrDuplicates :: {"seqs":[1,3,4,5,6,9,10],"pages":4}
+PASS [disabled] itemGetMissingReturnsNull :: {"value":null}
+PASS [disabled] itemError_updateMissing :: {"probe":"itemError_updateMissing","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [disabled] itemError_conflictExpectedRev :: {"probe":"itemError_conflictExpectedRev","ok":false,"code":"item/conflict","httpStatus":200}
+PASS [disabled] itemError_transitionInvalid :: {"probe":"itemError_transitionInvalid","ok":false,"code":"item/transition-invalid","httpStatus":200}
+PASS [disabled] itemError_cycle :: {"probe":"itemError_cycle","ok":false,"code":"item/cycle","httpStatus":200}
+PASS [disabled] itemError_parentNotFound :: {"probe":"itemError_parentNotFound","ok":false,"code":"item/parent-not-found","httpStatus":200}
+PASS [disabled] itemError_invalidTitle :: {"probe":"itemError_invalidTitle","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [disabled] itemError_fieldUnknown :: {"probe":"itemError_fieldUnknown","ok":false,"code":"item/field-unknown","httpStatus":200}
+PASS [disabled] itemError_fieldInvalid :: {"probe":"itemError_fieldInvalid","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [disabled] itemError_capabilityUnknown :: {"probe":"itemError_capabilityUnknown","ok":false,"code":"capability/unknown","httpStatus":200}
+PASS [disabled] itemError_capabilityAlreadyAttached :: {"probe":"itemError_capabilityAlreadyAttached","ok":false,"code":"capability/already-attached","httpStatus":200}
+PASS [disabled] itemError_capabilityDependencyMissing :: {"probe":"itemError_capabilityDependencyMissing","ok":false,"code":"capability/dependency-missing","httpStatus":200}
+PASS [disabled] itemError_capabilityNotAttached :: {"probe":"itemError_capabilityNotAttached","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [disabled] itemError_capabilityInUse :: {"probe":"itemError_capabilityInUse","ok":false,"code":"capability/in-use","httpStatus":200}
+PASS [disabled] itemError_capabilityNoDerive :: {"probe":"itemError_capabilityNoDerive","ok":false,"code":"capability/no-derive","httpStatus":200}
+PASS [disabled] decisionCreateOpen :: {"id":"ITM-3","decision":{"kind":"decision","state":"open","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","sessionId":"ses-m6-kernel"}}
+PASS [disabled] decisionOpenQueueShowsDecision :: {"ids":["ITM-3"]}
+PASS [disabled] decisionError_invalidOption :: {"probe":"decisionError_invalidOption","ok":false,"code":"item/field-invalid","httpStatus":200}
+PASS [disabled] decisionError_notDecisionItem :: {"probe":"decisionError_notDecisionItem","ok":false,"code":"capability/not-attached","httpStatus":200}
+PASS [disabled] decisionError_missingItem :: {"probe":"decisionError_missingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [disabled] decisionAnswerUpdatesState :: {"rev":2,"decision":{"kind":"decision","state":"answered","prompt":"Approve the M6 baseline?","options":["yes","no"],"recommended":"yes","answer":"yes","sessionId":"ses-m6-kernel"}}
+PASS [disabled] decisionQueuesMoveToHistory :: {"open":[],"history":[{"id":"ITM-3","answer":"yes"}]}
+PASS [disabled] decisionError_answerTwice :: {"probe":"decisionError_answerTwice","ok":false,"code":"item/invalid","httpStatus":200}
+PASS [disabled] botCreate :: {"id":"BOT-1","owner":"user:owner","folder":"m6-kernel-bot","preset":"default"}
+PASS [disabled] botGetAndList :: {"ids":["BOT-1"]}
+PASS [disabled] botAssignedItemCreated :: {"id":"ITM-4"}
+PASS [disabled] botAssignSetsAssignmentCapability :: {"capabilities":["assignment"],"assignment":{"assignee":"BOT-1"}}
+PASS [disabled] botError_assignUnknownBot :: {"probe":"botError_assignUnknownBot","ok":false,"code":"bot/not-found","httpStatus":200}
+PASS [disabled] botError_duplicateFolder :: {"probe":"botError_duplicateFolder","ok":false,"code":"bot/conflict","httpStatus":200}
+PASS [disabled] botError_invalidName :: {"probe":"botError_invalidName","ok":false,"code":"bot/invalid","httpStatus":200}
+PASS [disabled] botError_dispatchUnassigned :: {"probe":"botError_dispatchUnassigned","ok":false,"code":"bot/not-assigned","httpStatus":200}
+PASS [disabled] botError_getRunMalformed :: {"probe":"botError_getRunMalformed","ok":false,"code":"bot/run-not-found","httpStatus":200}
+PASS [disabled] botGetMissingReturnsNull :: {"value":null}
+PASS [disabled] botNoRunsDispatched :: {"runs":[]}
+PASS [disabled] externalCreateExecutor :: {"id":"EXT-1","owner":"user:owner","type":"system"}
+PASS [disabled] externalGetAndListExecutors :: {"ids":["EXT-1"]}
+PASS [disabled] externalItemCreated :: {"id":"ITM-5"}
+PASS [disabled] externalDispatchReturnsTaskAndToken :: {"task":{"id":"TASK-1","itemId":"ITM-5","executorId":"EXT-1","status":"dispatched","instructions":"Complete the M6 baseline external task.","deadlineAt":1798890402252,"lastReceiptSeq":0,"evidence":[],"createdAt":1798804002252,"updatedAt":1798804002252},"tokenLength":43,"tokenShapeValid":true}
+PASS [disabled] externalDispatchAdvancesItem :: {"status":"in_progress"}
+PASS [disabled] externalDirectCallbackCompleted :: {"status":200,"cacheControl":"no-store","taskStatus":"completed","lastReceiptSeq":1,"evidenceCount":1}
+PASS [disabled] externalTaskCompletedAndItemDone :: {"taskStatus":"completed","itemStatus":"done"}
+PASS [disabled] externalItemActorAudit :: {"actors":["user:owner","external:EXT-1"],"statuses":["in_progress","done"]}
+PASS [disabled] externalMissingReadsReturnNull :: {"executor":null,"task":null}
+PASS [disabled] externalError_dispatchMissingItem :: {"probe":"externalError_dispatchMissingItem","ok":false,"code":"item/not-found","httpStatus":200}
+PASS [disabled] externalError_dispatchUnknownExecutor :: {"probe":"externalError_dispatchUnknownExecutor","ok":false,"code":"external/executor-not-found","httpStatus":200}
+PASS [disabled] externalError_callbackMissingToken :: {"probe":"externalError_callbackMissingToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [disabled] externalError_callbackBadToken :: {"probe":"externalError_callbackBadToken","ok":false,"code":"external/unauthorized","httpStatus":401}
+PASS [disabled] externalError_callbackTokenMismatch :: {"probe":"externalError_callbackTokenMismatch","ok":false,"code":"external/token-mismatch","httpStatus":403}
+PASS [disabled] externalError_callbackTerminalTaskClosed :: {"probe":"externalError_callbackTerminalTaskClosed","ok":false,"code":"external/task-closed","httpStatus":409}
+PASS [disabled] externalError_callbackStrictBody :: {"probe":"externalError_callbackStrictBody","ok":false,"code":"external/invalid","httpStatus":400}
+PASS [disabled] externalTaskList :: {"ids":["TASK-1"]}
+PASS [disabled] kernelSurfaceMethodsAllProbed :: {"count":27,"unknown":{"method":"matterItems/__unknown_method__","httpStatus":404,"ok":false,"code":null}}
+PASS [disabled] finalItemSet :: {"ids":["ITM-1","ITM-2","ITM-3","ITM-4","ITM-5"]}
+PASS [disabled] kernelEventVocabularyUnchanged :: {"itemKinds":["capability/attached","capability/detached","item/created","item/updated"],"itemActors":["external:EXT-1","user:owner"],"botKinds":["bot/created"],"externalKinds":["external/completed","external/dispatched"]}
+PASS [disabled] kernelEventActorsUnchanged :: {"botEvents":1,"externalEvents":2}
+PASS [disabled] kernelEventsContainNoTokens :: {"itemEvents":17,"botEvents":1,"externalEvents":2}
+PASS [disabled] kernelFingerprintMatchesBaseline :: {"baselineDigest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","digest":"a696b553f1776a3c084376e3a27da0b112ef4bf1f975b7c42ef8d985db9c2e53","diffCount":0,"firstDiffs":[]}
+PASS [disabled] noErrorLogs :: {"phase":"disabled","errorLines":[]}
+PASS [disabled] hostStopped :: {"aliveBeforeStop":true,"exit":{"code":0,"signal":null}}
+PASS [cleanup] isolatedRootsCleaned :: {"roots":["<isolated-root>","<isolated-root>-scan","<isolated-root>-disabled"],"cleaned":[true,true,true],"keep":false}
+
+
+PASS [evidence] zeroLeaksAfterWrite :: {"filesScanned":15,"leaks":0,"patterns":49}
+M6 WP6 summary: 737/737 checks passed, ok=true

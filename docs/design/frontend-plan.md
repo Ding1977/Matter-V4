@@ -78,8 +78,8 @@ domain 层 `decision-views.ts` 提供纯 TS 投影：`toDecisionQueueViewModel`�
 - M1 期间前端不做真机验证；M2a 起用最小 DSH Web 宿主，交付 remote 适配层（`createRemoteItemClient`）并在另一进程验证三视图 view model。
 - M2b 已交付 `decision-views.ts` 投影，React 决策卡与页签归 M3a；进度 / 日历 / 卡片 / 地图等依赖关系与 geo 能力。
 
-## 10. 待定
+## 10. 结论
 
-- 视图是否独立成包（M6 插件化时定）。
-- 离线写队列。
-- 桌面壳与 Web 的差异（等 M3a 真机验证后评估）。
+- 视图不独立成包：7 视图与文档详情留在 `@matter/ui-matter`（[M6 规格](m6-plugins-spec.md) §9）。
+- 离线写队列：推后。
+- 桌面壳与 Web 差异：推后。

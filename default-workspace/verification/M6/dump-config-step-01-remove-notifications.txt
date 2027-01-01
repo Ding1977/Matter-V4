@@ -1,0 +1,23 @@
+# M6 WP6 --dump-config excerpt: after removing @matter/plugin-notifications
+# dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+# present plugin rows: matter-plugin-team, matter-plugin-access, matter-plugin-comments, matter-plugin-integration
+
+## matter-plugin-team
+- id: matter-plugin-team
+  name: '@matter/plugin-team/host'
+  config: {}
+## matter-plugin-access
+- id: matter-plugin-access
+  name: '@matter/plugin-access/host'
+  config: {}
+## matter-plugin-comments
+- id: matter-plugin-comments
+  name: '@matter/plugin-comments/host'
+  config: {}
+## matter-plugin-notifications
+(absent)
+## matter-plugin-integration
+- id: matter-plugin-integration
+  name: '@matter/plugin-integration/host'
+  config:
+    exampleEndpoint: http://127.0.0.1:<port>/issue

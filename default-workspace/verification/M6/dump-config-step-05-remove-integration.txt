@@ -1,0 +1,14 @@
+# M6 WP6 --dump-config excerpt: after removing @matter/plugin-integration
+# dsh: /tmp/dsh-bots-rc1-cli/node_modules/.bin/dsh (0.4.0-rc.1)
+# present plugin rows: (none)
+
+## matter-plugin-team
+(absent)
+## matter-plugin-access
+(absent)
+## matter-plugin-comments
+(absent)
+## matter-plugin-notifications
+(absent)
+## matter-plugin-integration
+(absent)
