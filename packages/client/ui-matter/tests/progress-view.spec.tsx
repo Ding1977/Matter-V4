@@ -73,6 +73,12 @@ describe('ProgressView', () => {
     expect(container.querySelector('[data-progress-today]')).not.toBeNull()
     expect(container.querySelector('[data-progress-group="in_progress"]')).not.toBeNull()
 
+    const unscheduledToggle = container.querySelector('[data-timeline-toggle-unscheduled]')
+    expect(unscheduledToggle?.getAttribute('aria-expanded')).toBe('false')
+    expect(container.querySelector('[data-timeline-unscheduled-section]')).toBeNull()
+    expect(unscheduledToggle?.textContent).toContain('3')
+    await click(unscheduledToggle)
+    expect(container.querySelector('[data-timeline-unscheduled-section]')).not.toBeNull()
     expect(container.querySelectorAll('[data-progress-unscheduled]')).toHaveLength(3)
     expect(container.querySelector('[data-progress-unscheduled="ITM-14"]')).not.toBeNull()
     expect(container.querySelector('[data-progress-unscheduled="ITM-14"]')?.textContent).toContain('#14')
@@ -81,7 +87,7 @@ describe('ProgressView', () => {
     expect(onOpenItem).toHaveBeenCalledWith('ITM-11')
     await click(container.querySelector('[data-progress-unscheduled="ITM-14"]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-14')
-    await click(container.querySelector('[data-progress-row="ITM-10"] button'))
+    await click(container.querySelector('[data-progress-row="ITM-10"] [data-progress-head]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-10')
     await mounted.unmount()
   })
@@ -102,7 +108,7 @@ describe('ProgressView', () => {
     expect(container.querySelector('[data-progress-bar="ITM-22"]')?.getAttribute('data-status')).toBe('canceled')
     const child = container.querySelector('[data-progress-row="ITM-10-C"]') as HTMLElement | null
     expect(child?.getAttribute('data-depth')).toBe('1')
-    expect(child?.querySelector('button')?.getAttribute('style')).toContain('padding-left: 22px')
+    expect(Array.from(child?.querySelectorAll('[style]') ?? []).some(node => node.getAttribute('style')?.includes('padding-left: 20px'))).toBe(true)
     expect(container.querySelector('[data-progress-warning="invalid-range"]')?.textContent)
       .toContain(en['progress.invalid_range_warning'].replace('{count}', '1'))
     await mounted.unmount()
@@ -229,6 +235,80 @@ describe('ProgressView', () => {
     expect(container.textContent).toContain(en['progress.empty_title'])
     expect(container.textContent).toContain(en['progress.empty_description'])
     expect(container.querySelectorAll('[data-progress-unscheduled]')).toHaveLength(2)
+    await mounted.unmount()
+  })
+
+  it('renders v3 timeline structure, collapsible groups and children, zoom presets, wheel pan/zoom, and offscreen today edge', async () => {
+    const onCanvasChange = vi.fn()
+    const mounted = await mount(createElement(ProgressView, {
+      items: TEST_M3B_ITEMS,
+      descriptors: TEST_M3B_CAPABILITIES,
+      viewState: stateWith({ groupBy: 'status' }),
+      onOpenItem: vi.fn(),
+      onCanvasChange,
+      today: TODAY,
+      t,
+    }))
+    const { container } = mounted
+    expect(container.querySelector('[data-timeline-view]')).not.toBeNull()
+    expect(container.querySelector('[data-timeline-scroll]')).not.toBeNull()
+    expect(container.querySelector('[data-timeline-scale-row]')?.textContent).toContain(en['progress.col_id'])
+    expect(container.querySelector('[data-timeline-scale-row]')?.textContent).toContain(en['progress.col_priority'])
+    expect(container.querySelector('[data-progress-code="ITM-12"]')?.textContent).toBe('#12')
+    expect(container.querySelector('[data-progress-row="ITM-12"] [data-priority] svg')).not.toBeNull()
+    expect(container.querySelector('[data-progress-row="ITM-12"] [data-progress-cycle-badge] svg')).not.toBeNull()
+
+    const groupToggle = container.querySelector('[data-timeline-group-toggle="in_progress"]')
+    expect(groupToggle?.getAttribute('aria-expanded')).toBe('true')
+    await click(groupToggle)
+    expect(container.querySelector('[data-timeline-group-toggle="in_progress"]')?.getAttribute('aria-expanded')).toBe('false')
+    expect(container.querySelector('[data-progress-row="ITM-12"]')).toBeNull()
+    await click(container.querySelector('[data-timeline-group-toggle="in_progress"]'))
+    expect(container.querySelector('[data-progress-row="ITM-12"]')).not.toBeNull()
+
+    await click(container.querySelector('[data-timeline-toggle-all-groups]'))
+    expect(container.querySelector('[data-timeline-toggle-all-groups]')?.textContent).toBe(en['progress.expand_all'])
+    expect(container.querySelector('[data-progress-row="ITM-12"]')).toBeNull()
+    await click(container.querySelector('[data-timeline-toggle-all-groups]'))
+    expect(container.querySelector('[data-progress-row="ITM-12"]')).not.toBeNull()
+
+    expect(container.querySelector('[data-progress-row="ITM-10-C"]')).not.toBeNull()
+    await click(container.querySelector('[data-timeline-entry-toggle="ITM-10"]'))
+    expect(container.querySelector('[data-timeline-entry-toggle="ITM-10"]')?.getAttribute('aria-expanded')).toBe('false')
+    expect(container.querySelector('[data-progress-row="ITM-10-C"]')).toBeNull()
+    await click(container.querySelector('[data-timeline-entry-toggle="ITM-10"]'))
+    expect(container.querySelector('[data-progress-row="ITM-10-C"]')).not.toBeNull()
+
+    const initialDayWidth = Number(container.querySelector('[data-progress-canvas]')?.getAttribute('data-day-width'))
+    await click(container.querySelector('button[aria-label="Timeline density"]'))
+    await click(byText(document.body, '[role="menuitem"]', en['progress.zoom_day']))
+    const presetCall = onCanvasChange.mock.calls.at(-1)?.[0] as { dayWidth: number; startDay: number }
+    expect(presetCall.dayWidth).toBeCloseTo(22, 5)
+
+    const canvas = container.querySelector('[data-progress-canvas]') as HTMLElement
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, ctrlKey: true, clientX: 200, cancelable: true, bubbles: true }))
+    const wheelZoom = onCanvasChange.mock.calls.at(-1)?.[0] as { dayWidth: number; startDay: number }
+    expect(wheelZoom.dayWidth).toBeGreaterThan(Number(canvas.getAttribute('data-day-width')))
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaX: 60, shiftKey: true, cancelable: true, bubbles: true }))
+    const wheelPan = onCanvasChange.mock.calls.at(-1)?.[0] as { dayWidth: number; startDay: number }
+    expect(wheelPan.startDay).not.toBe(wheelZoom.startDay)
+    expect(initialDayWidth).toBeGreaterThan(0)
+
+    await mounted.render(createElement(ProgressView, {
+      items: TEST_M3B_ITEMS,
+      descriptors: TEST_M3B_CAPABILITIES,
+      viewState: stateWith({ groupBy: 'none' }),
+      onOpenItem: vi.fn(),
+      canvas: { startDay: TODAY + 200, dayWidth: 5 },
+      onCanvasChange,
+      today: TODAY,
+      t,
+    }))
+    const edge = container.querySelector('[data-timeline-today-edge="left"]')
+    expect(edge).not.toBeNull()
+    await click(edge)
+    const jumped = onCanvasChange.mock.calls.at(-1)?.[0] as { startDay: number; dayWidth: number }
+    expect(jumped.startDay).toBeLessThan(TODAY + 200)
     await mounted.unmount()
   })
 

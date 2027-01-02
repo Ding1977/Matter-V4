@@ -1,0 +1,24 @@
+{
+  "wp": "M7 WP8",
+  "date": "2027-01-02",
+  "branch": "v4/m7-wp8",
+  "screenshots": [
+    "display-panel-light.png",
+    "display-panel-dark.png",
+    "display-panel-390.png",
+    "progress-light.png",
+    "progress-dark.png",
+    "progress-390.png",
+    "progress-unscheduled.png",
+    "progress-zoomed.png"
+  ],
+  "browser": {
+    "errors": [],
+    "overflow390": 0,
+    "progressOverflow390": 0
+  },
+  "tests": {
+    "files": 42,
+    "tests": 368
+  }
+}

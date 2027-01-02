@@ -9,6 +9,7 @@ import type {
   CapabilityDescriptor,
   Item,
   ItemStatus,
+  PriorityLevel,
   ViewGroupBy,
 } from '../contract/index.ts'
 import { readItemDates, type ItemDates } from './item-dates.ts'
@@ -258,6 +259,8 @@ export interface ProgressRow {
   readonly title: string
   /** Item lifecycle status. */
   readonly status: ItemStatus
+  /** Item priority level; defaults to none when absent or invalid. */
+  readonly priority: PriorityLevel
   /** Parent Item id, used for row indentation. */
   readonly parentId: string | null
   /** Nesting depth within the visible Items; roots are 0. */
@@ -418,11 +421,16 @@ export function toProgressViewModel(
   const baseRows: ProgressRow[] = items.map(item => {
     const dates = datesById.get(item.id) as ItemDates
     const milestone = milestonesOf(dates)
+    const rawPriority = item.fields.priority?.level
+    const priority: PriorityLevel = rawPriority === 'urgent' || rawPriority === 'high' || rawPriority === 'medium' || rawPriority === 'low'
+      ? rawPriority
+      : 'none'
     if (dates.undated) {
       return {
         id: item.id,
         title: item.title,
         status: item.status,
+        priority,
         parentId: item.parentId,
         depth: depthOf(item.id, parentById),
         undated: true,
@@ -436,6 +444,7 @@ export function toProgressViewModel(
       id: item.id,
       title: item.title,
       status: item.status,
+      priority,
       parentId: item.parentId,
       depth: depthOf(item.id, parentById),
       startDay: dates.startDay,

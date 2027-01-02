@@ -357,3 +357,452 @@ export function zoomTimeline(canvas: TimelineCanvas, factor: number, anchorX?: n
     width: canvas.width,
   }
 }
+
+/** Named density levels shown in the timeline zoom control. */
+export type TimelineLevel = 'day' | 'week' | 'month' | 'quarter' | 'half_year' | 'year'
+
+/** Named density levels in fine-to-coarse display order. */
+export const TIMELINE_ZOOM_LEVELS: readonly TimelineLevel[] = [
+  'day', 'week', 'month', 'quarter', 'half_year', 'year',
+]
+
+/** Pixels-per-day value selected by each density level preset. */
+export const TIMELINE_ZOOM_PRESETS: Readonly<Record<TimelineLevel, number>> = {
+  day: 22,
+  week: 8,
+  month: 2.5,
+  quarter: 0.9,
+  half_year: 0.25,
+  year: 0.12,
+}
+
+/** Half-open day interval (start inclusive, end exclusive). */
+export interface TimelineBounds {
+  /** Inclusive UTC start day. */
+  readonly startDay: number
+  /** Exclusive UTC end day. */
+  readonly endDay: number
+}
+
+/**
+ * Step a zoom value by one in/out multiplier, clamped.
+ * @param zoom - current zoom.
+ * @param direction - +1 to zoom in, -1 to zoom out.
+ * @returns the next clamped zoom.
+ */
+export function stepTimelineZoom(zoom: number, direction: 1 | -1): number {
+  return clampTimelineZoom(clampTimelineZoom(zoom) * (direction > 0 ? TIMELINE_ZOOM_STEP : 1 / TIMELINE_ZOOM_STEP))
+}
+
+/**
+ * Build the half-open day interval covering the viewport plus a pixel buffer.
+ * @param canvas - active canvas projection.
+ * @param bufferPx - pixels rendered beyond each viewport edge.
+ * @returns window bounds in continuous day numbers.
+ */
+export function timelineWindowBounds(canvas: TimelineCanvas, bufferPx: number = TIMELINE_VIEW_BUFFER_PX): TimelineBounds {
+  const dayWidth = clampTimelineZoom(canvas.dayWidth)
+  const width = Math.max(0, canvas.width)
+  return {
+    startDay: canvas.startDay - bufferPx / dayWidth,
+    endDay: canvas.startDay + (width + bufferPx) / dayWidth,
+  }
+}
+
+/**
+ * Compute the enclosing half-open bounds of dated ranges.
+ * @param ranges - dated ranges; undated entries are ignored.
+ * @returns bounds, or undefined when no range is dated.
+ */
+export function timelineDatedBounds(ranges: readonly (TimelineRange | undefined)[]): TimelineBounds | undefined {
+  let first: number | undefined
+  let last: number | undefined
+  for (const range of ranges) {
+    if (range === undefined) continue
+    first = first === undefined ? range.startDay : Math.min(first, range.startDay)
+    last = last === undefined ? range.endDay : Math.max(last, range.endDay)
+  }
+  if (first === undefined || last === undefined) return undefined
+  return { startDay: first, endDay: last + 1 }
+}
+
+/**
+ * Compute a view start that puts one civil day's cell center at the viewport
+ * center.
+ * @param day - UTC day number whose cell should appear centered.
+ * @param canvasWidth - visible time-pane width in pixels.
+ * @param dayWidth - pixels per civil day.
+ * @returns continuous day at the left edge.
+ */
+export function timelineViewStartForDayCenter(day: number, canvasWidth: number, dayWidth: number): number {
+  return day + 0.5 - Math.max(0, canvasWidth) / (2 * clampTimelineZoom(dayWidth))
+}
+
+/**
+ * Center a dated range inside the viewport at the current zoom.
+ * @param ranges - dated ranges; undated entries are ignored.
+ * @param canvasWidth - visible time-pane width in pixels.
+ * @param dayWidth - pixels per civil day.
+ * @returns continuous day at the left edge, or undefined without dated ranges.
+ */
+export function timelineViewStartForRangeCenter(
+  ranges: readonly (TimelineRange | undefined)[],
+  canvasWidth: number,
+  dayWidth: number,
+): number | undefined {
+  const bounds = timelineDatedBounds(ranges)
+  if (bounds === undefined) return undefined
+  const center = (bounds.startDay + bounds.endDay) / 2
+  return center - Math.max(0, canvasWidth) / (2 * clampTimelineZoom(dayWidth))
+}
+
+/**
+ * Compute a view start for first paint: center data when present, otherwise
+ * center today so the initial screen never opens on an arbitrary blank block.
+ * @param ranges - dated ranges; undated entries are ignored.
+ * @param today - today's UTC day number.
+ * @param canvasWidth - visible time-pane width in pixels.
+ * @param dayWidth - pixels per civil day.
+ * @returns continuous day at the left edge.
+ */
+export function initialTimelineViewStart(
+  ranges: readonly (TimelineRange | undefined)[],
+  today: number,
+  canvasWidth: number,
+  dayWidth: number,
+): number {
+  return timelineViewStartForRangeCenter(ranges, canvasWidth, dayWidth)
+    ?? timelineViewStartForDayCenter(today, canvasWidth, dayWidth)
+}
+
+/** Fitted zoom plus view start that centers the dated range with margins. */
+export interface TimelineFitView {
+  /** Clamped fitted zoom in pixels per civil day. */
+  readonly zoom: number
+  /** Continuous day at the left edge of the fitted viewport. */
+  readonly startDay: number
+}
+
+/**
+ * Fit and center the dated range inside the available time-pane width.
+ * @param ranges - dated ranges; undated entries are ignored.
+ * @param availableWidth - visible canvas width in pixels.
+ * @returns fitted zoom and view start, or undefined when no range is dated.
+ */
+export function fitTimelineView(
+  ranges: readonly (TimelineRange | undefined)[],
+  availableWidth: number,
+): TimelineFitView | undefined {
+  const bounds = timelineDatedBounds(ranges)
+  if (bounds === undefined) return undefined
+  const spanDays = Math.max(1, bounds.endDay - bounds.startDay)
+  const width = Math.max(80, availableWidth)
+  const usable = Math.max(80, width - 40)
+  const zoom = clampTimelineZoom(usable / spanDays)
+  return {
+    zoom,
+    startDay: bounds.startDay - (width / zoom - spanDays) / 2,
+  }
+}
+
+/**
+ * Pan the view start by a pixel delta; positive deltas reveal later dates.
+ * @param startDay - current continuous left-edge day.
+ * @param deltaPx - horizontal content delta in pixels.
+ * @param dayWidth - pixels per civil day.
+ * @returns next continuous left-edge day.
+ */
+export function panTimelineViewStart(startDay: number, deltaPx: number, dayWidth: number): number {
+  return startDay + deltaPx / clampTimelineZoom(dayWidth)
+}
+
+/**
+ * Compute the next view start that keeps the anchor day under the same pixel
+ * while zoom changes. Omitting `anchorX` anchors the viewport center.
+ * @param startDay - current continuous left-edge day.
+ * @param currentDayWidth - current pixels per civil day.
+ * @param nextDayWidth - target pixels per civil day.
+ * @param canvasWidth - visible time-pane width in pixels.
+ * @param anchorX - optional anchor pixel measured from the pane's left edge.
+ * @returns next continuous left-edge day.
+ */
+export function anchorTimelineZoom(
+  startDay: number,
+  currentDayWidth: number,
+  nextDayWidth: number,
+  canvasWidth: number,
+  anchorX?: number,
+): number {
+  const current = clampTimelineZoom(currentDayWidth)
+  const next = clampTimelineZoom(nextDayWidth)
+  const x = anchorX ?? Math.max(0, canvasWidth) / 2
+  const anchorDay = startDay + x / current
+  return anchorDay - x / next
+}
+
+/**
+ * Format the visible civil-day span as an ISO range label.
+ * @param startDay - continuous left-edge day.
+ * @param canvasWidth - visible time-pane width in pixels.
+ * @param dayWidth - pixels per civil day.
+ * @returns `YYYY-MM-DD – YYYY-MM-DD` spanning the visible days.
+ */
+export function timelineRangeLabel(startDay: number, canvasWidth: number, dayWidth: number): string {
+  const visibleDays = Math.max(1, canvasWidth) / clampTimelineZoom(dayWidth)
+  const first = Math.floor(startDay)
+  const last = Math.max(first, Math.ceil(startDay + visibleDays - 1e-9) - 1)
+  return `${isoDay(first)} – ${isoDay(last)}`
+}
+
+/** Pixel geometry of one rendered tick segment in the window scale. */
+export interface TimelineWindowTick {
+  /** Inclusive UTC day number where the tick starts. */
+  readonly startDay: number
+  /** Exclusive UTC day number where the tick ends. */
+  readonly endDay: number
+  /** Left edge in pixels relative to the canvas origin. */
+  readonly left: number
+  /** Width in pixels. */
+  readonly width: number
+  /** Localized tick label. */
+  readonly label: string
+}
+
+/** Pixel geometry of the timeline header ticks for one canvas window. */
+export interface TimelineWindowScale {
+  /** Clamped pixels per civil day. */
+  readonly dayWidth: number
+  /** Visible time-pane width in pixels. */
+  readonly width: number
+  /** Rendered window bounds including the pixel buffer. */
+  readonly window: TimelineBounds
+  /** Coarser (major) tick band unit. */
+  readonly majorUnit: TimelineLevel
+  /** Finer (minor) tick band unit. */
+  readonly minorUnit: TimelineLevel
+  /** Major ticks intersecting the window. */
+  readonly major: readonly TimelineWindowTick[]
+  /** Minor ticks intersecting the window. */
+  readonly minor: readonly TimelineWindowTick[]
+}
+
+const UNIT_ORDER: readonly TimelineLevel[] = ['day', 'week', 'month', 'quarter', 'half_year', 'year']
+
+const UNIT_APPROX_DAYS: Readonly<Record<TimelineLevel, number>> = {
+  day: 1,
+  week: 7,
+  month: 30.4375,
+  quarter: 91.3125,
+  half_year: 182.625,
+  year: 365.25,
+}
+
+/** Smallest tick-cell width that keeps a full label readable without overlap. */
+const UNIT_MIN_LABEL_PX: Readonly<Record<TimelineLevel, number>> = {
+  day: 18,
+  week: 32,
+  month: 36,
+  quarter: 28,
+  half_year: 42,
+  year: 36,
+}
+
+/** Smallest comfortable width for the coarser (major) tick band. */
+const MIN_MAJOR_PX = 90
+
+/** Horizontal padding inside a tick cell before its label text. */
+export const TIMELINE_TICK_LABEL_PADDING = 4
+
+/**
+ * Estimate the rendered width of a tick label conservatively (CJK glyphs are
+ * wider than digits, slash and spaces).
+ * @param label - tick label text.
+ * @returns estimated width in CSS pixels at the 10.5px header font.
+ */
+export function estimateTimelineLabelWidth(label: string): number {
+  let width = 0
+  for (let index = 0; index < label.length; index += 1) {
+    width += label.charCodeAt(index) > 127 ? 10 : 6
+  }
+  return width
+}
+
+/**
+ * Choose major/minor tick units for a rendered day width; denser zooms pick
+ * finer units automatically.
+ * @param dayWidth - pixels per civil day.
+ * @returns unit pair for the two header bands.
+ */
+export function timelineTickUnits(dayWidth: number): { readonly minor: TimelineLevel; readonly major: TimelineLevel } {
+  const width = clampTimelineZoom(dayWidth)
+  let minor: TimelineLevel = 'year'
+  let minorIndex = UNIT_ORDER.length - 1
+  for (const [index, unit] of UNIT_ORDER.entries()) {
+    if (UNIT_APPROX_DAYS[unit] * width >= UNIT_MIN_LABEL_PX[unit]) {
+      minor = unit
+      minorIndex = index
+      break
+    }
+  }
+  let major: TimelineLevel = minor
+  for (const unit of UNIT_ORDER.slice(minorIndex + 1)) {
+    if (UNIT_APPROX_DAYS[unit] * width >= MIN_MAJOR_PX) {
+      major = unit
+      break
+    }
+  }
+  return { minor, major }
+}
+
+/**
+ * Resolve the density level label for a continuous zoom.
+ * @param zoom - pixels per civil day.
+ * @returns level matching the minor tick unit.
+ */
+export function timelineZoomLevel(zoom: number): TimelineLevel {
+  return timelineTickUnits(zoom).minor
+}
+
+const EN_MONTHS: readonly string[] = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+]
+
+function windowPartsOf(day: number): { readonly year: number; readonly month: number; readonly dayOfMonth: number } {
+  const date = new Date(day * MS_PER_DAY)
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, dayOfMonth: date.getUTCDate() }
+}
+
+function windowDayFromParts(year: number, month: number, dayOfMonth: number): number {
+  return Date.UTC(year, month - 1, dayOfMonth) / MS_PER_DAY
+}
+
+function windowUnitStart(day: number, unit: TimelineLevel): number {
+  const parts = windowPartsOf(day)
+  if (unit === 'day') return day
+  if (unit === 'week') {
+    const offset = ((day + 3) % 7 + 7) % 7
+    return day - offset
+  }
+  if (unit === 'month') return windowDayFromParts(parts.year, parts.month, 1)
+  if (unit === 'quarter') return windowDayFromParts(parts.year, Math.floor((parts.month - 1) / 3) * 3 + 1, 1)
+  if (unit === 'half_year') return windowDayFromParts(parts.year, parts.month <= 6 ? 1 : 7, 1)
+  return windowDayFromParts(parts.year, 1, 1)
+}
+
+function nextWindowUnitStart(start: number, unit: TimelineLevel): number {
+  const parts = windowPartsOf(start)
+  if (unit === 'day') return start + 1
+  if (unit === 'week') return start + 7
+  if (unit === 'month') return Date.UTC(parts.year, parts.month, 1) / MS_PER_DAY
+  if (unit === 'quarter') return Date.UTC(parts.year, Math.floor((parts.month - 1) / 3) * 3 + 3, 1) / MS_PER_DAY
+  if (unit === 'half_year') {
+    return parts.month <= 6
+      ? Date.UTC(parts.year, 6, 1) / MS_PER_DAY
+      : Date.UTC(parts.year + 1, 0, 1) / MS_PER_DAY
+  }
+  return Date.UTC(parts.year + 1, 0, 1) / MS_PER_DAY
+}
+
+function windowTickLabel(unit: TimelineLevel, anchorDay: number, locale: 'zh' | 'en', withYear: boolean): string {
+  const parts = windowPartsOf(anchorDay)
+  if (unit === 'day') return String(parts.dayOfMonth)
+  if (unit === 'week') return `${String(parts.month)}/${String(parts.dayOfMonth)}`
+  if (unit === 'month') {
+    if (locale === 'zh') return withYear ? `${String(parts.year)}年${String(parts.month)}月` : `${String(parts.month)}月`
+    const monthName = EN_MONTHS[parts.month - 1] as string
+    return withYear ? `${monthName} ${String(parts.year)}` : monthName
+  }
+  if (unit === 'quarter') {
+    const quarter = Math.floor((parts.month - 1) / 3) + 1
+    if (!withYear) return `Q${String(quarter)}`
+    return locale === 'zh' ? `${String(parts.year)}年Q${String(quarter)}` : `Q${String(quarter)} ${String(parts.year)}`
+  }
+  if (unit === 'half_year') {
+    const half = parts.month <= 6 ? 1 : 2
+    if (locale === 'zh') {
+      if (withYear) return `${String(parts.year)}年${half === 1 ? '上半年' : '下半年'}`
+      return half === 1 ? '上半年' : '下半年'
+    }
+    return withYear ? `H${String(half)} ${String(parts.year)}` : `H${String(half)}`
+  }
+  return locale === 'zh' ? `${String(parts.year)}年` : String(parts.year)
+}
+
+function windowTicksBetween(
+  window: TimelineBounds,
+  unit: TimelineLevel,
+  originDay: number,
+  dayWidth: number,
+  locale: 'zh' | 'en',
+  withYear: boolean,
+): TimelineWindowTick[] {
+  const ticks: TimelineWindowTick[] = []
+  let anchor = windowUnitStart(Math.floor(window.startDay), unit)
+  while (anchor < window.endDay) {
+    const next = nextWindowUnitStart(anchor, unit)
+    if (next > window.startDay) {
+      ticks.push({
+        startDay: anchor,
+        endDay: next,
+        left: (anchor - originDay) * dayWidth,
+        width: (next - anchor) * dayWidth,
+        label: windowTickLabel(unit, anchor, locale, withYear),
+      })
+    }
+    anchor = next
+    if (ticks.length > 2000) break
+  }
+  return ticks
+}
+
+/**
+ * Whether a tick label fits fully inside the visible canvas without clipping
+ * or overlapping the next tick cell.
+ * @param tick - tick placement.
+ * @param unit - tick band unit.
+ * @param withYear - whether the tick includes a year prefix.
+ * @param locale - label language.
+ * @param canvasWidth - visible time-pane width in pixels.
+ * @returns true when the renderer should show the label.
+ */
+export function timelineTickLabelFits(
+  tick: TimelineWindowTick,
+  unit: TimelineLevel,
+  withYear: boolean,
+  locale: 'zh' | 'en',
+  canvasWidth: number,
+): boolean {
+  const width = estimateTimelineLabelWidth(windowTickLabel(unit, tick.startDay, locale, withYear)) + TIMELINE_TICK_LABEL_PADDING
+  if (width > tick.width + 0.5) return false
+  if (tick.left < 0) return false
+  return tick.left + width <= canvasWidth + 0.5
+}
+
+/**
+ * Build only the tick bands intersecting the visible viewport plus buffer; no
+ * ticks are generated for dates outside the window.
+ * @param canvas - active canvas projection.
+ * @param locale - label language, `'zh'` or `'en'`.
+ * @param bufferPx - pixels rendered beyond each viewport edge.
+ * @returns density-selected major/minor ticks relative to the canvas origin.
+ */
+export function buildTimelineWindowScale(
+  canvas: TimelineCanvas,
+  locale: 'zh' | 'en' = 'zh',
+  bufferPx: number = TIMELINE_VIEW_BUFFER_PX,
+): TimelineWindowScale {
+  const dayWidth = clampTimelineZoom(canvas.dayWidth)
+  const width = Math.max(0, canvas.width)
+  const bounded = timelineWindowBounds({ ...canvas, dayWidth, width }, bufferPx)
+  const units = timelineTickUnits(dayWidth)
+  return {
+    dayWidth,
+    width,
+    window: bounded,
+    majorUnit: units.major,
+    minorUnit: units.minor,
+    major: windowTicksBetween(bounded, units.major, canvas.startDay, dayWidth, locale, true),
+    minor: windowTicksBetween(bounded, units.minor, canvas.startDay, dayWidth, locale, false),
+  }
+}

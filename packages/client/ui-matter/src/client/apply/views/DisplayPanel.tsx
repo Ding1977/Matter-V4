@@ -1,8 +1,8 @@
 /**
- * Display settings panel aligned to Linear: a row of seven view-type tabs at
- * the top, grouping and ordering rows, empty groups and compact switches, a
- * List options section, a grid of display property chips, and reset.
- * Dropdowns, switches, and pills use the official DSH primitives.
+ * Display settings panel aligned to v3: an icon view-type grid, grouping and
+ * ordering rows, empty groups and compact switches, a List options section, a
+ * wrap-flow grid of display property pills, and a footer reset button.
+ * Dropdowns, switches, pills, and buttons use the official DSH primitives.
  *
  * @module @matter/ui-matter/client/apply/views/DisplayPanel
  */
@@ -15,7 +15,21 @@ import {
   Switch,
   Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { CapabilityDescriptor, MatterViewState, ViewGroupBy } from '../../contract/index.ts'
+import {
+  Calendar,
+  ChartGantt,
+  LayoutGrid,
+  List,
+  Map as MapIcon,
+  SquareKanban,
+  Table2,
+} from 'lucide-react'
+import type {
+  CapabilityDescriptor,
+  MatterViewKind,
+  MatterViewState,
+  ViewGroupBy,
+} from '../../contract/index.ts'
 import {
   ITEM_VIEW_KINDS,
   LIST_PROPERTY_ORDER,
@@ -55,6 +69,16 @@ export interface DisplayPanelProps {
   readonly t: Translate
 }
 
+function viewTypeIcon(kind: MatterViewKind): ReactNode {
+  if (kind === 'list') return <List size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (kind === 'table') return <Table2 size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (kind === 'board') return <SquareKanban size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (kind === 'progress') return <ChartGantt size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (kind === 'calendar') return <Calendar size={14} strokeWidth={1.5} aria-hidden="true" />
+  if (kind === 'card') return <LayoutGrid size={14} strokeWidth={1.5} aria-hidden="true" />
+  return <MapIcon size={14} strokeWidth={1.5} aria-hidden="true" />
+}
+
 /**
  * Render the display settings panel.
  * @param props - view state, available columns, descriptors, change callback, and translator.
@@ -91,21 +115,22 @@ export function DisplayPanel({
 
   return (
     <div className={css.panel} data-matter-panel="display">
-      <div className={css.panelTabs} role="tablist" aria-label={t('view.switch_label')}>
-        {ITEM_VIEW_KINDS.map(kind => (
-          <button
-            key={kind}
-            type="button"
-            role="tab"
-            aria-selected={state.view === kind}
-            tabIndex={state.view === kind ? 0 : -1}
-            className={css.panelTab}
-            data-display-tab={kind}
-            onClick={() => { onChange(switchView(state, kind)) }}
-          >
-            {viewKindLabel(t, kind)}
-          </button>
-        ))}
+      <div className={css.section}>
+        <div className={css.viewTypeGrid} role="group" aria-label={t('view.switch_label')}>
+          {ITEM_VIEW_KINDS.map(kind => (
+            <button
+              key={kind}
+              type="button"
+              className={css.viewTypeBtn}
+              aria-pressed={state.view === kind}
+              data-display-tab={kind}
+              onClick={() => { onChange(switchView(state, kind)) }}
+            >
+              {viewTypeIcon(kind)}
+              {viewKindLabel(t, kind)}
+            </button>
+          ))}
+        </div>
       </div>
       <div className={css.section}>
         <div className={css.row}>
@@ -124,7 +149,7 @@ export function DisplayPanel({
             <Tooltip side="bottom" portal label={sortDirLabel}>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 className={css.dirBtn}
                 aria-label={sortDirLabel}
@@ -200,7 +225,7 @@ export function DisplayPanel({
             })}
         </div>
       </div>
-      <div className={css.footer}>
+      <div className={css.panelFooter}>
         <Button
           type="button"
           variant="ghost"

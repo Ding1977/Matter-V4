@@ -42,12 +42,18 @@ export interface SelectMenuProps {
   readonly disabled?: boolean | undefined
   /** Trigger height preset; defaults to the compact 28px control. */
   readonly size?: 'sm' | 'md' | undefined
+  /** Replace the default Button contents with a custom trigger such as the zoom control. */
+  readonly trigger?: ReactNode
+  /** Trigger class used with a custom {@link trigger}. */
+  readonly triggerClassName?: string | undefined
+  /** Optional class on the portaled menu card. */
+  readonly listClassName?: string | undefined
 }
 
 /**
  * Render one official-Menu select.
- * @param props - label, current value, options, change callback, and trigger geometry.
- * @returns the Menu with its Button trigger anchor.
+ * @param props - label, current value, options, trigger and change callbacks.
+ * @returns the Menu with its trigger anchor.
  */
 export function SelectMenu({
   label,
@@ -57,6 +63,9 @@ export function SelectMenu({
   className,
   disabled = false,
   size = 'sm',
+  trigger,
+  triggerClassName,
+  listClassName,
 }: SelectMenuProps): ReactNode {
   const [open, setOpen] = useState(false)
   const current = options.find(option => option.value === value)
@@ -66,23 +75,38 @@ export function SelectMenu({
     ...(option.icon === undefined ? {} : { icon: option.icon }),
     ...(option.disabled === true ? { disabled: true } : {}),
   }))
-  const anchor = (
-    <Button
-      type="button"
-      variant="outline"
-      size={size}
-      className={css.trigger}
-      aria-label={label}
-      aria-haspopup="menu"
-      aria-expanded={open && !disabled}
-      disabled={disabled}
-      onClick={() => { setOpen(currentOpen => !currentOpen) }}
-    >
-      {current?.icon === undefined ? null : <span className={css.triggerIcon}>{current.icon}</span>}
-      <span className={css.triggerLabel}>{current?.label ?? ''}</span>
-      <span className={css.chevron}><IconChevronDownOutlineRegular size={14} /></span>
-    </Button>
-  )
+  const anchor = trigger === undefined
+    ? (
+      <Button
+        type="button"
+        variant="outline"
+        size={size}
+        className={css.trigger}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open && !disabled}
+        disabled={disabled}
+        onClick={() => { setOpen(currentOpen => !currentOpen) }}
+      >
+        {current?.icon === undefined ? null : <span className={css.triggerIcon}>{current.icon}</span>}
+        <span className={css.triggerLabel}>{current?.label ?? ''}</span>
+        <span className={css.chevron}><IconChevronDownOutlineRegular size={14} /></span>
+      </Button>
+    )
+    : (
+      <button
+        type="button"
+        className={triggerClassName}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open && !disabled}
+        disabled={disabled}
+        onClick={() => { setOpen(currentOpen => !currentOpen) }}
+      >
+        {trigger}
+      </button>
+    )
+  const listClass = listClassName === undefined ? css.list : css.list + ' ' + listClassName
   return (
     <Menu
       open={open && !disabled}
@@ -97,7 +121,7 @@ export function SelectMenu({
       side="bottom"
       autoFocus
       minWidthFromAnchor
-      listClassName={css.list}
+      listClassName={listClass}
     />
   )
 }

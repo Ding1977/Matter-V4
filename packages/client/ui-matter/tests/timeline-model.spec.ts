@@ -2,16 +2,34 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_TIMELINE_ZOOM,
   TIMELINE_BAR_MIN_WIDTH,
+  TIMELINE_ZOOM_LEVELS,
   TIMELINE_ZOOM_MAX,
   TIMELINE_ZOOM_MIN,
+  TIMELINE_ZOOM_PRESETS,
+  TIMELINE_TICK_LABEL_PADDING,
+  anchorTimelineZoom,
   buildTimelineTicks,
+  buildTimelineWindowScale,
   civilDay,
   clampTimelineZoom,
+  estimateTimelineLabelWidth,
   fitTimelineRange,
+  fitTimelineView,
+  initialTimelineViewStart,
   isoDay,
   panTimeline,
+  panTimelineViewStart,
+  stepTimelineZoom,
   timelineBar,
+  timelineDatedBounds,
   timelineMarker,
+  timelineRangeLabel,
+  timelineTickLabelFits,
+  timelineTickUnits,
+  timelineViewStartForDayCenter,
+  timelineViewStartForRangeCenter,
+  timelineWindowBounds,
+  timelineZoomLevel,
   todayCivilDay,
   zoomTimeline,
 } from '../src/client/domain/index.ts'
@@ -167,5 +185,111 @@ describe('timeline zoom and canvas geometry', () => {
       dayWidth: TIMELINE_ZOOM_MIN,
       width: 100,
     })
+  })
+})
+
+describe('v3 timeline window scale, fit, and zoom helpers', () => {
+  it('steps zoom, bounds windows, and formats range labels', () => {
+    expect(stepTimelineZoom(5, 1)).toBeCloseTo(6.25, 5)
+    expect(stepTimelineZoom(5, -1)).toBeCloseTo(4, 5)
+    expect(stepTimelineZoom(TIMELINE_ZOOM_MAX, 1)).toBe(TIMELINE_ZOOM_MAX)
+    expect(stepTimelineZoom(TIMELINE_ZOOM_MIN, -1)).toBe(TIMELINE_ZOOM_MIN)
+    expect(timelineWindowBounds({ startDay: 10, dayWidth: 5, width: 100 }, 20)).toEqual({
+      startDay: 6,
+      endDay: 34,
+    })
+    expect(timelineWindowBounds({ startDay: 0, dayWidth: 0, width: -5 }, 0)).toEqual({
+      startDay: 0,
+      endDay: 0,
+    })
+    expect(timelineDatedBounds([undefined, { startDay: 5, endDay: 9 }, { startDay: 2, endDay: 12 }])).toEqual({
+      startDay: 2,
+      endDay: 13,
+    })
+    expect(timelineDatedBounds([undefined])).toBeUndefined()
+    expect(timelineRangeLabel(10, 51, 5)).toBe('1970-01-11 – 1970-01-21')
+    expect(timelineRangeLabel(10, 0, Number.NaN)).toContain('1970-01-11')
+  })
+
+  it('computes view starts, fit views, pan, and anchored zoom', () => {
+    expect(timelineViewStartForDayCenter(10, 100, 5)).toBe(0.5)
+    expect(timelineViewStartForDayCenter(10, -10, 5)).toBe(10.5)
+    expect(timelineViewStartForRangeCenter([{ startDay: 10, endDay: 20 }], 100, 5)).toBe(5.5)
+    expect(timelineViewStartForRangeCenter([], 100, 5)).toBeUndefined()
+    expect(initialTimelineViewStart([{ startDay: 10, endDay: 20 }], 50, 100, 5)).toBe(5.5)
+    expect(initialTimelineViewStart([], 50, 100, 5)).toBe(40.5)
+    expect(fitTimelineView([], 400)).toBeUndefined()
+    const fit = fitTimelineView([{ startDay: 0, endDay: 9 }], 400)
+    expect(fit?.zoom).toBe(TIMELINE_ZOOM_MAX)
+    expect(fit?.startDay).toBeCloseTo(-3.3333, 3)
+    const tiny = fitTimelineView([{ startDay: 0, endDay: 99999 }], 20)
+    expect(tiny?.zoom).toBe(TIMELINE_ZOOM_MIN)
+    expect(panTimelineViewStart(10, 50, 5)).toBe(20)
+    expect(anchorTimelineZoom(0, 5, 10, 200)).toBe(10)
+    expect(anchorTimelineZoom(0, 5, 10, 200, 50)).toBe(5)
+    expect(anchorTimelineZoom(0, 5, 10, -50, 50)).toBe(5)
+  })
+
+  it('estimates labels and picks density tick units', () => {
+    expect(estimateTimelineLabelWidth('Jan 2027')).toBe('Jan 2027'.length * 6)
+    expect(estimateTimelineLabelWidth('1月')).toBe(6 + 10)
+    expect(TIMELINE_ZOOM_LEVELS).toEqual(['day', 'week', 'month', 'quarter', 'half_year', 'year'])
+    expect(TIMELINE_ZOOM_PRESETS.day).toBe(22)
+    expect(timelineTickUnits(22)).toEqual({ minor: 'day', major: 'week' })
+    expect(timelineTickUnits(8)).toEqual({ minor: 'week', major: 'month' })
+    expect(timelineTickUnits(2.5)).toEqual({ minor: 'month', major: 'quarter' })
+    expect(timelineTickUnits(0.9)).toEqual({ minor: 'quarter', major: 'half_year' })
+    expect(timelineTickUnits(0.25)).toEqual({ minor: 'half_year', major: 'year' })
+    expect(timelineTickUnits(0.1)).toEqual({ minor: 'year', major: 'year' })
+    expect(timelineTickUnits(24)).toEqual({ minor: 'day', major: 'week' })
+    expect(timelineZoomLevel(8)).toBe('week')
+    expect(timelineZoomLevel(Number.NaN)).toBe('week')
+  })
+
+  it('builds localized window scales across every unit and checks tick fit', () => {
+    const start = civilDay('2027-01-01') ?? 0
+    const widths = [22, 8, 2.5, 0.9, 0.25, 0.1]
+    for (const dayWidth of widths) {
+      for (const locale of ['zh', 'en'] as const) {
+        const scale = buildTimelineWindowScale({ startDay: start, dayWidth, width: 600 }, locale, 0)
+        expect(scale.major.length).toBeGreaterThan(0)
+        expect(scale.minor.length).toBeGreaterThan(0)
+        expect(scale.majorUnit).toBe(timelineTickUnits(dayWidth).major)
+        expect(scale.minorUnit).toBe(timelineTickUnits(dayWidth).minor)
+      }
+    }
+    const zhYear = buildTimelineWindowScale({ startDay: start, dayWidth: 0.1, width: 600 }, 'zh', 0)
+    expect(zhYear.minor.some(tick => tick.label.endsWith('年'))).toBe(true)
+    const enYear = buildTimelineWindowScale({ startDay: start, dayWidth: 0.1, width: 600 }, 'en', 0)
+    expect(enYear.minor.some(tick => tick.label === '2027')).toBe(true)
+    const zhHalf = buildTimelineWindowScale({ startDay: start, dayWidth: 0.9, width: 900 }, 'zh', 0)
+    expect(zhHalf.major.some(tick => tick.label.includes('上半年') || tick.label.includes('下半年'))).toBe(true)
+    const enHalf = buildTimelineWindowScale({ startDay: start, dayWidth: 0.9, width: 900 }, 'en', 0)
+    expect(enHalf.major.some(tick => tick.label.startsWith('H'))).toBe(true)
+    const zhQuarter = buildTimelineWindowScale({ startDay: start, dayWidth: 2.5, width: 900 }, 'zh', 0)
+    expect(zhQuarter.major.some(tick => tick.label.includes('年Q'))).toBe(true)
+    const enQuarter = buildTimelineWindowScale({ startDay: start, dayWidth: 2.5, width: 900 }, 'en', 0)
+    expect(enQuarter.major.some(tick => tick.label.startsWith('Q'))).toBe(true)
+    const zhMonth = buildTimelineWindowScale({ startDay: start, dayWidth: 2.5, width: 300 }, 'zh', 0)
+    expect(zhMonth.minor.some(tick => tick.label.includes('月'))).toBe(true)
+    const enMonth = buildTimelineWindowScale({ startDay: start, dayWidth: 2.5, width: 300 }, 'en', 0)
+    expect(enMonth.minor.some(tick => tick.label.length > 0)).toBe(true)
+    const minorDay = buildTimelineWindowScale({ startDay: start, dayWidth: 22, width: 100 }, 'en', 0)
+    expect(minorDay.minor[0]?.label).toBe('1')
+    expect(minorDay.major[0]?.label).toContain('/')
+    const minorWeek = buildTimelineWindowScale({ startDay: start, dayWidth: 8, width: 100 }, 'en', 0)
+    expect(minorWeek.minor[0]?.label).toContain('/')
+
+    const tick = { startDay: start, endDay: start + 1, left: 10, width: 100, label: '1' }
+    expect(timelineTickLabelFits(tick, 'day', false, 'en', 300)).toBe(true)
+    expect(timelineTickLabelFits({ ...tick, left: -1 }, 'day', false, 'en', 300)).toBe(false)
+    expect(timelineTickLabelFits({ ...tick, width: 4 }, 'day', false, 'en', 300)).toBe(false)
+    expect(timelineTickLabelFits({ ...tick, left: 291 }, 'day', false, 'en', 300)).toBe(false)
+    expect(TIMELINE_TICK_LABEL_PADDING).toBe(4)
+    const huge = buildTimelineWindowScale({ startDay: 0, dayWidth: 0.1, width: 1_000_000 }, 'en', 0)
+    expect(huge.minor.length).toBeLessThanOrEqual(2001)
+    const july = civilDay('2027-07-01') ?? 0
+    const halfFromJuly = buildTimelineWindowScale({ startDay: july, dayWidth: 0.25, width: 800 }, 'zh', 0)
+    expect(halfFromJuly.minor.some(tick => tick.label.includes('下半年'))).toBe(true)
   })
 })
