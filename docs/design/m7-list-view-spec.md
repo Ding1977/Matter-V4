@@ -205,7 +205,7 @@ MatterMainPage                     ← 持有 ItemClient、保存视图状态（
 ├─ ViewToolbar                    ← 搜索 / 筛选 / 显示 / 刷新图标按钮（28×28）
 │  ├─ SearchField                 ← 折叠式搜索框 168×28
 │  ├─ Popover + FilterPanel       ← 可搜索 ghost 字段选择器 → 值菜单 → ghost 条件行 + AND/OR 构建器
-│  └─ Popover + DisplayPanel      ← 七形态 tabs（列表/表格/看板/进度/日历/卡片/地图）+ 分组 / 排序 / 空分组 / 紧凑 / listProperties / 重置
+│  └─ Popover + DisplayPanel      ← 七形态图标按钮网格（列表/表格/看板/进度/日历/卡片/地图）+ 分组 / 排序 / 空分组 / 紧凑 / listProperties / 重置
 ├─ ListView                       ← 分组条 + 固定列行 + 三态 + 持久化折叠
 │  ├─ PriorityGlyph               ← 五档 14px 单色优先级字形（形态见 §4.5）
 │  ├─ StatusGlyph                 ← 七态 14px 字形（v3 SVG 形态 + token 颜色）
@@ -226,7 +226,8 @@ MatterMainPage                     ← 持有 ItemClient、保存视图状态（
 | 页框 / 标题行 | 最大宽 960px；内缩 `clamp(24px, 4cqw, 48px)`；容器 ≤480px 内缩 20px；标题行上内距 16px（macOS 加 `--dsh-frame-top-clearance`）、高 40px；标题 14/20/500 + intro 12/18 三级色；右上「+ 新建条目」28px 高、padding 0 8px、圆角 6、12px 次色文本按钮；视图条下内距 8px |
 | 保存视图 tabs | 无轨道；pill gap 2px；页签高 26px、padding 0 10px、圆角 999、13/18；未激活透明次色；激活 `--dsw-alias-interactive-bg-active` + 0.5px `-l2`、字重 500；激活页签带 20px 更多按钮；默认视图带 5px 圆点；新建 `+` 26×26；内联重命名输入高 26px、宽 120px、圆角 999 |
 | 工具栏 | 视图条右侧图标按钮组 gap 2px；搜索 / 筛选 / 显示 / 刷新 28×28（coarse 36×36）、圆角 6、ghost 次色；hover `--dsw-alias-interactive-bg-hover`；展开/激活 `--dsw-alias-interactive-bg-active`；筛选数量徽标 12px 圆角 999，显示设置更改时小圆点；搜索框 168×28（≤480px 120px）、0.5px `-l3`、圆角 8px、底 `-l1`、12px；不显示条目计数 |
-| 筛选 / 显示 popover | 宽 344px（`max-width: calc(100vw - 16px)`）；显示面板顶部七形态 tabs（可换行）高 26px 圆角 6；区块 padding 10px 12px、间隔 0.5px `-l1`；分组 / 排序行高 30px，行内 SelectMenu 平铺无边框（高 26px、13px、右对齐）；属性 chips 两列网格 gap 6px、高 26px、圆角 6px、未启用透明三级色、启用亮底 + `-l2` 边框；筛选面板顶部 ghost 搜索输入行高 30px 圆角 6、底 `-l1`、0.5px `-l2`、左侧 14px 搜索图标；字段/值下拉 `role=listbox`、属性行高 28px（图标槽固定 16px、右 chevron；状态用 StatusGlyph、优先级用 PriorityGlyph）；条件行网格 `minmax(0,1.1fr) 64px minmax(0,1fr) 24px` gap 2px、无边框；字段 / 操作符 / 值都是 ghost select（高 28px、透明底无边框、hover `--dsw-alias-interactive-bg-hover`、展开 `--dsw-alias-interactive-bg-active`，字段与状态值带 16px 图标槽及对应字形）；footer padding 6px 12px |
+| 筛选 / 显示 popover | 宽 344px（`max-width: calc(100vw - 16px)`）；区块 padding 10px 12px、间隔 0.5px `-l1`；显示面板顶部为 v3 `viewTypeGrid` 四列图标按钮网格（gap 2px、padding 2px、圆角 md、底 `--dsw-alias-bg-module-platform`；按钮高 28px、圆角 sm、14px 图标 + label、`aria-pressed` 激活底 `-l3` + 字重 500）；分组 / 排序行 min-height 26px，rowLabel 用 markdown-small 字号次色，行内 SelectMenu 为 28px outline 触发按钮宽 142px（max 62%），排序方向按钮 28×28 outline 紧邻 select；开关用 DSH Switch；「显示属性」chips 为 flex wrap gap 5px 的 DSH Pill（高 24px、padding 0 9px、0.5px `-l2`、圆角 999、未选次色、选中底 `-l3` 无边框字重 500）；footer padding 6px 12px，重置为 ghost Button `margin-left: -6px`；筛选面板顶部 ghost 搜索输入行高 30px 圆角 6、底 `-l1`、0.5px `-l2`、左侧 14px 搜索图标；字段/值下拉 `role=listbox`、属性行高 28px（图标槽固定 16px、右 chevron；状态用 StatusGlyph、优先级用 PriorityGlyph）；条件行网格 `minmax(0,1.1fr) 64px minmax(0,1fr) 24px` gap 2px、无边框；字段 / 操作符 / 值都是 ghost select（高 28px、透明底无边框、hover `--dsw-alias-interactive-bg-hover`、展开 `--dsw-alias-interactive-bg-active`，字段与状态值带 16px 图标槽及对应字形）；footer padding 6px 12px |
+| 进度视图 | 移植 v3 TimelineView 结构：左侧固定头列宽 `min(calc(192px + 列宽 + gap), 62%)`（title + `#n` / 优先级 / 起止日期列，窄屏递减列数）、行高 40（coarse 44）、组头 30、刻度头 44（major/minor 两带按密度自选 day→year，标签放不下则省略）、任务条高 20 圆角 6（同日 pill 999）、里程碑菱形 8px、今天线 + 刻度区今天 pill 与离屏 today 边缘按钮；工具栏含范围标签、全部折叠 / 展开、未排期抽屉按钮（badge 计数）、v3 `TimelineZoomControl`（− / 密度 SelectMenu / +，预设 22 / 8 / 2.5 / 0.9 / 0.25 / 0.12 px/day）、适配与今天按钮；滚轮 / Shift+滚轮 / Ctrl+滚轮锚点缩放、拖拽与方向键平移、`+` / `-` / `t` 快捷键；子项缩进 6 + depth×14 并带折叠 disclosure；未排期以右上抽屉列出；v4 依赖箭头 SVG 覆盖层（环边红色虚线 + 行内告警徽标）、悬空引用 / 倒置日期告警条与空 / 载 / 错三态保留 |
 | 列表容器 | 根与 header 同最大宽 `calc(960px + 2 * var(--page-inset))` 居中；根 font-size `--dsh-content-font-size`；行列表横向 padding `calc(var(--page-inset) - 8px)`、底 24px；组间 6px；body 声明 `container: matter-list / inline-size`（padding 按外层容器计算，行与 header 左右边缘对齐） |
 | 行 | min-height 36px（紧凑 30px）；padding `0 8px`；圆角 6px；无分隔线；transition 背景 120ms；hover `--dsw-alias-interactive-bg-hover`（仅 hover:hover）；选中 `--dsw-alias-interactive-bg-active`；焦点环 2px business offset -2px |
 | 行前导 | 行首空槽 16px（与分组头 chevron 槽同列）→ 优先级图标槽 20px（恒显 14×14 PriorityGlyph，不可关闭）→ 状态按钮 28×28 命中区（内含 14×14 字形，与分组头状态字形同列）→ 命中区 margin-left 8px；编号 56px 宽（与分组名同列）、12px 三级色、等宽数字、单行省略；标题紧随编号 gap 8px、14/1.45/500、单行省略 |
@@ -275,7 +276,7 @@ MatterMainPage                     ← 持有 ItemClient、保存视图状态（
 | 13 | 三态与错误 | 初始加载：骨架 5 行（按当前密度）；无任何条目：空态「暂无条目」+ 说明 +「新建条目」动作；有数据但被搜索 / 筛选清空：筛选空态「没有匹配的条目」+「清除筛选」；首次加载失败：错误态「加载失败」+「重试」；行内操作错误显示在行下方 `role="alert"` 小字（按 `error.code` 取文案）。 |
 | 14 | 不做项 | 多选 / 批量、拖拽排序、条目右键菜单、分页（列表最多渲染服务端默认 100 条）、URL 共享筛选、SSE 实时推送 —— 明确留待后续，不在 M7 做半成品控件。 |
 | 15 | 保存视图 | 顶部标签是保存的视图（内置「全部条目」不可删除 + 用户视图）；`+` 克隆当前视图并激活、进入内联重命名；双击页签或右键 / 激活页签的更多菜单可重命名、设为默认、删除（内置禁用删除）；设为默认后刷新优先打开该视图；每个视图保存 `view / groupBy / sort / filter / query / properties / listProperties / compact / showEmptyGroups / collapsedGroups` 全量配置，切换页签即切换整份配置；localStorage 键 `matter.views.v1`（`{ views, activeId, defaultViewId? }`），坏值与旧 `matter.view.v2` 回退默认，写失败静默。 |
-| 16 | 形态切换 | 七种形态（列表 / 表格 / 看板 / 进度 / 日历 / 卡片 / 地图）的选择器位于 Display 面板顶部一行 tabs；点击写入当前保存视图的 `view` 并保留其余配置；顶部不再出现形态 tabs。 |
+| 16 | 形态切换 | 七种形态（列表 / 表格 / 看板 / 进度 / 日历 / 卡片 / 地图）的选择器是 Display 面板顶部 v3 风格图标按钮网格（`aria-pressed`，一行四列自然换行）；点击写入当前保存视图的 `view` 并保留其余配置；顶部不再出现形态 tabs。 |
 | 17 | 优先级 | 第 13 个内置 capability `priority`（`level: enum(none / low / medium / high / urgent)`，缺省 `none`，无 `required`、`version: 1`）；列表行前导按 `优先级图标 → 状态字形 → 编号 → 标题` 排列；筛选 / 排序 / 分组 / 显示面板均可选优先级；seed 与 mock 覆盖五档。 |
 
 ### 6.6 数据流与写入时序

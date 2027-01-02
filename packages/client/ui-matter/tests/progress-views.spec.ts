@@ -325,6 +325,18 @@ describe('toProgressViewModel rows, bars, and dependencies', () => {
     expect(explicit.rows.every(row => row.undated)).toBe(true)
   })
 
+  it('projects valid and missing priority levels onto progress rows', () => {
+    const priorityItems = [
+      makeItem('P1', {
+        fields: { priority: { level: 'high' }, schedule: { start: '2027-01-05', end: '2027-01-06' } },
+      }),
+      makeItem('P2', { fields: { priority: { level: 'bogus' } } }),
+      makeItem('P3'),
+    ]
+    const view = toProgressViewModel(priorityItems, [], { today: day('2027-01-12') })
+    expect(view.rows.map(row => row.priority)).toEqual(['high', 'none', 'none'])
+  })
+
   it('stops parent indentation walks on cycles and seeds empty groups', () => {
     const cyclicParents: Item[] = [
       makeItem('X', { parentId: 'Y' }),

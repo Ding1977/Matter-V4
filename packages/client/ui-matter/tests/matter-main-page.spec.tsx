@@ -337,7 +337,7 @@ describe('MatterMainPage', () => {
     await click(container.querySelector('[data-progress-control="zoom-out"]'))
     const progressZoomed = container.querySelector('[data-progress-canvas]')?.getAttribute('data-day-width')
     expect(progressZoomed).not.toBe(progressBefore)
-    await click(container.querySelector('[data-progress-row="ITM-10"] button'))
+    await click(container.querySelector('[data-progress-row="ITM-10"] [data-progress-head]'))
     expect(onOpenItem).toHaveBeenCalledWith('ITM-10')
 
     await switchTo('calendar')

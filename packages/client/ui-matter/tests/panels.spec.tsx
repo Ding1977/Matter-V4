@@ -276,7 +276,10 @@ describe('DisplayPanel', () => {
       en['view.card'],
       en['view.map'],
     ])
-    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true')
+    expect(mounted.container.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe(en['view.switch_label'])
+    expect(tabs.every(tab => tab.querySelector('svg') !== null)).toBe(true)
+    expect(tabs[0]?.getAttribute('aria-pressed')).toBe('true')
+    expect(tabs[2]?.getAttribute('aria-pressed')).toBe('false')
     await click(tabs[2])
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ view: 'board' }))
     await mounted.render(createElement(DisplayPanel, {
@@ -286,7 +289,7 @@ describe('DisplayPanel', () => {
       onChange,
       t,
     }))
-    expect(mounted.container.querySelector('[data-display-tab="board"]')?.getAttribute('aria-selected')).toBe('true')
+    expect(mounted.container.querySelector('[data-display-tab="board"]')?.getAttribute('aria-pressed')).toBe('true')
     await mounted.unmount()
   })
 
@@ -306,6 +309,7 @@ describe('DisplayPanel', () => {
     const chips = mounted.container.querySelectorAll('[data-list-property]')
     expect(Array.from(chips).map(chip => chip.getAttribute('data-list-property')))
       .toEqual(['assignee', 'schedule', 'progress', 'updatedAt', 'createdAt'])
+    expect(chips[0]?.tagName).toBe('BUTTON')
     expect(chips[0]?.getAttribute('aria-pressed')).toBe('true')
     expect(chips[4]?.getAttribute('aria-pressed')).toBe('false')
     expect(chips[0]?.textContent).toBe(en['field.assignee'])
